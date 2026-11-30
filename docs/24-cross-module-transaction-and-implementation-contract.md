@@ -40,6 +40,21 @@ Each business fact has one authoritative owner. Other modules may consume it thr
 
 Derived projections must be rebuildable or reconcilable from their authoritative source. A projection failure must not mutate the underlying business fact.
 
+
+
+## 2.1 Ownership scope consistency and cross-branch fact allocation
+
+The conceptual entity scope baseline in Specification 07 §10.1 and physical ownership registry in Specification 29 §§5.6–5.8 are binding inputs to module transaction design. This contract's authoritative owner table identifies who owns the business fact; it does not by itself decide whether a record is branch-owned or tenant-wide. Every command, aggregate, projection, report, and export must explicitly declare its scope.
+
+Before a workflow is implemented, resolve the following scope questions rather than treating a tenant ID as sufficient:
+- **Purchasing:** decide whether a purchase order, supplier invoice, goods receipt, and payment are branch-owned, tenant-wide, or split into explicit aggregates. Where one order serves multiple branches, define line allocation, receipt ownership, invoice allocation, stock destination, correction, and reconciliation rules. No branch may silently consume another branch's receipt or financial allocation.
+- **Catalogue and configuration:** canonical identity is shared reference; tenant enablement is tenant-owned; branch price, stock, availability, and branch-specific settings are branch-owned unless a documented organization-wide policy explicitly applies. Shared settings must have an owner, effective version, scope and authorization contract.
+- **Reports and valuation:** organization-wide queries aggregate only the explicitly authorized branch set and disclose included scope/as-of/freshness. Aggregation cannot conceal scope or permit inference through counts or filters.
+- **Cash, sale, return, payment, and stock correction:** each finalized fact retains its original tenant/branch and actor attribution; corrections reference the original aggregate and cannot change ownership to make reconciliation easier.
+- **Shared devices and offline commands:** device assignment scope and local cached data must be explicit. A device does not gain organization-wide access by being registered; branch reassignment and logout/revocation must invalidate or securely erase scoped cache according to policy.
+
+Where a branch is closed, merged, renamed, or legally reorganized, historical records preserve their original scope and attribution. Any future transfer, allocation, or reclassification is a new auditable business operation under an approved workflow, not a bulk rewrite of ownership columns. Unresolved scope is an implementation blocker for the affected workflow, not a reason to grant broad access by default.
+
 ## 3. Transaction boundaries: internal sale versus external payment
 
 ### 3.1 Internal sale commitment
