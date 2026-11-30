@@ -329,3 +329,26 @@ Resolve tenant/legal-entity modeling and branch ownership before database schema
 ## 16. Cross-module transition alignment
 
 The shared organization, branch, membership, role-grant, and credential-evidence transition contract is defined in [Specification 30](30-workflow-state-transition-and-recovery-contract.md). Account access, ordinary management, establishment evidence, professional credentials, and public participation remain separate lifecycle concerns.
+## 17. Staff departure, membership revocation, branch closure, and record continuity
+
+### 17.1 Person identity versus organizational access
+A person's account identity is independent of any tenant membership, branch assignment, role grant, or device registration. Departing one organization must not disable their account or memberships in other organizations. Reuse of a departed person's account by another staff member is prohibited; a new person receives a distinct identity. Where an account is compromised, account-level security actions are distinct from organization-level membership revocation.
+
+### 17.2 Departure and revocation execution
+An authorized administrator or approved incident process records the departure/revocation reason and effective time, revokes membership and grants, invalidates tenant sessions and realtime subscriptions, removes branch/device authorization, and rejects queued commands at execution time. Transfer operational responsibilities—open cash sessions, pending receipts, approvals, reconciliation tasks, supplier contacts, device ownership, and delegated authority—to named eligible members through explicit workflow. Do not silently reassign attribution or impersonate the departed person. Unfinished work is reassigned with its original creator and history preserved.
+
+### 17.3 Branch and organization closure
+Closure/reassignment must identify affected memberships, devices, public projections, integrations, open workflows, inventory and financial records, export obligations, retention/holds, and linked legal entities. Closure stops new actions only according to an approved closure policy; it does not erase historic branch identity, transaction attribution, audit evidence, or liabilities. A branch address/operator change must be a recorded transition, not a rewrite of prior transactions. Tenant closure and subscription termination remain separate from statutory record retention and deletion.
+
+### 17.4 Retained records and restricted access
+Historical source records retain actor IDs and event provenance. If a person later exercises a legally valid deletion or anonymization right, apply approved identifier redaction/pseudonymization only to fields and records eligible for that action; preserve non-identifying stable attribution and mandatory records where law requires. Retention is not a reason to keep unrelated personal data indefinitely. Restricted retained records must not remain accessible for routine operational use.
+
+### 17.5 Acceptance tests
+- Membership revocation immediately denies newly attempted access and revalidates active sessions, subscriptions, devices, and queued commands within the approved objective.
+- A departing member's unrelated tenant memberships and personal account are unaffected.
+- Open work is explicitly reassigned without altering source attribution.
+- Closed branches cannot accept new transactions except approved closure/reconciliation operations; historical queries remain governed by retention and permission policy.
+- Legal holds and retention obligations survive closure, but expired retention triggers eligible deletion/anonymization.
+- Branch/entity changes do not rewrite old transaction scope or provenance.
+- A departed identity cannot be reused or acquire permissions through stale invitation, cache, offline queue, or device state.
+
