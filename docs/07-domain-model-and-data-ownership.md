@@ -140,6 +140,51 @@ Domain events and audit records serve different purposes. Events communicate sta
 | Payment credentials | Payment provider where possible | Never store raw provider secrets or payment credentials unnecessarily |
 | Platform security logs | Platform operator | Restricted security/compliance access |
 
+
+
+## 10.1 Scope and ownership classification registry (conceptual, pre-schema)
+
+The following is the required conceptual scope baseline. It assigns a scope and owning domain, not a physical table design or an automatic permission grant. Specification 29's physical ownership registry must translate each row into exact records, fields, constraints, access paths, retention, and projections before schema lock. If an entity is not listed or its scope is ambiguous, implementation must not infer ownership from a nullable tenant/branch column.
+
+| Entity/data family | Scope classification | Authoritative owner | Boundary / rule |
+|---|---|---|---|
+| Account identity, authentication references, account recovery | Person/platform identity | Identity domain | Person identity is not tenant-owned; tenant membership is separately authorized. |
+| Tenant/workspace, organization lifecycle, legal-entity relationships | Tenant | Organization domain | Tenant workspace is isolation boundary; legal entity and licence links remain explicit, time-bounded relationships. |
+| Branch/establishment, branch evidence and branch lifecycle | Tenant + establishment/branch | Organization domain | Branch belongs to tenant; evidence and closure history retained; never transfer historical transactions by rewriting scope. |
+| Membership, invitation, role grants, branch assignments, device authorization | Tenant; individual membership/device records linked to person | Organization/access domain | Effective scope derived from active grants and membership state. Device identity is not a user permission. |
+| Platform entitlement, restriction, support case, exceptional access grant | Platform-owned, with tenant reference | Platform operations | Tenant reference does not make these tenant-writable; tenant operational data access requires separate scoped grant. |
+| Canonical product identity, global identifier mappings, classification evidence | Platform reference/governance | Catalogue domain | Platform-controlled, evidence-backed, versioned. Tenant proposals are separate records. |
+| Tenant-local catalogue entry, local alias, private supplier catalogue | Tenant | Catalogue/tenant catalogue domain | Private to tenant unless specifically published; branch variation must be explicit rather than inferred. |
+| Branch price, price policy, local commercial configuration | Branch-owned or explicitly tenant-wide | Commercial configuration | Every price/configuration declares scope; finalized transaction snapshots are immutable. |
+| Batch/lot identity, stock movement, hold, count, adjustment, receipt disposition | Branch-owned | Inventory domain | Stock ledger is authoritative; projections cannot be edited as source. Ownership remains attached to original branch. |
+| Purchase order, goods receipt, supplier invoice/obligation, supplier return, supplier-payment record | Tenant + branch or declared tenant-wide accounting scope | Purchasing/Finance according to fact | Cross-branch shared purchasing must declare allocation and accounting ownership; it must not be a hidden branch wildcard. |
+| Sale, sale line, return, payment attempt, refund, receipt, cash session | Branch-owned with tenant parent | Sales/Payments/Finance by authoritative fact | Independent linked aggregates; finalized facts and corrections preserve attribution and audit. |
+| Operational report, inventory valuation, reconciliation and dashboards | Projection scoped to source ownership | Owning domain/read-model service | Projection declares tenant/branch scope, source/cursor, calculation version, freshness, and rebuild/reconciliation method. |
+| Tenant export/import artifact and job | Tenant-bound job and artifact | Data portability service | Immutable approved scope, expiry, authorization, manifest and audit; no cross-tenant dependency inclusion. |
+| Audit/domain event/outbox/inbox/idempotency record | Owner module; tenant/branch scope inherited from committed fact where applicable | Event/transaction owner | Audit/security/platform events may be platform-owned; business events cannot lose ownership context. Payloads are classified and minimized. |
+| Public profile, listing, product/public availability projection, public enquiry | Explicit public projection plus tenant source | Public discovery | Only separately approved/published fields; no direct public reads from private operational source tables. |
+| User-generated support communication or privacy request | Person/platform case with tenant association as necessary | Support/privacy domain | Minimize sensitive content; case association does not grant access to linked tenant records. |
+| Personal data and contact details embedded in business records | Record owner with privacy classification | Owning business domain | Data minimization, purpose and retention apply; identity linkage must not imply broader access. |
+| Attachments, images, import source files, export archives | Scope inherited from owning record/job; platform security evidence separately restricted | Owning domain/storage metadata service | Every file has metadata owner, scope, classification, retention and access-grant lifecycle; object key is not authority. |
+| Analytics and telemetry | Platform operational data or privacy-reviewed aggregate | Platform analytics/operations | No raw tenant records by default; tenant-specific diagnostics are separately authorized and minimized. |
+| Backup/recovery copy | Environment/recovery domain; source scope preserved | Operations/data recovery | Backup administration is separate from tenant access; restore remains isolated until validation. |
+
+### 10.1.1 Branch scope is explicit
+
+Every branch-sensitive fact must be either (a) branch-owned with a validated branch reference, or (b) tenant-wide with a documented business reason, read/write policy, and explicit organization-wide permissions. A missing branch ID must not be interpreted as unrestricted organization-wide scope. Cross-branch workflows such as centralized purchasing, organization-level reports, transfers, and shared configuration require explicit scope definitions, allocation rules, authorization, and audit. They must not silently reassign branch ownership of finalized records.
+
+### 10.1.2 Person ownership and tenant ownership are distinct
+
+A person may hold multiple memberships, roles, branch assignments, professional credentials, or device authorizations. None is inherited merely because the person is an owner, professional, staff member, or account holder. Personal identity/recovery data remains distinct from tenant business records. When a person leaves a tenant, membership and access are revoked; records that must remain under legal/business retention remain attributed to the historical actor and are not erased or transferred to a different person. Data-subject rights and lawful retention are resolved under Specification 22.
+
+### 10.1.3 Shared reference data and public projection are not shared private data
+
+Canonical catalogue reference data is platform-governed and may be readable under its policy, but tenant aliases, pricing, suppliers, stock, transaction history, private notes, and local configuration are not made globally readable by sharing a product identity. Public profile or availability data exists only through an explicitly publishable projection, with source field, publication state, moderation, freshness, and withdrawal rules. Public and canonical projections cannot serve as a shortcut into tenant source records.
+
+### 10.1.4 Schema-lock prerequisites
+
+Before schema lock, the physical ownership registry must cover every table, object-storage metadata record, projection, queue/job payload, export, and event type. It must specify: owning module; tenant/branch/person/platform/public scope; authoritative or projection status; aggregate and version; write entry point; authorized readers; required tenant/branch constraints; relationships and deletion/retention behavior; classification; indexes; emitted events; and migration/recovery requirements. Reviewers must reconcile the registry against the operation matrix, permission matrix, privacy inventory, event registry, and export/restore contract. Unmapped data is a schema-lock blocker.
+
 ## 11. Retention, deletion, and export
 
 Define retention by record class and applicable law before implementation. Account deletion must not silently erase records that must lawfully be retained; retained records should be minimized, access-restricted, and de-identified where legally appropriate. Tenant exit must support a documented export process, integrity verification, and deletion schedule after retention obligations are satisfied.
