@@ -591,6 +591,67 @@ For every table or durable record family, the registry must state:
 
 A module owns the meaning and mutation rules of its records. Another module must not bypass that owner by issuing direct writes to its tables, even when both modules share one relational database. Cross-module orchestration must call the owning module's application command/interface and participate in a documented local transaction where atomicity is required. Shared database access is not shared domain ownership.
 
+
+### 5.6.1 Initial authoritative record-family ownership baseline
+
+The following is the minimum logical ownership registry for schema design. It resolves the owning domain and scope for core record families; it does not prematurely prescribe physical table names or imply that every row must be a separate table. During schema design, expand each family into every physical table, join/association table, durable payload, and object-metadata record, then add exact identifiers, constraints, indexes, readers, retention class, and test IDs. A physical record may have only one authoritative write owner. Cross-module transactions coordinate owner-controlled writes; they do not create shared ownership.
+
+| Record family | Authoritative owner | Scope and ownership key | Source/projection | Write boundary and key rule |
+|---|---|---|---|---|
+| Person account, authentication factor references, recovery state | Identity | Person/platform; stable person ID | Authoritative | Identity commands only; never tenant-owned; secrets stored separately from profile data. |
+| Tenant/workspace and organization lifecycle | Organization | Tenant; tenant ID | Authoritative | Organization commands; tenant is the isolation root and cannot be inferred from legal-entity or branch identifiers. |
+| Legal entity and organization-to-entity relationship | Organization | Tenant relationship to a real-world legal entity; effective-dated | Authoritative | Organization governance commands; legal entity may relate to more than one establishment or tenant only under an explicitly reviewed model. |
+| Branch/establishment and branch lifecycle | Organization | Tenant + branch ID | Authoritative | Organization commands; branch ID must be tenant-consistent; closure preserves historical ownership. |
+| Establishment evidence and verification decision | Regulatory governance / Organization evidence owner | Tenant + establishment/branch or legal-entity subject; platform review metadata separately platform-owned | Authoritative | Evidence submission and review commands; tenant evidence cannot write platform decision fields. |
+| Membership, invitation, branch assignment, role/permission grant | Identity/Access | Tenant + membership ID; branch scope explicit; person ID is a relationship, not ownership | Authoritative | Access-control commands; effective permissions are derived and revocation-aware. |
+| Professional credential claim and verification decision | Credential/Regulatory governance | Person-owned credential claim; platform-owned verification decision with person subject | Authoritative | Person controls permitted claim submission; only designated verification workflow writes decisions; no credential inherited by tenant. |
+| Device registration and device-to-tenant assignment | Identity/Access | Device identity with explicit tenant and optional branch binding | Authoritative | Device registration/revocation commands; device trust never substitutes for member permission. |
+| Service entitlement, platform restriction, support case, support-access grant | Platform operations | Platform-owned with tenant/person references | Authoritative | Platform operations only; references do not grant tenant data access; support grant is case-, resource-, and time-scoped. |
+| Canonical medicine/product identity, global identifier mapping, regulatory classification | Catalogue governance | Platform/global jurisdictional reference | Authoritative | Governance commands only; tenant-local proposals and aliases remain separate. |
+| Tenant catalogue item, local alias, private supplier catalogue | Catalogue | Tenant; optional explicit branch variation | Authoritative | Tenant catalogue commands; private by default; canonical reference is linked, not copied as tenant-owned authority. |
+| Supplier identity and tenant supplier relationship | Purchasing | Tenant; optional branch allocation | Authoritative | Purchasing commands; platform-wide supplier directory, if any, is a separate governed reference and cannot expose private terms. |
+| Purchase order, requisition, quotation, supplier return | Purchasing | Tenant + declared branch or explicit tenant-wide purchasing scope | Authoritative | Purchasing commands; shared purchasing must declare allocation and receiving branches. |
+| Goods receipt and receiving evidence | Purchasing/Receiving | Tenant + receiving branch; linked to purchase/source | Authoritative | Receiving commands; inventory movement is written by Inventory within the approved transaction boundary. |
+| Batch/lot, stock movement, hold, count, adjustment, disposition | Inventory | Tenant + owning branch + aggregate/lot identity | Authoritative | Inventory commands only; append-only movement/correction semantics; original branch attribution remains stable. |
+| Stock position, availability, expiry queue, inventory dashboard | Inventory read model | Tenant + branch + product/batch/status dimensions | Projection | Rebuildable from accepted inventory facts; never independently writable or authorization authority. |
+| Sale, sale line, price/tax snapshot, void/correction | Sales | Tenant + originating branch + sale aggregate | Authoritative | Sales commands own sale facts; sale commit coordinates Inventory movement without transferring sale ownership. |
+| Payment attempt, confirmation evidence, refund | Payments | Tenant + originating sale/branch reference + provider/payment identity | Authoritative | Payments commands and authenticated provider callbacks; provider settlement remains external evidence. |
+| Supplier invoice, payable, supplier payment, cashbook, financial posting | Finance (with Purchasing source evidence) | Tenant + declared accounting scope; branch allocation explicit | Authoritative | Finance commands own accounting facts; purchasing cannot directly write financial ledgers. |
+| Cash session and cash count/variance | Finance/Cash | Tenant + branch + assigned cashier/session | Authoritative | Finance commands; cashier scope is session/branch-specific; close is versioned and audited. |
+| Customer return and review | Sales/Returns | Tenant + original sale branch; exception scope explicit if no original sale | Authoritative | Returns commands own customer decision; Inventory separately owns physical stock disposition. |
+| Audit record | Audit/Security | Platform or tenant/branch scope inherited from the action; actor identity retained | Authoritative append-only | Audit writer only; business modules emit structured audit intent; no sensitive payload duplication. |
+| Domain event, outbox, inbox, idempotency receipt | Producing module / integration boundary | Same tenant/branch and aggregate scope as source fact; platform events separately scoped | Authoritative delivery/evidence records | Producer writes outbox atomically with source fact; consumers own inbox/deduplication; payload schema and retention explicit. |
+| Public profile settings and public projection | Public Discovery | Tenant/branch source plus separately public projection identity | Source settings authoritative; projection derived | Publication commands update source preferences; projection builder publishes allowlisted fields only and supports withdrawal. |
+| Attachment/file metadata and object grants | Owning business module plus Storage boundary | Inherits exact owner-record/job scope and classification; object itself has no independent public scope | Metadata authoritative; object bytes stored externally | Owning module controls association; storage issues scoped expiring grants; object key is never authorization. |
+| Import job, export job, manifest, temporary artifact | Data Portability | One tenant and immutable approved branch scope; platform jobs separately identified | Authoritative job/manifest; artifact derived | Portability service commands; workers revalidate stored scope; artifact expiry and deletion are explicit. |
+| Privacy request and privacy case | Privacy | Person/platform case with verified tenant/record associations | Authoritative | Privacy workflow owns request status; case linkage never grants access to linked operational records. |
+| Search index, analytics aggregate, operational report | Owning read-model/analytics service | Source tenant/branch scope or approved de-identified aggregate | Projection | Derived only; access filtered before aggregation; transformation, freshness, and rebuild cursor recorded. |
+| Backup catalogue, recovery point, restore job | Operations/Data Recovery | Environment/recovery scope; source tenant boundaries preserved | Authoritative recovery metadata; backup bytes immutable artifact | Operations only; restore into isolation first; backup access is not tenant business-data access. |
+
+**Ownership conflict resolution:** the owner listed above is the only module allowed to mutate the authoritative record family. A different module may own a workflow aggregate that references the family, maintain a projection, or coordinate an atomic transaction, but it must call the authoritative owner's command/interface. For example, Sales owns the sale; Inventory owns the stock movement; Payments owns payment/refund evidence; Returns owns the customer return decision; Inventory owns return-to-stock disposition; Finance owns payable and financial posting facts. No cross-module direct table writes are permitted to shortcut these boundaries.
+
+**Unresolved physical-design decisions:** exact table decomposition, whether person identity is hosted in a separate identity provider, tenant key strategy, legal-entity normalization, shared canonical catalogue storage, and whether audit/event records share or separate physical stores remain architecture decisions. They do not change the ownership and scope rules above. Record each selected physical design and its enforcement evidence in the final registry; do not leave ownership unresolved merely because the storage technology is undecided.
+
+### 5.6.2 Physical registry row template and completion rule
+
+For each physical table, durable object metadata type, projection, queue payload, event type, and export dataset, record at minimum:
+
+| Field | Required content |
+|---|---|
+| Registry ID and physical name | Stable design ID and exact table/object/topic/dataset name |
+| Record family and owner | Family from §5.6.1; one accountable write-owning module |
+| Scope key | Person, tenant, branch, platform, public, or explicitly composite scope; identify authoritative key columns/relationship |
+| Classification and purpose | Internal/confidential/personal/sensitive/security-restricted plus approved processing purpose |
+| Source status | Authoritative, append-only evidence, projection, cache, archive, or temporary artifact |
+| Aggregate/version | Aggregate root, version strategy, idempotency and concurrency identity where relevant |
+| Write/read contract | Sole write command/interface, permitted readers, service roles, and prohibited direct writes |
+| Integrity constraints | Foreign keys, composite tenant/branch constraints, uniqueness, check constraints, indexes, and enforcement test IDs |
+| Lifecycle | Retention class, legal hold, deletion/anonymization, export eligibility, backup/restore behavior |
+| Events and projections | Emitted event, schema version, consumers, cursor/rebuild/reconciliation rule |
+| Verification evidence | Positive/negative test IDs, migration evidence, reviewer, decision date, unresolved issue and owner |
+
+A registry row is not complete if it says only “tenant scoped”, “secure”, “audited”, or “validated by application”. It must name the actual scope key/relationship and the concrete enforcement point. Every physical foreign-key relationship between tenant-owned records must prove tenant consistency; every branch relationship must prove branch-to-tenant consistency. Every projection and artifact must preserve source scope and classification. A table without an owner, an object without an access policy, or an event/job without a tenant-scope rule blocks schema lock.
+
 The following minimum transaction map is required for the first-release workflow set. It identifies the minimum atomic boundary; provider/bank actions remain external and cannot be made atomic with the local database.
 
 | Business operation | Authoritative write owners | Minimum local atomic boundary | Explicitly outside that boundary |
