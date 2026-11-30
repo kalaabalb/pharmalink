@@ -154,3 +154,21 @@ Do not clear caches, queues, logs, or database state before evidence is preserve
 ### 18.4 Operational acceptance evidence
 
 Before production, demonstrate that support grants can be created, narrowed, expired, revoked, and independently reviewed; that a support user cannot enumerate tenant records without a grant; that impersonation is visibly labeled and preserves operator attribution; and that a simulated cross-tenant alert reaches an owner with an executable containment runbook. The test must include API, database, object storage, exports, event subscriptions, caches, background jobs, and restore operations. Record test owner, identities, scope, timestamps, expected/observed access, audit evidence, and corrective actions.
+## 19. Departure, closure, and privacy-change continuity during operations
+
+Operational continuity procedures must account for staff departure, ownership disputes, branch closure, tenant exit, privacy requests, legal holds, and recovery-point rollback. Runbooks and operational roles must not treat these as ordinary data-cleanup tasks.
+
+### 19.1 Revocation and reassignment runbook
+Provide an auditable workflow to revoke a person's tenant access, invalidate sessions/subscriptions/device grants, and prevent queued work from executing. List open tasks and responsibility-bearing records for explicit reassignment. Preserve the original actor and reassign only the current task ownership, not transaction history. If departure is part of a suspected compromise, coordinate account security and credential/device revocation independently of tenant membership changes.
+
+### 19.2 Closure and retention runbook
+Branch/tenant closure checklist must inventory outstanding operational workflows, required legal/financial records, exports, integrations, devices, public projections, access grants, retention classes, and legal holds. Closure must be idempotent and produce an evidence report. Do not use bulk cascade deletion as the closure mechanism.
+
+### 19.3 Rights-request operations
+Assign a named case owner and responsible privacy/legal reviewer, maintain a system-and-processor search checklist, track response deadlines determined by applicable law, document partial fulfillment and exceptions, and verify completion. Do not make a deadline or legal exemption up in the software; configurable deadlines and exception rules must be approved and evidenced. Deletion/restriction work must be traceable and safely retryable.
+
+### 19.4 Recovery safeguard
+A recovery exercise must include access/retention changes made after the recovery point, including revoked memberships and completed privacy requests. Reconcile these before tenant access, public projections, export generation, event replay, or provider side effects resume. Treat failure to reconcile as a release-to-service blocker unless an accountable incident decision documents the narrowly scoped exception and risk controls.
+
+### 19.5 Operational acceptance
+Demonstrate a departing staff member's revocation and task reassignment; branch closure without record loss; tenant offboarding/export; privacy-request completion and partial retention; legal-hold review/release; and restore followed by revocation/privacy reconciliation. Capture execution identities, evidence, expected/observed results, exceptions, and corrective actions.
