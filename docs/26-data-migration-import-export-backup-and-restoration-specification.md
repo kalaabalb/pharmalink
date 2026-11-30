@@ -284,3 +284,25 @@ Before launch and after material changes to schema, storage, or export logic, de
 - every operator action and artifact access is attributable and recorded.
 
 Record the tested dataset shape, source and destination versions, execution identity, recovery point, expected and observed counts/hashes, exceptions, duration, and reviewer. A provider “backup succeeded” status or a successful database start is not evidence that tenant isolation and business integrity survived restoration.
+## 16. Post-restore privacy and lifecycle reconciliation
+
+A restored environment must not be considered service-ready merely because business records reconcile. Recovery must also reconcile privacy and access changes that occurred after the selected recovery point.
+
+Before restored data is exposed or events are published, compare the recovery environment with an authoritative, protected post-recovery control record or equivalent source for changes that must survive rollback of the database recovery point, including:
+- membership and account revocations, compromised credentials, device/session invalidation, and privileged-access grants;
+- tenant/branch restrictions, closure, and ownership changes;
+- privacy-request completion, deletion/anonymization, restriction, and consent withdrawal where applicable;
+- legal holds and their current scope/expiry;
+- export/download grant revocation and artifact expiry;
+- provider credential rotation and external side effects that must not be repeated.
+
+The reconciliation source must be designed, secured, retained, and tested; it must not become a broad second copy of personal data. Apply the minimum necessary tombstones, revocations, restriction markers, and reconciliation actions before reopening access. If the authoritative control evidence is unavailable or cannot be reconciled, recovery remains isolated and requires an accountable risk decision; do not silently resume.
+
+### 16.1 Acceptance tests
+- Restore from a recovery point preceding a completed membership revocation; the revocation remains effective before service resumes.
+- Restore from a recovery point preceding a completed eligible deletion/anonymization; post-restore reconciliation prevents the affected data from reappearing in active service, indexes, exports, or event replay.
+- Restore with a current legal hold; retention and restricted-access requirements are applied.
+- Restore with revoked export links, API credentials, devices, and provider credentials; revoked grants cannot become active again.
+- Reconciliation itself is auditable, bounded, repeatable, and idempotent.
+- The recovery readiness report explicitly records business integrity and privacy/access reconciliation separately.
+
