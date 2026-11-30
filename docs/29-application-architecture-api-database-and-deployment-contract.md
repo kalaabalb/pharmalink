@@ -688,6 +688,33 @@ The schema review must distinguish constraints that can be expressed directly in
 
 Do not introduce a generic cross-module foreign-key or shared writable table merely to simplify reporting. Read models may join authorized source data or consume events, but their rebuild and reconciliation procedure must remain explicit. Reporting access must not become a hidden write path into an owning module.
 
+### 5.7.1 Enforcement-pattern decisions required for high-risk aggregates
+
+The checklist in §5.7 is not satisfied by a generic statement that an invariant is protected by constraints, locking, or application validation. For each high-risk aggregate, the design review must select and document an enforcement pattern that can be implemented and tested against the chosen database engine. These are design requirements, not vendor-specific SQL or a premature schema choice.
+
+| Aggregate / invariant | Minimum enforcement decision to record before schema lock |
+|---|---|
+| Tenant-owned parent/child references | Every relevant tenant-owned table carries the tenant key or an equivalent provable ownership path; composite FK targets and referenced unique keys are identified. Document any deliberate exception and its test. |
+| Branch-owned records | Branch-to-tenant relationship is database-enforced; every child branch reference either uses a composite FK or equivalent constraint. Tenant-wide records use an explicit scope representation rather than interpreting null as unrestricted access. |
+| Stock availability / sale allocation | Identify the authoritative stock bucket or allocation rows being locked/conditionally updated; lock or conditional-write order across branch, item, batch, status and location is explicit. Availability is rechecked within the committing transaction. Concurrent commits cannot consume the same available units, exceed approved negative-stock policy, or double-post movements. |
+| Stock movement uniqueness | Define a stable movement ID and a source-transition identity, including the applicable movement type/line/disposition identity. Database uniqueness prevents replayed or concurrently retried source commands from creating duplicate movement effects. |
+| Count and reconciliation posting | Count session cutoff/cursor and relevant ledger version are stored; approval/commit rechecks the cutoff and intervening movements. Posting uniqueness links each variance effect to the count-resolution decision. |
+| Purchase-order receipt quantity | Receipt acceptance locks or conditionally versions the relevant PO line quantity-resolution aggregate; commit rechecks accepted, rejected, cancelled and unresolved quantities under the approved policy. Receipt-effect uniqueness prevents replay. |
+| Sale, void, return, refund and payment | Each distinct owner aggregate has its own version and uniqueness boundary. Cross-module commit map names the owning command(s), the local atomic writes, the durable evidence, and the idempotent continuation/reconciliation mechanism; no status shortcut substitutes for verified evidence. |
+| Cash session | Close locks or conditionally versions the session and its cutoff; the committed snapshot identifies the included movement cursor/epoch. Late movements cannot mutate it. Close uniqueness prevents competing finalizations. |
+| Financial posting / reversal | Exact currency, precision, sign, balancing and source-link constraints are identified. Posted records are append-only; corrections use uniquely linked reversal/correction records. Any balancing rule spanning multiple rows is enforced in a transaction or controlled posting boundary, not an unsupported row CHECK. |
+| Outbox / inbox / projection | Source transaction's event identity and aggregate version are defined; producer-side uniqueness prevents duplicate intent for one source transition. Consumer deduplication is unique per consumer/event and commits with the consumer's side effect where local. Projection rebuild is separated from authoritative write paths. |
+| Idempotency result | Scoped unique key, fingerprint, command outcome and expiry/retention semantics are database-backed; concurrent claim behavior and safe handling of in-progress commands are tested. |
+| Effective-dated grants, holds, policy and configuration | Define the key, overlap or exclusivity rule, version/approval boundary, and database or transaction enforcement that prevents concurrent contradictory active records. If the chosen database cannot express the rule declaratively, specify the locking/serializable procedure and its negative test. |
+
+#### Transaction and lock protocol evidence
+
+For each transaction touching more than one aggregate or table family, record a transaction design row with: command ID; aggregate(s) and authoritative owners; rows/keys locked or conditional-write targets; lock acquisition order expressed in stable key order; isolation level; constraints relied upon; expected conflict/deadlock/serialization errors; bounded retry rule; idempotency identity; atomic outbox records; and negative concurrency test IDs.
+
+Lock ordering must be deterministic across all code paths that touch the same resources. A workflow may not rely on incidental query-plan order. If stable ordering cannot be guaranteed for a set of resources, sort the lock keys explicitly before acquisition. Retry only a fully rolled-back, known-safe transaction with the same command identity and bounded retry budget; do not retry external side effects blindly. Unknown commit outcome must resolve through durable command-result/idempotency lookup.
+
+A DB constraint, row lock, advisory lock, conditional update, serializable transaction, or application-level guard is not interchangeable by assertion: the chosen mechanism, scope, database behavior, failure response and test must be documented for the invariant. The selected DB engine and production-equivalent role must be used for enforcement tests. Mock-only tests do not satisfy the evidence gate.
+
 ### 5.8 Schema-lock and migration evidence gate
 
 Before the first production schema is approved, attach or link:
