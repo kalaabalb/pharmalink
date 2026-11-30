@@ -299,3 +299,34 @@ Automated and operational tests must prove:
 14. Which privacy officer/legal owner will approve new processing purposes and material product changes?
 
 Do not enable sensitive customer/prescription records, health-related profiling, or cross-border provider processing until these questions are resolved and documented by qualified reviewers.
+## 16. Rights requests, identity lifecycle, and cross-system reconciliation
+
+### 16.1 Separate account closure from data rights
+Account deactivation, tenant membership revocation, organization offboarding, subscription termination, withdrawal of consent, correction, restriction, deletion, and anonymization are separate operations with distinct scope, authority, legal basis, and effects. A request to close an account does not automatically revoke unrelated memberships, delete legally retained pharmacy records, or close a tenant. Conversely, retained business records do not justify retaining an account's active authentication or routine access.
+
+### 16.2 Discovery and scope of a rights request
+A rights-request case must use a controlled search inventory covering identity/account systems, tenant memberships, tenant-held operational records, platform verification/support records, integrations/processors, attachments, exports, caches, indexes, analytics, device-local data where administratively controllable, and backup/restore pathways. Scope is resolved using identity linkage and provenance, not an unbounded search by name or unsafe cross-tenant query. The case records systems searched, search identifiers, exclusions, owners, findings, and completion evidence. A person's data in a tenant's lawful business records must be assessed separately from the platform's account/profile data.
+
+### 16.3 Legal holds and retention exceptions
+Each hold must have a lawful basis confirmed by qualified review, authorized owner, affected record classes, narrow scope, start date, review/expiry date, and release procedure. A hold prevents only the deletion or alteration that it legitimately requires; it must not automatically preserve all data belonging to the person. Restrict held records to the hold purpose and designated reviewers, and record access. When a hold ends, re-evaluate the applicable retention schedule and execute eligible actions.
+
+### 16.4 Correction and identity unlinking
+Corrections must preserve prior values where legally required for audit, with a versioned correction or source-linked amendment rather than silently changing historical facts. Account identity unlinking, identifier rotation, and pseudonymization must be evaluated for security, fraud prevention, referential integrity, and lawful attribution. Avoid irreversible anonymization claims unless re-identification risk is assessed and tested.
+
+### 16.5 Completion, partial completion, and verification
+A request may be completed, partially completed, restricted, deferred under a lawful exception, or refused after qualified review. Explain the result, affected data classes, reasons for retained data, applicable review/appeal route, and verified completion date. Completion checks must reconcile active stores, processors, public/search projections, caches, attachments, temporary exports, and applicable deletion queues. Backups may follow an approved expiry cycle when immediate deletion is not technically practicable; restore procedures must prevent deleted/restricted data from being reintroduced into active systems, through post-restore privacy reconciliation or equivalent controls. Do not promise immediate deletion from immutable backups absent demonstrated capability and approved policy.
+
+### 16.6 Controller/processor accountability
+For each request, incident, export, and deletion action, determine the party responsible for the processing under the applicable law and contract. Do not assume Pharmalink or the pharmacy is controller/processor for every dataset or purpose. The platform must support routing and coordination where another party is responsible, without exposing unrelated tenant records.
+
+### 16.7 Acceptance tests
+- Account deactivation removes authentication but preserves unrelated memberships/records according to policy.
+- Membership revocation and tenant closure do not masquerade as deletion.
+- Request identity verification is proportionate and never creates excessive new identity data.
+- Search inventory finds relevant active records and documents legitimate exclusions and tenant boundaries.
+- Held records are scoped, inaccessible to ordinary use, reviewed for expiry, and not over-retained.
+- Corrections preserve legally required provenance and cannot alter ledger/audit history silently.
+- Deletion/anonymization is verified across active stores, processors, indexes, public projections, caches, temporary exports, and restore reconciliation.
+- A backup restore followed by privacy reconciliation does not resurrect records whose deletion/restriction has since become effective.
+- Tenant exit cannot trigger destructive cascades across shared identities or other tenants.
+
