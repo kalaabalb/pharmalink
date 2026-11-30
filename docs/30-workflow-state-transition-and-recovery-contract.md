@@ -244,6 +244,42 @@ The following ordering is mandatory unless a separately approved method-specific
 4. Approval and posting create a linked compensating movement.
 5. Concurrent movement after the count is preserved and included in reconciliation.
 
+### 4.4 Stock-count cutoff, movement capture, and variance resolution
+
+The implementation must select and document a cutoff mechanism per count mode before the count workflow is enabled. A cutoff is a durable boundary, not a UI timestamp chosen after counting.
+
+- **Snapshot identity:** record the count session ID, branch/location scope, product/batch/unit scope, ledger cursor or equivalent durable movement boundary, snapshot/version, cutoff instant, and counting method. Define clock authority and precision; a wall-clock timestamp alone is insufficient if ledger ordering cannot be established.
+- **Movement treatment:** every stock movement affecting the counted scope must be unambiguously classified as included in the snapshot, after-cutoff, or explicitly unresolved. A movement cannot be applied both to the baseline and as a post-cutoff delta.
+- **Counting mode:** where a physical count is conducted while operations continue, the system must use a proven movement-aware method (such as a versioned ledger cutoff with explicit post-cutoff delta reconciliation) or a controlled movement freeze. A freeze must identify affected operations and enforce the freeze server-side, not merely display a warning.
+- **Multiple count submissions:** record independent observations and corrections as new evidence; do not overwrite prior counted values. The count review must resolve duplicate, conflicting, unit-mismatched, or incomplete observations.
+- **Stale or incomplete count:** if the cutoff cannot be reconstructed, movement ordering is ambiguous, scope changed, or required evidence is missing, mark the count unresolved and require a new count or controlled review. Do not post an inferred adjustment.
+- **Variance posting:** approved adjustments must reference the count snapshot and resolved calculation, retain the baseline and post-cutoff movements, and append a compensating movement only for the reconciled variance. The posting transaction must revalidate aggregate versions and relevant movement boundaries; stale approvals fail closed and return for review.
+- **Tests:** concurrent sale/receipt/transfer/hold/return during count; cutoff-boundary movement; duplicate movement; movement replay; conflicting count observations; unit conversion change; stale approval; partial scope; and inability to reconstruct the cursor.
+
+### 4.5 Cash-session close cutoff and late movement handling
+
+Cash-session close must define a durable cutoff for cash-affecting movements and control the till/session during counting. The exact shared-till and cashier attribution policy remains an operational decision; the invariants below are mandatory for any selected policy.
+
+- **Close initiation:** transition to Closing count establishes a server-enforced cutoff/close epoch or equivalent. Every cash-affecting transaction must resolve to the active session and be classified before or after that boundary.
+- **In-flight transactions:** the system must prevent a transaction from being accepted into a session after its close boundary without explicit policy. In-flight operations must be resolved, safely rejected, or attributed to a new/exception session; they cannot silently appear in a finalized snapshot.
+- **Snapshot:** persist expected cash calculation, included movement IDs/cursor, counted cash evidence, currency, actor, session version, cutoff boundary, and variance. Reconstructability must not depend on a mutable report or cache.
+- **Concurrent close:** only one close attempt against a given session version may succeed. A stale attempt must reload and re-review; it cannot overwrite a newer close/review state.
+- **Late movement:** if a cash movement is discovered or recorded after the cutoff, it must not mutate the closed snapshot. Record a linked late-movement exception and use an approved correction/reconciliation path; never reopen or rewrite the closed session implicitly.
+- **Shared till:** where shared tills are permitted, the implementation must define session ownership, concurrent cashier attribution, and which cash movements can be included. If those semantics are unresolved, shared-till close is disabled.
+- **Tests:** simultaneous sale/cash movement and close, movement after cutoff, late provider/manual cash evidence, duplicate close, stale close version, shared-till contention, variance correction, and recovery/replay.
+
+### 4.6 Purchase-order quantity resolution and closure evidence
+
+Before implementing PO receipt, cancellation, fully-received, or closure logic, line quantities must be represented using an approved unit-conversion snapshot and a quantity-resolution ledger or equivalent immutable record. Each line must reconcile ordered quantity to accepted, rejected, cancelled, and remaining/unresolved quantities under the approved policy; over-delivery and substitutions cannot be absorbed by editing the original ordered quantity. Receipt corrections and supplier agreements must be linked evidence.
+
+- Partial receipt is a durable line-level fact and may coexist with later receipts.
+- Rejected quantity is not accepted stock and does not silently satisfy an order; its resolution (replacement, cancellation, supplier return, or dispute) is explicit.
+- Over-delivery is quarantined or routed to exception review until the policy and approval permit acceptance; it cannot automatically increase ordered quantity.
+- Cancellation preserves all committed receipt, invoice, and payment facts and resolves only the remaining quantity/workflow under the approved policy.
+- “Fully received” and “closed” remain separate: closure requires quantity resolution plus defined outstanding commercial/financial follow-up, or explicit documented exceptions allowed by policy.
+- Concurrent receipts for the same PO line must be serialized or protected by conditional quantity/version enforcement so the aggregate accepted quantity cannot exceed the policy-authorized amount. The server revalidates outstanding quantity at commit, not only at draft or inspection time.
+- Tests cover simultaneous receipt commits, split receipt, rejected/replaced goods, over-delivery, unit conversion snapshot, cancellation after partial receipt, unresolved invoice/payment, duplicate receipt, and stale PO version.
+
 ## 5. API, permission, event, and audit traceability
 
 Specification 29 defines the API operation inventory. Before an operation is implemented, its contract must additionally identify:
