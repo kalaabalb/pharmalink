@@ -127,6 +127,8 @@ Domain events and audit records serve different purposes. Events communicate sta
 
 ## 10. Data ownership and access
 
+The table below is a concise conceptual summary. Where it is less specific than the entity-family registry in §10.1, the more specific scope and boundary in §10.1 governs. The initial authoritative record-family owner baseline and the required physical registry row template are maintained in [Specification 29](29-application-architecture-api-database-and-deployment-contract.md), §§5.6.1–5.6.2; those implementation records must preserve this conceptual model and must not introduce a second write owner.
+
 | Data class | Authoritative owner | Default access |
 |---|---|---|
 | Account identity | Platform identity service | Account holder and narrowly authorized security operations |
