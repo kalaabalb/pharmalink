@@ -563,6 +563,23 @@ A test is not satisfied by a mocked authorization function alone. Persistence te
 - A projection must declare its source events/tables, transformation version, last processed cursor, and reconciliation method.
 - Reports must state whether they are live, delayed, or as-of a defined cutoff.
 
+### 5.4.1 Projection rebuild, catch-up, and generation cutover
+
+The statement that a projection is rebuildable is not sufficient unless the rebuild has a deterministic source boundary and a safe cutover protocol. Every projection design must select and document the following:
+
+1. **Authoritative input:** identify the exact authoritative tables/events and owning modules from which the projection is derived. A projection rebuild consumes committed facts; it must never invoke original business commands, repeat provider calls, reissue notifications, create stock movements, post money, or otherwise reproduce the original command's side effects.
+2. **Consistent starting boundary:** establish a database-consistent snapshot and a durable source cursor/watermark that represents the same logical point. If a snapshot and event stream cannot share a consistent boundary, define a proven overlap/deduplication method; do not guess from wall-clock timestamps.
+3. **Deterministic transformation:** pin the projection schema and transformation version, ordering rule, timezone/currency/unit interpretation where relevant, and treatment of corrections, reversals, deleted/restricted records, and unknown event versions. An unsupported schema or irreconcilable gap pauses the affected projection and raises an owned recovery task; it is not silently skipped.
+4. **Isolated build generation:** construct the replacement generation separately from the currently served generation. Record build ID, source boundary, last applied cursor, transformation version, counts/checksums or domain reconciliation evidence, and failure state. A partial build is never served as complete.
+5. **Catch-up:** after the snapshot is built, consume committed source changes after its watermark in the required per-aggregate order. Detect duplicate IDs, version gaps, conflicting versions, and missing source records. Deduplicate by stable source event/record identity and make projection writes plus consumer checkpoint advancement atomic where they share a transactional store.
+6. **Cutover:** switch readers to the new generation only after catch-up reaches a declared cutover watermark and validation passes. The pointer/switch is atomic or uses an explicitly safe equivalent. If writes continue during cutover, define how the final watermark is captured and drained so no committed change is omitted or applied twice.
+7. **Rollback and cleanup:** retain the previous generation for a bounded, policy-defined rollback window; record which generation served each query/export where reproducibility requires it. Remove abandoned generations only after verification, retention and legal-hold checks. Rollback changes the selected projection generation; it never rolls back authoritative business facts.
+8. **Freshness and reconciliation:** expose the generation's source watermark, transformation version, build/cutover status and lag. Reconcile critical stock, availability and financial projections against their authoritative ledgers using domain-specific totals and exception rules, not row count alone.
+
+A rebuild must not resurrect data that has since been deleted, restricted, unpublished, anonymized, or placed under a legal hold or processing restriction. Apply current lifecycle/privacy controls at build and catch-up time, using authoritative tombstones or current policy state where retained source history alone would otherwise reintroduce suppressed content. If a required restriction state is unavailable at the restored/rebuild boundary, keep the affected projection isolated until it is reconciled.
+
+The same rules apply after disaster recovery, migration, event replay, search reindexing and analytics backfill. Operational replay of a business command queue is not a projection rebuild and remains subject to the command authorization, idempotency, expiry and external-side-effect reconciliation rules in Specifications 08, 24, 26 and 30.
+
 ### 5.5 Migrations and schema evolution
 
 - Every schema change is version-controlled, reviewed, deterministic, and executed through a migration mechanism.
