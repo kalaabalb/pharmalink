@@ -122,6 +122,26 @@ Exports must preserve relationships and distinguish current projections from imm
 
 Provide a documented export request, authorization, preparation, expiry/download, audit, and deletion lifecycle. Candidate export lifecycle events are TenantExportRequested, TenantExportCompleted, and TenantExportExpired. They must contain artifact identifiers and scope metadata, not exported personal/financial payloads. Subscription suspension must not silently erase tenant records or prevent access to records that must remain available under law or contract. Tenant exit must define export, retention, legal hold, deletion, and proof-of-completion responsibilities.
 
+### 7.1 Export artifact lifecycle and revocation
+
+An export request, export job, generated artifact, download grant, and recipient's downloaded copy are distinct records and lifecycles. The minimum server-side export artifact states are:
+
+| State | Required behavior |
+|---|---|
+| Requested | Record requester, authority, tenant/branch scope, purpose, filters, and request identity |
+| Authorization pending / rejected | No artifact is generated until current scope and permission are verified; rejection is auditable |
+| Queued / generating | Job has stable idempotency identity, bounded scope, pinned schema/version and snapshot basis |
+| Ready | Artifact and manifest are checksum-verified, encrypted/private, scope-bound, and available only through a short-lived grant |
+| Downloaded | Record authorized download event and grant identity; do not assume every recipient has only one copy |
+| Revoked | Deny new downloads immediately; queued work is cancelled where safe and existing grants are invalidated or expire within the approved objective |
+| Expired / purge pending | Artifact is no longer downloadable; physical object and temporary copies are queued for policy-compliant deletion |
+| Deleted | Required active copies and object versions have verified deletion outcomes, subject to recorded backup retention/hold exceptions |
+| Failed / quarantined | No download; preserve safe diagnostic evidence and retry or escalate without exposing partial output |
+
+Every transition must revalidate the current requester, tenant/branch scope, purpose, and relevant authorization version. A membership revocation, tenant closure, privacy restriction, changed scope, or suspected disclosure must revoke pending/ready grants as policy requires. Artifact metadata records creation, expiry, schema, snapshot/as-of boundary, object versions, checksum, requester, scope, and access history. The export payload itself must not be copied into logs or event envelopes.
+
+An export already downloaded to a device or transferred to an external recipient cannot be remotely deleted by revoking the Pharmalink grant. Record known recipients and provide applicable deletion/return instructions through the responsible controller's process; do not claim control over copies outside the platform's custody. Export expiry is not proof that recipient copies were deleted.
+
 ## 8. Backup architecture and policy
 
 The production design must specify:
