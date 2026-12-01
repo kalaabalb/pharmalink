@@ -120,7 +120,7 @@ A person may hold multiple roles. The effective permission set is the union of e
 | `verification.evidence.submit` | Yes | If delegated | Self-submit credential evidence | No | No | No | No | No | No | Submission creates an unverified claim; no verification status or publication authority |
 | `verification.evidence.review`, `verification.claim.publish` | No self-review | No | No self-review | No | No | No | No | No | Designated reviewer | Evidence review and public claim publication are separate platform actions; purpose-bound evidence access; excluded from first release |
 | support.case.create | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Case-scoped |
-| support.tenant_data.access | No default | No | No | No | No | No | No | No | No default | Requires approved, time-limited, case-scoped grant |
+| support.tenant_data.access | No default | No | No | No | No | No | No | No | No default | No standing grant; independently approved, case/incident-bound, exact tenant/resource/action scope, read-only by default, re-authenticated, short-lived, audited and automatically revoked; requester cannot approve own access |
 | platform.organization.restrict | No | No | No | No | No | No | No | No | Designated platform policy admin | Restrict/suspend a defined organization capability with reason and review path |
 | platform.entitlement.manage | No | No | No | No | No | No | No | No | Designated platform entitlement admin | Manage software entitlement only; not legal authorization |
 | platform.security.admin | No | No | No | No | No | No | No | No | Designated security admin | Separate privileged platform role |
