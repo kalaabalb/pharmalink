@@ -220,7 +220,9 @@ Implementation consequences:
 - Do not infer that every inventory event, customer detail, support message, authentication log, or analytics record is automatically a tax record. Apply purpose limitation and separate retention classes.
 - Do not hard-code the period until the launch taxpayer category, Commercial Code obligations, applicable tax-specific rules, regional/federal administration, and current amendment status are confirmed by qualified reviewers.
 
-The finance module must expose the retention schedule version and source reference used for each retention decision. An unresolved tax-retention rule blocks automated deletion of affected statutory evidence; it does not justify retaining unrelated personal data indefinitely.
+The finance module must expose the retention schedule version and source reference used for each retention decision.
+
+Article 17(1)'s requirement that tax documents be maintained in Ethiopia is also a data-location and custody requirement for the tax records within its scope. Before selecting hosting, backup, support, export, or disaster-recovery locations for those records, obtain qualified advice on what this means for primary copies, replicas, backups, and processor custody. Do not infer from this provision alone that every Pharmalink data category or the entire application must be hosted in Ethiopia; equally, do not assume that off-shore storage of tax-required documents is compliant. An unresolved tax-retention rule blocks automated deletion of affected statutory evidence; it does not justify retaining unrelated personal data indefinitely.
 
 ## 12. Reporting and definitions
 
