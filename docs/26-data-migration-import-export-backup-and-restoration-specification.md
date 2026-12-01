@@ -184,6 +184,26 @@ A restore runbook must identify the incident commander, technical executor, appr
 
 Do not replay all queued commands or webhooks blindly after restore. Revalidate authorization, idempotency, source status, event sequence, and whether the external side effect already occurred. Payment provider reconciliation is mandatory before assuming payment state is correct.
 
+
+### 9.1 Recovery epoch, fencing, and controlled resumption
+
+A restore must create a new recovery epoch that is distinct from the pre-incident production epoch. Before restoring or promoting:
+1. Stop admission of affected writes and external side-effect commands; preserve the incident timeline and evidence.
+2. Fence the former primary and every worker, scheduler, webhook consumer, publisher, and integration process that could still write, publish, or call providers. Revoke or rotate credentials/tokens where fencing cannot be reliably enforced. Network isolation, lease/epoch checks, and database write-role controls must prevent stale processes from resuming.
+3. Record the selected database recovery boundary and build the recovery manifest described in §8.1. Do not promote until every required component has a known state or a documented, bounded exception.
+4. Restore into an isolated environment. Apply schema-compatible recovery tooling, object-version selection, privacy/lifecycle overlays, and domain reconciliation. Keep external side-effect queues disabled.
+5. Reconcile outbox records against broker delivery evidence; rebuild or reset broker/consumer positions from a proven boundary. Reconcile inbox deduplication and idempotency records with the restored business facts. Where a required deduplication record is absent or uncertain, quarantine the event/command for manual or provider-backed reconciliation rather than assume it is new.
+6. Reconcile provider attempts, charges, refunds, settlements, and other non-repeatable effects. Separate confirmed external effects, confirmed non-effects, and unresolved outcomes. Do not issue a second charge/refund or mark an internal transaction paid solely to make states appear consistent.
+7. Reconcile object references, exact object versions, attachment scan/approval states, orphan candidates, deletion tombstones, signed-link revocation/expiry, and required retention holds.
+8. Apply post-recovery privacy, membership, credential, tenant/branch closure, and legal-hold changes before restoring access. Rebuild projections under a new generation and recovery epoch, using Specification 29's projection catch-up/cutover protocol.
+9. Obtain independent approval of the recovery manifest, reconciliation exceptions, data-loss statement, and release-to-service decision. Promote one fenced primary only; then enable workers in controlled groups and observe event lag, provider callbacks, duplicate detection, and business invariants.
+10. Retain the old environment and evidence read-only for the approved investigation/rollback window. A rollback to it is not a safe default: any new commits or external effects after promotion require a separate reconciliation plan.
+
+A recovery epoch must be enforced, not merely written in a runbook. Every worker lease, scheduled job, event publisher/consumer checkpoint, and mutating integration execution must carry or validate the active epoch (or an equivalent fencing token). A stale epoch must be rejected before any database mutation, message publication, or provider side effect. If a technology cannot enforce this, its process must remain stopped until an equivalent isolation control is demonstrated.
+
+After a point-in-time restore, the team must explicitly identify the interval between the recovered database boundary and incident containment. Recover transactions from durable independent evidence only where their completeness and identity can be established. Possible evidence includes provider transaction records, bank statements, signed receipts, source-system exports, and preserved immutable logs. Such evidence is not proof that every missing internal event can be reconstructed. Record irrecoverable gaps, customer impact, and approved compensating actions; never silently manufacture a sale, stock movement, payment allocation, or accounting entry.
+
+
 ## 10. Restore testing and evidence
 
 Before production and at a defined recurring interval, perform a restore exercise that tests more than database startup:
