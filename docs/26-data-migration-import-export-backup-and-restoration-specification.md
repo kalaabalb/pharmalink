@@ -247,6 +247,15 @@ Automated and operational tests must prove:
 - unauthorized export and backup access are denied and audited;
 - an export preserves relationships, identifiers, units, currencies, timestamps, and correction links;
 - a restore recovers database and required objects to a coherent point;
+- each recovery set has a verifiable manifest identifying database recovery boundary, object versions/checksums, outbox/inbox state, broker offsets, worker checkpoints, provider evidence, and privacy/lifecycle overlays;
+- database restore with object uploads/deletes on either side of the boundary leaves no active dangling attachment and does not resurrect deleted/restricted objects;
+- stale pre-restore primary/worker/publisher/consumer processes are fenced and cannot mutate the recovered database, publish events, or invoke providers;
+- broker and consumer checkpoints are rebuilt or reset from a proven durable outbox boundary without gaps or duplicate business effects;
+- restored idempotency/inbox records and provider-side attempts prevent a second charge/refund when the provider effect occurred beyond the database recovery point;
+- an uncertain provider outcome remains blocked for reconciliation and is not silently classified as paid, failed, or safe to retry;
+- recovery-epoch fencing rejects stale scheduled jobs, webhook consumers, and workers before any external or internal side effect;
+- post-recovery transactions are reconstructed only from independently verified durable evidence, with irrecoverable gaps explicitly recorded rather than fabricated;
+- service promotion is blocked until object, event, provider, tenant, privacy, and business-ledger reconciliations have approved outcomes;
 - post-restore replay does not duplicate stock or financial effects;
 - corrupted, missing, expired, or inaccessible backups trigger alerts and escalation;
 - key loss, provider outage, and failed restore are covered by documented recovery paths;
