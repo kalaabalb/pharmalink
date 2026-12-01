@@ -194,7 +194,7 @@ Emergency access is not a broad permanent administrator role and must not bypass
 
 ### 8.1 Organization workspace ownership-transfer contract
 
-A Pharmalink workspace ownership transfer changes who controls the customer tenant inside the product. It does not by itself transfer legal ownership of the pharmacy, a legal entity, an establishment licence, a professional credential, or any real-world asset.
+The dedicated customer-side permission is organization.ownership.transfer, held only by the current verified workspace owner and never delegated. A Pharmalink workspace ownership transfer changes who controls the customer tenant inside the product. It does not by itself transfer legal ownership of the pharmacy, a legal entity, an establishment licence, a professional credential, or any real-world asset.
 
 The transfer is an online-only, versioned workflow with these states: **Draft/requested → authority review → successor acceptance pending → approved/ready to commit → completed**, with explicit **rejected, withdrawn, expired, and disputed/on-hold** outcomes. A state may be skipped only where the recorded evidence and policy explicitly make that stage inapplicable; no direct owner-field edit is permitted.
 
