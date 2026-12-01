@@ -202,6 +202,22 @@ Required invariants:
 - Repeated review, disposition, or refund commands must be idempotent and must not create duplicate stock or financial effects.
 - Any required professional inspection, witness, or establishment-linked approval is evaluated for the exact product category and action. Ordinary staff may record observations and custody facts where permitted without being represented as the professional approver.
 
+
+### 9.2 Cumulative return, void, and refund limits
+
+Return and refund eligibility must be calculated against the original committed sale and its exact line/payment history, not against a client-provided amount or a mutable “remaining” field. The server must derive and enforce cumulative limits at commit time.
+
+For each sale line, retain the original committed quantity and unit snapshot, all accepted return quantities, any quantities already resolved through a linked void/correction, and any pending return reservation that policy treats as unavailable for another concurrent request. Accepted plus pending quantities must not exceed the eligible original quantity after accounting for prior linked corrections. Rejected or cancelled requests release their reservation through an auditable state transition. A return of a quantity already voided, returned, or otherwise compensated is prohibited unless an explicit policy-defined correction first resolves the prior outcome.
+
+For each original payment, retain confirmed captured/received amount, currency, all confirmed refunds, pending refund reservations, refund failures/cancellations, and provider/bank reversals or disputes. A new refund must reserve an eligible amount against the original payment and must not exceed its remaining refundable balance. Pending refunds count against the available amount until an authoritative terminal outcome releases or consumes the reservation. Concurrent refund requests must serialize or use conditional balance/version enforcement so two requests cannot both consume the same remaining amount. A refund reversal or chargeback does not silently restore refundable capacity; the policy must define whether and when an independently confirmed recovery changes the available balance.
+
+Where one sale is paid through multiple payment records or tenders, every refund allocation must identify the exact original payment(s), amount, currency, method, and provider/cash evidence. The sum of allocations must equal the refund amount and cannot exceed the eligible balance of any source payment. Cross-payment reallocation is a new auditable decision, not an implicit fallback when one payment fails. Fees, partial captures, provider limits, currency differences, and cash change must be handled under the method-specific policy.
+
+A sale void/correction, accepted customer return, inventory disposition, refund, payment reversal, and accounting adjustment may share a business reason but remain distinct authoritative facts. Before committing any one of them, the server must check prior and pending compensations so the same sale line, quantity, or payment amount is not compensated twice. If a void policy requires refund and/or stock correction, the workflow must create linked child operations with independent outcomes; it must not mark the entire correction complete while a required child remains pending, failed, disputed, or unknown. Conversely, a completed refund does not prove the sale was voided or goods were returned.
+
+Each reservation and finalization carries a stable command/idempotency identity, original aggregate and line/payment references, expected aggregate version, actor, policy version, amount/quantity and currency/unit snapshot, and audit link. Timeouts are resolved against the original command and reservation; retries return its durable outcome. An unknown provider outcome remains reserved pending reconciliation and must not be treated as failure to justify another refund request.
+
+
 ## 10. Cash sessions and reconciliation
 
 If cash register/shift functionality is included in the first release, define:
@@ -273,6 +289,15 @@ Automated tests must prove:
 - refund approval is separate from return acceptance, and neither action implies the other;
 - return stock disposition requires inventory.return.disposition and cannot be performed by a customer-return reviewer solely by virtue of that review permission;
 - partial return/refund totals reconcile to the original sale;
+- multiple concurrent return requests cannot accept more than the eligible original sale-line quantity;
+- pending return reservations prevent duplicate concurrent returns and are released only by an authoritative terminal transition;
+- multiple concurrent refund requests cannot exceed the remaining confirmed amount of the original payment;
+- pending/unknown refunds reserve refundable capacity until reconciled; retries cannot create a second provider refund;
+- refunds across split tenders identify and respect each original payment's remaining refundable balance;
+- refund reversal, chargeback, and provider dispute do not silently restore refundable capacity or mark a refund successful;
+- a sale line or payment amount cannot be compensated twice through overlapping void, return, refund, or reversal workflows;
+- a void with pending/failed/unknown required child operations cannot be represented as fully completed;
+- a completed refund alone does not imply sale void, physical return, or inventory disposition;
 - cash session variance is traceable;
 - expired/revoked membership and professional credentials block only the actions that depend on them;
 - private POS works when public listing is disabled;
