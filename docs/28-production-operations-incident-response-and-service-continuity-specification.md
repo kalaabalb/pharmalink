@@ -97,6 +97,8 @@ Maintain tested runbooks for deployment/verification/rollback, migrations, backu
 
 Each runbook states prerequisites, permissions, read-only versus mutating actions, expected outcomes, verification, abort criteria, recovery, evidence, and escalation. Commands must be safe to copy and must not rely on undocumented developer knowledge.
 
+For the backup/restore runbook, additionally execute the cross-system recovery manifest and recovery-epoch procedure in Specification 26 §§8.1 and 9.1. The runbook must identify how to fence the former primary, workers, schedulers, publishers, consumers, and webhook processors; how to hold provider side effects; how to select exact object versions; how to rebuild/reset broker checkpoints from durable outbox facts; and how to reconcile provider attempts before resumption. It must include an explicit release-to-service checklist and named approval. If the platform cannot fence stale processes or establish the state of a non-repeatable external effect, keep the affected worker/integration disabled and the affected workflow unavailable or pending reconciliation. A database restore alone is not a recovery completion criterion.
+
 ## 15. Operational acceptance tests
 
 Demonstrate that alerts reach owners; dependency failures are detected and communicated; critical workflows fail safely; support access is scoped and expires; privileged access is audited; dead letters can be safely investigated and replayed; payment timeout remains unresolved until reconciled; failed deployment can be paused without assuming data rollback; compromised credentials/sessions can be revoked; restore is completed and business records reconciled; and owners can execute runbooks without the original developer.
