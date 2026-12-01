@@ -140,6 +140,8 @@ Where direct tenant-data access is genuinely necessary, the support case or inci
 
 Emergency break-glass access is limited to containment or restoration of an active incident when normal approval is unavailable and delay would materially increase harm. It requires a named incident commander, recorded justification, smallest possible tenant/resource scope, shortest feasible expiry, immediate alert to security/operations ownership, and retrospective independent review. Break-glass does not authorize bypassing data-integrity controls, making unapproved business decisions, or hiding operator identity. If the system cannot enforce or audit the required scope, use a safer recovery method rather than granting broad database access.
 
+This emergency path is distinct from an ordinary case-bound support.tenant_data.access grant and requires the dedicated platform.break_glass.activate permission defined in Specification 18. It cannot be used to transfer customer workspace ownership, approve a disputed successor, grant permanent customer administration, or substitute for the customer-side organization.ownership.transfer workflow. The incident commander must not approve their own post-use review; where immediate activation occurs without prior independent approval, retrospective review is mandatory and any unresolved concern is escalated to the security owner.
+
 ### 18.3 Isolation alert triage and containment
 
 Treat any credible indication of cross-tenant disclosure, cross-branch access outside an explicit grant, tenant-context confusion in a worker/cache/realtime path, foreign-tenant mutation, or unlogged privileged access as Critical until disproven. The incident commander must:
