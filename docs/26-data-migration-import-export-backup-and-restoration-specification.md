@@ -363,4 +363,8 @@ The reconciliation source must be designed, secured, retained, and tested; it mu
 - Restore with revoked export links, API credentials, devices, and provider credentials; revoked grants cannot become active again.
 - Reconciliation itself is auditable, bounded, repeatable, and idempotent.
 - The recovery readiness report explicitly records business integrity and privacy/access reconciliation separately.
+### 8.2 Event-stream boundary and replay proof
 
+The event identity, aggregate sequence/ordinal, publisher lease, consumer inbox, replay cursor, snapshot watermark, and recovery-epoch requirements in Specification 29 §18 are mandatory recovery-manifest and restore-test inputs. The manifest must identify the authoritative outbox range and stable event IDs, per-consumer inbox/checkpoint boundaries, projection generation/watermark, broker positions where retained, publisher/consumer lease and epoch state, and any unresolved event gaps or quarantined conflicts.
+
+After restore, broker offsets are advisory unless proven consistent with the recovered authoritative database boundary. Rebuild or reset consumers from durable outbox evidence, preserving stable event IDs and aggregate sequence checks. Verify snapshot/replay handoff and projection cutover before reopening subscriptions. A consumer checkpoint ahead of the recovered source, a missing event ordinal, an ID/payload conflict, or a stale epoch is a reconciliation exception; do not advance cursors or invent missing events to make the stream appear complete.
