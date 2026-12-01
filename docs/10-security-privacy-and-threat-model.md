@@ -238,3 +238,59 @@ Continuously or periodically reconcile committed transition records against requ
 - Corrections and reversals append linked evidence while the original event remains reconstructable.
 - Restore and replay preserve audit IDs, source links, ordering, legal holds, and privacy restrictions without duplicating committed audit outcomes.
 - Clock skew and delayed provider events preserve received time separately from claimed source/effective time.
+## 18. Authorization freshness, revocation, and in-flight execution
+
+Authorization is a time-bounded decision over current identity, membership, grants, scope, policy, evidence, resource state, and approval—not a permanent property of a session, cached role, queued command, or previously approved request. Specification 18 §8 defines the decision inputs; this section defines freshness and revocation behavior across synchronous and asynchronous execution.
+
+### 18.1 Versioned authorization dependencies
+
+Maintain authoritative, monotonically changing versions or revocation epochs for the security-relevant dependencies whose changes must invalidate prior decisions. At minimum, the design must cover account/session status, tenant membership, role/grant assignments, branch/resource scope, action-policy version, establishment/professional evidence status, support-access grant, and any service entitlement that gates the requested capability. A dependency may be represented by a version, revocation sequence, status timestamp with a proven consistency model, or equivalent mechanism, but the chosen method must detect revocation and stale reads.
+
+A decision records the exact dependency versions and decision time used. Cache keys include the full security scope and relevant versions; a cache entry cannot be reused across users, tenants, branches, resources, actions, or policy versions. Cache TTL alone is not a revocation guarantee. Any permission, membership, evidence, policy, support-grant, or account change must invalidate or supersede dependent cache entries and active authorization contexts.
+
+### 18.2 Revocation propagation and objective
+
+Define measurable maximum revocation propagation objectives separately for:
+- new synchronous API requests and protected reads;
+- active web/mobile sessions and refresh-token use;
+- active realtime subscriptions and replay cursors;
+- queued/offline commands not yet accepted by the server;
+- queued jobs, retries, scheduled tasks and dead-letter redrive;
+- approvals granted but not yet executed;
+- long-running workflows and external side-effect attempts.
+
+High-risk mutations must revalidate authoritative current authorization and action-specific evidence inside the execution transaction, or use a version/epoch check that is transactionally equivalent. A stale cache or previously issued access token cannot authorize a high-risk mutation after the authoritative revocation has committed. If the authoritative authorization dependency cannot be checked, fail closed for protected mutations; preserve a safe draft or pending state rather than treating unavailable authorization infrastructure as permission.
+
+The precise time objectives are product/security decisions and must be set before release based on threat analysis and infrastructure behavior. Until approved, do not claim instant or zero-delay revocation. The implementation must nevertheless ensure that no delayed worker, approval continuation, or external side-effect dispatcher relies solely on the authorization snapshot from initial request time.
+
+### 18.3 In-flight commands, approvals, and workers
+
+Every accepted command retains its initiating actor, original scope, authorization-decision reference and command identity. Before each consequential transition or irreversible side effect, revalidate the actor's current authority where the action is still attributable to that actor, the current approval state, current action-policy version, relevant membership/grant/evidence status, resource version, and any required separation-of-duties rule.
+
+Revocation behavior depends on the execution boundary:
+- **Not yet accepted:** reject the command.
+- **Accepted but not committed:** revalidate before commit; reject or return to review if authority changed.
+- **Committed internal fact:** do not erase or retroactively invalidate the committed fact; subsequent access and follow-up actions are governed by current authorization.
+- **Approved but not executed:** revalidate approver authority, requester/approver separation, approval validity, action-policy version and required evidence before continuation. Expired/revoked authority invalidates the pending approval or returns it for fresh review according to the workflow policy.
+- **Queued worker or retry:** revalidate current scope, active recovery epoch, command state, approval, policy and required authority immediately before mutation or provider dispatch. The worker identity does not inherit human permissions implicitly.
+- **External side effect already dispatched:** do not assume revocation can undo it. Reconcile the provider outcome, stop further attempts where safe, and route any required compensation through a new authorized workflow.
+
+Offline clients may prepare local drafts, but the server must reauthorize every queued command at receipt and again at execution where delayed processing or approval makes the earlier decision stale. The client must receive a clear revoked/denied outcome and must not automatically rewrite the command under another actor.
+
+### 18.4 Active sessions, subscriptions, and support access
+
+Session and refresh-token validation must consult a revocation mechanism with a documented consistency and propagation bound. Short token expiry is defense in depth, not the only revocation control. Account lock, membership suspension/revocation, device revocation, role/grant reduction, and support-grant expiry must terminate or reauthorize active sessions and subscriptions within their approved objectives. Reconnect and every replay page re-check current scope; long-lived sockets cannot preserve a revoked authorization decision.
+
+Support access must be independently bounded by case, purpose, tenant/resource scope, approver, expiry, and permitted operations. Revocation or expiry blocks new reads and mutations, invalidates cached access, and stops queued support work. Emergency access remains attributable and subject to retrospective review; it is not a bypass around audit or tenant boundaries.
+
+### 18.5 Required authorization-freshness tests
+
+- A permission/membership revocation racing with a protected mutation has a deterministic serialization rule; once revocation wins the authoritative boundary, the mutation cannot commit using stale authority.
+- A role change or branch-scope reduction invalidates old cache entries and active sessions within the approved objective.
+- A revoked actor's refresh token, active subscription, replay cursor, queued offline command, worker retry and dead-letter redrive cannot retain old authority.
+- An approval created before a grant, credential, establishment evidence or policy change is revalidated before execution and follows the documented invalidation/re-review path.
+- A worker cannot use the initiating human's identity as an implicit service credential; both identities and their distinct authority are checked.
+- Authorization service/cache/database unavailability fails closed for protected mutations without corrupting drafts or duplicating effects.
+- A provider operation already dispatched before revocation is reconciled and not blindly repeated; any compensation requires a new authorized action.
+- Tenant and branch isolation remains correct under pooled database connections, cache reuse, realtime reconnect and concurrent membership changes.
+- Revocation propagation measurements are captured for every defined channel and compared with the approved objective.
