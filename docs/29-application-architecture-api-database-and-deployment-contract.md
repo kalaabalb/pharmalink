@@ -1039,3 +1039,34 @@ Monitor outbox age/count, publisher lease expiry, publish retries, broker acknow
 - Permission revocation closes or reauthorizes active subscriptions and replay.
 - Cursor expiry, retention gaps, poison events, schema incompatibility and projection-generation cutover invoke the documented snapshot/reconciliation path.
 - Restore with broker offsets ahead of or behind the database boundary rebuilds from authoritative outbox evidence without duplicate business effects.
+## 19. Authorization freshness and revocation architecture
+
+Specification 10 §18 defines the security behavior and Specification 18 §13 defines permission-policy application. This section requires the concrete architecture mechanism; it does not prescribe a vendor.
+
+### 19.1 Authoritative versions and invalidation
+
+Before schema lock, define the persisted source of truth and version/epoch mechanism for account/session revocation, membership, role/grant assignments, branch scope, action-policy registry, establishment/professional evidence, support-access grants, and service entitlements. Every relevant mutation increments or changes its authoritative version in the same transaction as the security-state change. The design must define version scope, monotonicity, uniqueness, propagation, retention and recovery behavior.
+
+Authorization caches and materialized permission views are derived data. Their keys include actor, tenant, branch, resource/action scope and every dependency version used to decide. Invalidation events are delivered through a durable path, but high-risk mutation correctness cannot depend solely on eventual cache eviction: the execution transaction must compare the decision's versions with current authoritative versions or use an equivalent concurrency-safe guard. A cache outage or stale read must not widen access.
+
+Session and refresh-token revocation must be enforceable without waiting for natural token expiry. Define token/session family identity, device/session revocation, rotation/reuse detection, active-session termination, and the maximum propagation bound. Do not store raw bearer tokens in audit or database records; use secure token identifiers/digests as appropriate.
+
+### 19.2 Transaction and worker enforcement
+
+For a high-risk command, authorization freshness must be checked at the same serialization boundary as the protected state transition. Define lock order or compare-and-swap/version predicates so a concurrent revocation and mutation have a deterministic winner. If revocation commits first, the stale-authorized mutation fails. If the business mutation commits first, it remains a valid historical fact and subsequent actions use current authority.
+
+Workers receive a narrow service identity and explicit tenant/resource scope, not ambient authority copied from a user message. Durable job payloads carry stable initiating command, actor reference, approval reference, scope, policy/version evidence, and recovery epoch. Immediately before each protected mutation or external dispatch, the worker rechecks job state, current scope, recovery epoch, approval validity, current policy/evidence and the applicable service authorization. Retry and dead-letter paths use the same checks. A worker cannot use an old authorization snapshot to complete an operation after revocation.
+
+For provider side effects, persist the attempt identity and authorized dispatch decision before calling the provider. If revocation races with dispatch, the defined dispatch serialization boundary determines whether the call may proceed. Once dispatched, reconcile its outcome; do not assume revocation cancelled the provider request or retry under a new identity.
+
+### 19.3 Realtime, offline, and derived-data enforcement
+
+Permission changes must invalidate or version-fence API response caches, search results, exports, file capabilities, realtime subscriptions, replay cursors and projection access paths. Reauthorize on subscription reconnect and bounded replay pages; close or restrict existing streams when their authorization epoch is stale. Signed URLs and temporary capabilities must be short-lived, scope-bound, and revocable or safely expire within the approved objective.
+
+Offline clients may queue drafts/commands, but the server reauthorizes on receipt and before delayed execution. A command created while access was valid does not carry that authority forward indefinitely. Rejected commands retain a safe local copy where appropriate and are reported as denied/review-required; they are not silently retried as another user.
+
+### 19.4 Observability and architecture tests
+
+Measure revocation propagation separately for API, session/refresh, realtime, replay, offline submission, worker queues, scheduled jobs, approvals and support access. Alert on missed objectives, stale authorization epochs, invalidation backlog, failed reauthorization and attempted execution after revocation. Do not treat cache invalidation success as proof that authoritative checks are correct.
+
+Production-equivalent tests must prove concurrent revocation-versus-commit serialization, database version guards, token/session invalidation, cache isolation, active subscription closure, cursor revocation, worker/retry/dead-letter reauthorization, approval revalidation, external-dispatch uncertainty, support expiry, pooled-connection hygiene and fail-closed behavior. Include real database transaction and permission tests, not only mocked authorization functions.
