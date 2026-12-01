@@ -59,6 +59,19 @@ Candidate states:
 
 The system must define which states permit new purchase orders, receipts, invoices, or payments. Blocking a supplier must not erase historical transactions or prevent lawful export.
 
+Supplier state effects must be explicit and must not be inferred from a generic status-not-active check. The following is the conservative operational baseline; any more permissive behavior requires an approved product, fraud-risk, and accounting policy:
+
+| Supplier state | New purchase commitments | Existing receipts/invoice evidence | Existing payable/payment workflow |
+|---|---|---|---|
+| Draft | Not permitted | Draft/source capture only; no accepted supplier obligation | Not permitted unless a separately verified source/obligation exists |
+| Active | Permitted subject to normal purchase approval | Permitted under the linked transaction and receiving controls | Permitted under Finance authorization and evidence controls |
+| Inactive | Not permitted by default; reactivation is a new audited transition | Continue recording and resolving goods/documents already committed; do not discard evidence | Existing recognized obligations remain visible and require ordinary Finance review/authorization |
+| Under review | No new commitment unless an independently approved exception records scope and rationale | Preserve and capture actual delivery/invoice evidence; route acceptance or matching to review where supplier status is material | Hold discretionary execution pending review; do not erase, auto-cancel, or mark existing obligations settled |
+| Blocked | Not permitted; only a separately approved exception may proceed | Preserve evidence; physically received goods are recorded and held/quarantined pending the required decision rather than hidden or deleted | Block new discretionary payment execution pending authorized review; preserve payable/payment evidence and any legally required settlement path |
+| Archived | Not permitted; reactivation requires an explicit authorized transition | Historical lookup/export only, except controlled correction or closure/reconciliation work | Historical lookup/reconciliation only; any payment execution requires an explicit approved exception and current authorization |
+
+A supplier status change affects future permissions and risk controls; it does not cancel purchase orders, reverse accepted receipts, invalidate invoice source evidence, extinguish recognized payables, or reverse confirmed payments. The system must identify open linked workflows at the time of status change and record whether each is allowed to continue, paused for review, or handled through an approved exception. Supplier merge preserves the old supplier IDs as resolvable aliases and does not rewrite historical supplier identity on committed documents.
+
 Duplicate detection may use name, address, contact, identifier, and user review. It must not automatically merge records or historical transactions. A merge requires an authorized, auditable process preserving old IDs and reference links.
 
 ## 5. Requisition and quotation workflow
