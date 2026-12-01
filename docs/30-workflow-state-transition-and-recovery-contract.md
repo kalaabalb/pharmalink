@@ -451,3 +451,14 @@ Recovery must fence stale publishers and consumers by epoch/lease before publica
 - A cross-tenant or revoked-scope cursor cannot retrieve event data.
 - Event ID/payload conflicts, poison messages and schema incompatibility are quarantined with durable operator evidence.
 - Restore from broker positions ahead of or behind the authoritative outbox rebuilds consumer state without duplicating stock, financial, payment or notification effects.
+### 5.5 Authorization freshness at delayed transition boundaries
+
+A workflow's initial authorization decision is evidence for accepting that command; it is not an indefinite authority to execute future transitions. Before every delayed approval continuation, queued worker mutation, scheduled action, retry, dead-letter redrive, offline command execution, or provider dispatch, revalidate the current actor/service authority, tenant/branch/resource scope, approval validity, policy version, relevant establishment/professional evidence, aggregate version and active recovery epoch.
+
+The workflow contract must declare the authorization serialization boundary for each consequential transition. If membership/grant revocation commits before the protected transition's authoritative boundary, the stale-authorized transition is denied. If the business transition commits first, it remains a valid historical fact; later access or compensation is separately authorized. A previously approved request does not survive revocation or a material policy/evidence change unless its specific approval policy explicitly defines a still-valid, independently authorized continuation.
+
+Workers use their own narrow service identity and preserve the initiating human, command and approval references for attribution. They do not inherit human permissions. If the initiating actor's authority is revoked before execution, the workflow follows its declared reject, cancel, or fresh-review path; it cannot silently substitute a different actor. Already-dispatched provider effects are reconciled and any compensation is a new authorized command.
+
+Recovery must restore authoritative membership/grant/policy versions and apply post-recovery revocations before workers, publishers, subscriptions, or protected commands resume. Stale authorization caches, sessions, signed capabilities and queue messages must be invalidated or fenced by the current security/recovery epoch. If the current authority cannot be established, the affected mutation remains blocked while safe drafts and unrelated private management remain available where possible.
+
+Every high-impact transition test suite must include revocation racing with commit, stale approval continuation, worker retry after role change, offline command after membership revocation, provider dispatch uncertainty, cache/session invalidation, and restore with post-backup revocation changes.
