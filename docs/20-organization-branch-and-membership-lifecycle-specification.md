@@ -351,4 +351,14 @@ Historical source records retain actor IDs and event provenance. If a person lat
 - Legal holds and retention obligations survive closure, but expired retention triggers eligible deletion/anonymization.
 - Branch/entity changes do not rewrite old transaction scope or provenance.
 - A departed identity cannot be reused or acquire permissions through stale invitation, cache, offline queue, or device state.
+## 18. Membership and grant revocation execution contract
 
+Membership suspension/revocation, role/grant reduction, branch-scope removal, device/session revocation, and organization suspension are authoritative security-state changes. Each change must atomically advance the relevant membership/grant/security version and create durable invalidation/audit intent. The change must identify its initiator, target, effective time, reason, scope, approvals, and resulting version.
+
+Revocation applies to future authorization and every not-yet-committed consequential operation. It covers new API requests, refresh tokens and active sessions, realtime subscriptions/replay, queued offline commands, jobs/retries/scheduled work, pending approvals, support grants and temporary file capabilities. The propagation objective for each channel must be explicitly approved and measured. A role or membership change in one tenant must not revoke unrelated memberships or personal account access in other tenants.
+
+An accepted but uncommitted operation revalidates at its commit boundary. An approval that has not yet executed is revalidated against current requester/approver authority, separation-of-duties, policy and required evidence. A committed business fact remains historically attributed to the original actor; revocation does not rewrite or delete it. Follow-up actions require current authority. An already-dispatched provider operation is reconciled rather than presumed cancelled.
+
+Workers and support processes must use their own scoped identities and revalidate current tenant/branch scope, grant, approval, policy and recovery epoch before acting. They cannot inherit a departed member's authority. Ownership transfer and organization closure must use the same durable revocation/fencing rules and must not leave old owner sessions, devices, exports or queued commands authorized.
+
+Acceptance tests must include concurrent membership revocation versus commit, one-tenant revocation with another tenant membership preserved, active session and subscription invalidation, pending approval revalidation, worker retry and offline command after revocation, support-grant expiry, and restore where revocation occurred after the selected backup.
