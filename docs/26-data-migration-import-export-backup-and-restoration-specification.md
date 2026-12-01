@@ -198,6 +198,8 @@ The recovery manifest must carry or reference the latest retention-policy versio
 6. quarantine ambiguous or conflicting records and require an accountable decision rather than choosing the most permissive state;
 7. record the schedule version, recovery epoch, affected record classes, counts, exceptions, verification evidence and approver.
 
+For tax-required documents, the recovery manifest must additionally identify the physical/custodial location of the primary record, replicas, backup copies, encryption-key custody, support access path, and any processor/subprocessor copy. Specification 17 §11.1 records the Article 17(1) requirement that tax documents be maintained in Ethiopia. Obtain qualified advice on how that requirement applies to each copy and service location before selecting or changing hosting/backup regions. This is a scoped tax-record location gate, not an unsupported assumption that every Pharmalink dataset is subject to identical localization.
+
 A backup's expiry does not prove that every replica, archive tier, provider copy, or encryption-key copy has been destroyed; provider lifecycle evidence must be checked. Conversely, a backup that remains within an approved recovery window must not be used as a reason to expose data that has already been restricted or deleted from active service. A restore must not restart the retention clock or reset a trigger to the restore timestamp.
 
 If the governing retention rule is unresolved, the recovery procedure must not invent an expiry date. Quarantine the affected data from ordinary access and route the specific record class to the privacy/legal/accounting owner. Do not block unrelated tenant records or unrelated service capabilities without a demonstrated dependency.
