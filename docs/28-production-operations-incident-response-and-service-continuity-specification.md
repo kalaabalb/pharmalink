@@ -169,6 +169,20 @@ Branch/tenant closure checklist must inventory outstanding operational workflows
 ### 19.3 Rights-request operations
 Assign a named case owner and responsible privacy/legal reviewer, maintain a system-and-processor search checklist, track response deadlines determined by applicable law, document partial fulfillment and exceptions, and verify completion. Do not make a deadline or legal exemption up in the software; configurable deadlines and exception rules must be approved and evidenced. Deletion/restriction work must be traceable and safely retryable.
 
+Rights-request work must be operated as a controlled case, not as an ad hoc database cleanup. For every case:
+1. Assign a case owner, privacy/legal reviewer, and accountable owner for each target system or processor.
+2. Record the case state and per-system work-item state separately; use Specification 22 §16.8 as the canonical lifecycle.
+3. Confirm identity/authority and controller/processor responsibility before accessing or changing tenant-held data.
+4. Record the search scope, systems checked, legitimate exclusions, tenant boundaries, and evidence references without copying sensitive payloads into the case.
+5. Convert approved actions into bounded, idempotent jobs; retries must resume the same work item and cannot repeat an irreversible effect.
+6. Track public projections, active stores, attachments/object versions, export grants/artifacts, processors/subprocessors, logs, caches/indexes, and backup expiry as distinct targets.
+7. Verify outcomes independently. A submitted processor request, queued deletion job, revoked link, or expired backup schedule is not proof of completed deletion.
+8. Escalate failed, overdue, disputed, or unverifiable work to the accountable owner. A case remains partially completed/restricted while a required target is outstanding; never mark it fully completed to clear an operational queue.
+9. Record any retained data, legal hold, delayed backup expiry, recipient-held export, or technical limitation with scope, lawful/policy basis, access restriction, review/expiry trigger, and communication decision.
+10. On restore, apply the latest case outcomes and tombstones before serving data, rebuilding projections, issuing exports, or resuming workers.
+
+Operational dashboards must show aged open work items, processor acknowledgement/completion latency, failed retries, backup-expiry backlog, projection-withdrawal propagation, and cases approaching their legally approved response deadlines. Do not invent statutory response periods or treat an internal operational target as a legal deadline.
+
 ### 19.4 Recovery safeguard
 A recovery exercise must include access/retention changes made after the recovery point, including revoked memberships and completed privacy requests. Reconcile these before tenant access, public projections, export generation, event replay, or provider side effects resume. Treat failure to reconcile as a release-to-service blocker unless an accountable incident decision documents the narrowly scoped exception and risk controls.
 
