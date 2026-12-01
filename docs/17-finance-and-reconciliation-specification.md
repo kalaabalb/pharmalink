@@ -206,6 +206,22 @@ The system must:
 
 Do not hard-code a tax rate, generate a statutory compliance claim, or mark a fiscal integration as complete until verified for the launch jurisdiction and establishment category.
 
+### 11.1 Tax record retention and statutory-evidence boundary
+
+For documents required to be maintained for tax purposes, Federal Tax Administration Proclamation No. 983/2016 Article 17(1)–(3), as published by the Ministry of Justice, provides the current identified baseline for this specification: required documents (including electronic documents) are to be maintained in Amharic or English, in Ethiopia, and in a manner that allows tax liability to be readily ascertained; the retention period is the longer of the Commercial Code record-keeping period or five years from the filing date of the tax declaration for the relevant tax period; and documents necessary for a proceeding commenced before the end of that period remain retained until the proceeding and related proceedings are complete.
+
+The Tax Administration Proclamation Amendment No. 1434/2026 (Federal Negarit Gazette No. 48, 30 July 2026) has been added to the regulatory evidence register. The published amendment was reviewed for this update and does not show an amendment to Article 17; implementation must nevertheless use a current consolidated text and qualified Ethiopian accounting/legal confirmation before configuring a statutory schedule. See Specification 09 §6.1.1.
+
+Implementation consequences:
+- Do not calculate tax-record expiry as five years after transaction creation or invoice date. The statutory wording identified here uses the tax-declaration filing date and a comparison with the Commercial Code period.
+- The schedule must identify which source documents are actually required for tax purposes and which tax period/declaration they support.
+- Model proceedings and other lawful holds as scoped extensions, with release/review evidence.
+- Preserve issued invoices, receipts, tax-configuration snapshots, source documents, correction lineage, and the ability to reproduce the relevant tax position throughout the applicable retention period.
+- Do not infer that every inventory event, customer detail, support message, authentication log, or analytics record is automatically a tax record. Apply purpose limitation and separate retention classes.
+- Do not hard-code the period until the launch taxpayer category, Commercial Code obligations, applicable tax-specific rules, regional/federal administration, and current amendment status are confirmed by qualified reviewers.
+
+The finance module must expose the retention schedule version and source reference used for each retention decision. An unresolved tax-retention rule blocks automated deletion of affected statutory evidence; it does not justify retaining unrelated personal data indefinitely.
+
 ## 12. Reporting and definitions
 
 Every report must specify:
