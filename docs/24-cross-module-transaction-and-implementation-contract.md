@@ -122,18 +122,24 @@ A branch transfer is a custody workflow with dispatch and receipt legs. It is no
 ## 6. State-machine and correction rules
 
 Every durable lifecycle must define:
-- named states and their meaning;
-- allowed transitions and forbidden transitions;
-- initiating and approving permissions;
-- required evidence and reason codes;
-- whether a transition is reversible;
-- linked compensating action;
-- event emitted after commit;
-- timeout, retry, and recovery behavior.
+- named states and their meaning, including stable machine identifiers and terminal states;
+- creation/activation conditions, allowed transitions, and forbidden transitions;
+- initiating and approving permissions, tenant/branch scope, and current evidence requirements;
+- immutable fields and the exact commit boundary after which corrections must be additive;
+- required child/peer dependencies, cardinality, and behavior when a related record is restricted, closed, cancelled, reversed, or retained;
+- whether a transition is reversible and, if not, the linked compensating/replacement workflow;
+- retention class, legal-hold behavior, archive eligibility, deletion/anonymization rules, and export/restore treatment;
+- event emitted after commit, projection invalidation/rebuild behavior, timeout, retry, and recovery behavior.
 
-Finalized stock, sale, payment, supplier, and financial facts are not silently edited or deleted. Corrections append linked reversals, adjustments, returns, credit/debit records, or other approved compensating facts. A correction must preserve the original record and identify who authorized it and why.
+The physical lifecycle registry and its required fields are defined in Specification 29 §5.6.3. A domain specification remains authoritative for its own states and policy; the registry makes cross-domain dependencies and physical enforcement traceable. An omitted lifecycle or dependency rule is not permission to infer a cascade, state transition, or deletion behavior.
 
-A UI may present a combined status for convenience, but the underlying independent state machines remain distinct. For example, “sale complete” must not collapse sale commitment, payment confirmation, and settlement into one unqualified boolean.
+Finalized stock, sale, payment, supplier, catalogue-reference snapshots, issued documents, and financial facts are not silently edited or deleted. Corrections append linked reversals, adjustments, returns, credit/debit records, replacement evidence, or other approved compensating facts. A correction must preserve the original record and identify who authorized it, why, the effective and recorded times, and the policy/evidence version used. A source record may be deactivated or restricted without rewriting its historical references.
+
+Parent/master closure does not cascade into committed dependent facts. Supplier deactivation does not cancel prior orders, receipts, invoice evidence, payables, or payments; product retirement does not rewrite historical sale/batch snapshots; branch closure does not erase branch transactions or stock history; membership revocation does not delete the person account or historical actor attribution. Required open dependencies must be resolved before terminal closure or explicitly carried as named outstanding obligations with an accountable owner and safe read-only handling.
+
+Archive, deletion, anonymization, and projection rebuild are distinct operations. Archive does not satisfy a privacy request; privacy deletion does not authorize erasing lawful transaction evidence; rebuilding a projection does not correct source data; withdrawing a public projection does not delete private source records. Apply Specification 22's record-specific privacy and retention analysis and Specification 26's post-restore reconciliation before data is exposed again.
+
+A UI may present a combined status for convenience, but the underlying independent state machines remain distinct. For example, “sale complete” must not collapse sale commitment, payment confirmation, refund, stock disposition, and settlement into one unqualified boolean.
 
 ## 7. Authorization is evaluated at execution time
 
