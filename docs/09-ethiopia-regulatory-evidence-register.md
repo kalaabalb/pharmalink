@@ -154,7 +154,7 @@ The 2026 amendment is now part of the source set and must be read together with 
 
 **Product consequence:** tax-relevant documents cannot receive a simple five-years-from-transaction expiry. The schedule must model the relevant tax declaration filing date, the applicable Commercial Code period, any tax-law-specific rule, and proceedings/holds. Tax relevance must be established per record and taxpayer role; do not label every pharmacy operational record a tax record by default.
 
-### 6.1.3 Retention conclusions that remain open
+### 6.1.2 Retention conclusions that remain open
 
 The sources above do not establish a universal retention duration for ordinary pharmacy batch records, all dispensing/prescription records, professional/establishment verification evidence, customer enquiries, platform audit/security logs, backups, or support records. The pharmacy and drug-shop standards, applicable regional rules, other EFDA directives, Commercial Code, tax instruments, and the Personal Data Protection Proclamation must be assessed together for each record purpose.
 
