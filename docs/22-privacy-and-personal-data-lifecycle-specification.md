@@ -275,6 +275,13 @@ Automated and operational tests must prove:
 - withdrawal of public publication removes public projections but preserves required private records;
 - data-subject request workflow identifies records across active systems and processors;
 - deletion jobs honor legal holds and approved retention schedules;
+- case-level and per-system work-item states remain distinct; a case cannot be completed while required work is queued, awaiting processor confirmation, failed, or unverifiable;
+- legal holds preserve only the approved record classes and restrict access to the hold purpose; hold release triggers retention re-evaluation;
+- attachment deletion covers object versions, replicas, previews, extracts, temporary copies, grants, and restore tombstones;
+- export revocation blocks new downloads, expires active grants, and records that downloaded recipient copies may be outside platform control;
+- processor deletion instructions are not treated as completed until scoped confirmation or an approved exception is recorded;
+- delayed backup expiry is reported separately from active-system deletion and cannot be described as immediate erasure;
+- privacy-case evidence does not recreate or retain the deleted payload;
 - backups expire according to the approved schedule and cannot be accessed by ordinary users;
 - cross-border providers cannot be enabled without an approved data-flow record;
 - provider deletion requests and confirmations are traceable;
