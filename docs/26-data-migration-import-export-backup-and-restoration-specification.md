@@ -266,6 +266,10 @@ Automated and operational tests must prove:
 - a source row cannot cross tenant or branch boundaries;
 - unauthorized export and backup access are denied and audited;
 - an export preserves relationships, identifiers, units, currencies, timestamps, and correction links;
+- export jobs enforce the defined request, authorization, generation, ready, revoke, expiry, purge, and failure states;
+- tenant/branch revocation or privacy restriction invalidates pending/ready download grants before further access;
+- expiry prevents download immediately while physical purge is tracked and verified separately;
+- downloaded copies are not represented as remotely deleted by server-side grant revocation;
 - a restore recovers database and required objects to a coherent point;
 - each recovery set has a verifiable manifest identifying database recovery boundary, object versions/checksums, outbox/inbox state, broker offsets, worker checkpoints, provider evidence, and privacy/lifecycle overlays;
 - database restore with object uploads/deletes on either side of the boundary leaves no active dangling attachment and does not resurrect deleted/restricted objects;
