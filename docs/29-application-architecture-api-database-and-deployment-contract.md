@@ -956,3 +956,32 @@ Architecture is ready for implementation only when:
 - the approved first-release journeys pass end-to-end acceptance in a production-like environment.
 
 **No demo substitution:** a successful local screen render, mocked API, synthetic provider callback, or green unit-test suite alone does not satisfy this gate. Production readiness requires the complete enabled workflow and operational evidence described in Specifications 11, 12, 25, 26, and 28.
+## 17. Audit persistence, integrity, and provenance implementation contract
+
+Specification 10 §17 defines the security and privacy requirements for audit evidence; Specification 24 §15 applies them to cross-module transactions. This section defines the architecture decisions and persistence evidence required before schema lock.
+
+### 17.1 Physical audit record and write path
+
+The physical ownership registry in §5.6.2 must include every audit/security-event table, partition, archive, integrity checkpoint, and evidence-reference store. Each row must identify owner, tenant/platform scope, classification, actor and target references, write authority, immutability enforcement, retention/hold policy, indexes, encryption/access controls, backup/restore dependency, and deletion/anonymization behavior. Audit storage is an authoritative accountability record, not a substitute for domain-owned business facts.
+
+For a local database transaction, audit success records must be inserted through a narrowly scoped audit-writer interface in the same transaction as the state transition, idempotency result, and outbox row. The audit writer must reject incomplete or malformed provenance envelopes for the relevant event type. Database privileges must prevent ordinary application modules, tenant roles, support roles, and generic workers from updating or deleting committed audit rows. Corrections are append-only linked records.
+
+If audit evidence is stored outside the transactional database, specify and test the exact durable handoff protocol: the originating transaction writes a durable audit intent/outbox row atomically; delivery is at-least-once with stable event identity; the audit sink deduplicates; delivery gaps/backlog are monitored; reconciliation compares committed source transitions with accepted audit evidence; and high-risk operations are blocked or placed in a safe restricted mode when the required evidence cannot be confirmed. A fire-and-forget log transport is prohibited as the sole audit path.
+
+Security denials that have no business transaction use a separate durable security-event ingress with bounded payloads, abuse controls, independent monitoring, and an explicit failure policy. Audit events must distinguish an attempted/rejected command from a committed transition.
+
+### 17.2 Identity, lineage, time, and integrity controls
+
+Use stable references rather than copying identity documents or complete business payloads. Preserve human actor, service actor, delegated/effective identity, tenant/branch scope, target aggregate/version, command/idempotency identity, authorization decision and policy version, reason/evidence references, correlation/causation chain, source provider/import/recovery identity, and resulting event/outbox references. System and provider actors must have explicit typed identities; null or generic system attribution is insufficient for scheduled jobs, webhook processing, migrations, or operator recovery.
+
+Persist server-recorded and effective/source times separately. Define the authoritative clock source, timestamp precision, acceptable skew, monitoring, and behavior for provider events with missing, delayed, or implausible source timestamps. Wall-clock order alone must not be used to infer causal order; use aggregate versions and explicit causation/event sequence.
+
+Define the integrity mechanism at the selected storage level: append-only database permissions, stable event IDs, per-stream sequence or digest, periodic independently protected checkpoints, protected archive/WORM or equivalent controls, and verification procedures. State the attacker capabilities each mechanism does and does not resist. A hash chain without independently protected checkpoints is not sufficient against privileged full-history rewrite.
+
+Audit queries, exports, archive retrieval, integrity verification, retention overrides, and administrative access require explicit authorization and produce their own audit evidence. Apply tenant/branch filtering before joins and aggregation. Indexes and search services must not create a broader access path than the underlying audit records. Keep secrets and unnecessary sensitive payloads out of audit fields; use encrypted, classified evidence references with independent retention controls.
+
+### 17.3 Architecture fitness and release tests
+
+Add executable architecture tests for: same-transaction success audit/outbox/idempotency writes; rollback atomicity; duplicate command and event deduplication; missing audit-intent rejection; tenant/branch isolation; actor and causation preservation through worker retries and internal continuations; provider callback provenance; role/delegation snapshots; append-only enforcement under actual production-equivalent database roles; integrity-checkpoint verification; audit access logging; retention/legal hold; and backup/restore/replay without loss or duplication.
+
+The release evidence must include a transaction trace for each high-risk workflow proving the source transition, audit record, idempotency result, and outbox record share the intended commit boundary. It must also include a negative test showing that a privileged but unauthorized application role cannot rewrite historical audit evidence, plus an independently stored integrity checkpoint verification. Mock-only tests are insufficient for database permissions, transaction atomicity, RLS, or append-only enforcement.
