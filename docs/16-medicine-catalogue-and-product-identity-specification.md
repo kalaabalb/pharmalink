@@ -249,6 +249,9 @@ Automated tests must prove:
 - tenant-local labels/prices do not mutate canonical identity;
 - canonical correction preserves historical transaction identity and provenance;
 - merge/split/deprecation identifies affected stock and requires a safe migration;
+- canonical identity merge/split/supersession preserves old-to-new lineage and never merges physical batches or rewrites historical transaction identity;
+- deprecated or withdrawn canonical records remain resolvable for authorized historical review but are not silently offered for new selection;
+- canonical record deletion is blocked while durable tenant, batch, transaction, recall, or valuation references remain;
 - ambiguous matches cannot be used in restricted workflows or public verification claims;
 - offline snapshots display last-sync/freshness and recover missed events;
 - public catalogue projection excludes private tenant fields;
