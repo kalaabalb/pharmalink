@@ -252,6 +252,11 @@ Automated and operational tests must prove:
 - stale pre-restore primary/worker/publisher/consumer processes are fenced and cannot mutate the recovered database, publish events, or invoke providers;
 - broker and consumer checkpoints are rebuilt or reset from a proven durable outbox boundary without gaps or duplicate business effects;
 - restored idempotency/inbox records and provider-side attempts prevent a second charge/refund when the provider effect occurred beyond the database recovery point;
+- an acknowledged provider webhook with a durable inbox receipt but interrupted processing is recovered from the original provider event identity without losing it or repeating a committed domain effect;
+- a provider event ID reused with a conflicting payload hash is quarantined as an integrity/security exception after restore;
+- restored reconciliation batches, source artifacts, row identities, and match decisions detect post-recovery statements without duplicate payments, refunds, fees, or postings;
+- corrected/replacement provider or bank statements preserve the superseded evidence and do not silently rewrite historical reconciliation results;
+- late settlements, reversals, chargebacks, fees, and refunds are linked to original attempts and represented as traceable new evidence/corrections;
 - an uncertain provider outcome remains blocked for reconciliation and is not silently classified as paid, failed, or safe to retry;
 - recovery-epoch fencing rejects stale scheduled jobs, webhook consumers, and workers before any external or internal side effect;
 - post-recovery transactions are reconstructed only from independently verified durable evidence, with irrecoverable gaps explicitly recorded rather than fabricated;
