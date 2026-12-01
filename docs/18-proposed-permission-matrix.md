@@ -288,6 +288,8 @@ A role title never grants a permission by implication. In particular, an owner, 
 
 The current role tables do not yet assign every canonical identifier to roles with sufficient precision. This is an explicit unresolved authorization gap, not permission to let developers guess. Before implementing a capability, complete its role/scope/approval rows and tests. Capabilities without an approved grant mapping remain disabled or unavailable in production.
 
+**Cross-spec reconciliation snapshot (2026-12-02):** the canonical vocabulary contains 136 distinct identifiers; the proposed first-release role-eligibility table contains 92 distinct permission identifiers; and Specification 29 §4.9 references the same 92 distinct identifiers. A set comparison found no identifier present in one first-release set but absent from the other, and all 92 are present in the canonical vocabulary. The remaining 44 canonical identifiers are the separately dispositioned items in §12.3. This confirms identifier coverage only; it does not approve any grant, establish legal authority, or replace row-level review of role, scope, separation, evidence, revocation, and tests. Repeat this comparison whenever either registry or first-release scope changes, and include the result in the schema/API lock evidence.
+
 
 ## 12. Proposed first-release role-grant baseline (review draft)
 
