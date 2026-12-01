@@ -31,8 +31,11 @@ Each business fact has one authoritative owner. Other modules may consume it thr
 | Branch price and price policy | Commercial configuration owned by tenant/branch | Rewrite finalized sale prices |
 | Batch identity and physical stock movement | Inventory domain | Change stock by editing a balance |
 | Current stock position | Inventory projection from accepted movements | Treat a cached/client balance as authoritative |
-| Sale and sale-line commitment | Sales domain | Recreate a sale from a receipt or payment callback |
-| Payment attempt, confirmation, refund, settlement evidence | Payment domain/provider adapter with tenant transaction references | Treat initiation or UI success as confirmation |
+| Sale and sale-line commitment, including immutable price/tax snapshot | Sales domain | Recreate a sale from a receipt or payment callback or rewrite its finalized commercial snapshot |
+| Issued sale receipt/invoice document snapshot | Sales domain; statutory accounting records remain Finance-owned where applicable | Regenerate a historical document from mutable current product, price, tax, or customer settings |
+| Customer return decision | Returns/Sales workflow | Treat physical restock disposition or refund as implicit in return acceptance |
+| Payment attempt, confirmation, refund, settlement evidence | Payments domain/provider adapter with tenant transaction references | Treat initiation or UI success as confirmation |
+| Cash session, cash count and variance | Finance/Cash domain | Rewrite sale or payment facts to force the counted cash total to match |
 | Supplier invoice source document, supplier-stated values, and matching/exception decision | Purchasing | Rewrite original supplier evidence or infer a payable from an uploaded invoice |
 | Payable recognition, supplier payment allocation, and financial posting | Finance under approved accounting policy | Create or alter accounting obligations directly from Purchasing |
 | Financial posting and reconciliation outcome | Finance domain | Recompute or overwrite finalized entries silently |
