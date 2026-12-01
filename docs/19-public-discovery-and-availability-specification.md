@@ -246,6 +246,20 @@ Projection requirements:
 
 Every projection update is driven by committed domain events and idempotent consumers. Projection rebuilds must be deterministic and must not resurrect paused, deleted, or suppressed content.
 
+### 13.1 Withdrawal, deletion, and projection-generation safety
+
+A source publication withdrawal, branch/profile pause, moderation suppression, privacy restriction, and source-record deletion are distinct operations. Each must produce a versioned projection-control change with its own reason, authority, scope, effective time, and audit evidence. A public projection is derived data; withdrawing it must not erase private pharmacy-management records or change their operational state.
+
+Withdrawal is fail-closed:
+- commit a durable tombstone/control version before or atomically with scheduling projection removal;
+- stop new public reads of the affected projection as soon as the authoritative control takes effect, even if asynchronous physical cleanup is still pending;
+- invalidate or version-fence search indexes, caches, CDN/object copies, API response caches, and active subscriptions under a measured propagation objective;
+- prevent delayed events, retries, projection rebuilds, backup restore, and stale workers from publishing a version older than the current control version;
+- record each target's acknowledgement, retry state, last verified absence, and unresolved exception;
+- keep the public result suppressed/unknown while any serving path cannot prove it is using a current allowed generation.
+
+A privacy deletion/restriction request must also follow Specification 22; public withdrawal alone is not evidence that source personal data has been deleted. Re-publication requires a new authorized opt-in/publication transition and current policy checks. It must never be inferred from restoration of an old source row or projection snapshot.
+
 Public API authorization must be separate from tenant management authorization. Public endpoints expose only public projection fields. Administrative/support access to private source records is separately authorized and audited.
 
 ## 14. Abuse, reliability, and service protection
