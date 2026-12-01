@@ -81,6 +81,15 @@ Once a batch is referenced by a committed movement, receipt, sale, return, trans
 
 Batch exhaustion, expiry, recall, hold, and disposal are not interchangeable states. Expiry/recall/hold changes eligibility; disposal is a separately evidenced physical disposition; exhaustion describes resolved quantity/custody. The stock ledger remains authoritative for quantity changes.
 
+### 4.2 Batch and inventory evidence retention boundary
+
+Batch master identity, batch quantity movements, receipt evidence, supplier/source references, quality and inspection decisions, recall/hold records, disposal evidence, and derived availability projections are separate record classes even when presented together in one screen. The authoritative lifecycle and retention schedule for each must be registered under Specification 22 §9.1 and Specification 29 §5.6.3.
+
+The inventory owner must identify, for each supported product category and jurisdiction, which batch/receipt/recall/disposal evidence is legally required, the exact retention trigger and source provision, whether the record is also tax or financial evidence, and which personal identifiers can be minimized independently. Do not infer a universal retention period from the controlled-medicine rules or apply a single batch-expiry-based purge. Batch expiry is an eligibility fact, not a deletion trigger.
+
+When a batch is exhausted or a branch closes, preserve the traceability chain while any approved safety, recall, dispute, tax, financial, or statutory retention dependency remains. A legal hold must identify the affected batch, records, purpose, authority, reviewer, and release trigger; it must not freeze unrelated tenant inventory. Once the schedule and dependencies permit disposal of data, remove or anonymize only eligible personal elements and retain the minimum non-identifying lineage needed by lawful dependent records.
+
+
 ## 5. Stock status model
 
 At minimum, distinguish quantities that are:
