@@ -168,6 +168,8 @@ The following is the minimum application-operation inventory implied by the curr
 | Public discovery | Configure/publish/pause profile; configure/publish/pause catalogue; confirm/publish/pause availability; receive enquiry; submit report; triage/suppress content; record moderation decision/appeal; submit/review evidence; publish verification claim | Public pharmacy and catalogue search; public profile; availability state and freshness; enquiry inbox; moderation queue; verification case |
 | Platform operations | Create support case; approve/revoke scoped support access; manage service entitlement; restrict/reinstate organization capability under policy; record platform security action | Support case; access-grant history; service health and incident view; tenant entitlement and restriction history |
 
+**Support-access control boundary:** support case creation, access request, independent approval, grant issuance, scoped use, and revocation are distinct recorded steps. The requester cannot approve their own tenant-data access. A grant is bound to a case/incident, tenant, exact resources or bounded query, permitted actions, purpose, named operator, approver, and expiry; read-only is default. Every read/export/write and failed attempt is attributable to the operator and grant. Closing the case, expiry, scope change, incident containment, or revocation invalidates active sessions and queued work. Platform roles never receive standing tenant-data access.
+
 #### Command rules
 
 - A command is named for one intended business transition. Do not expose a generic `update` endpoint that can mutate arbitrary lifecycle fields.
