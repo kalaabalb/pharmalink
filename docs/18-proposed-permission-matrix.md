@@ -79,9 +79,10 @@ A person may hold multiple roles. The effective permission set is the union of e
 | supplier_invoice.match | Yes if delegated | If delegated | No | No | No | Yes if granted | Yes if granted | No | No default | Matching is distinct from approval; preserve exceptions |
 | supplier_invoice.exception.resolve | Yes if authorized | If delegated | No | No | No | If granted | Yes if granted | No | No default | Evidence and reason required; approval separation applies |
 | supplier_invoice.dispute | Yes if authorized | If delegated | No | No | No | If granted | Yes if granted | No | No default | Records a supplier dispute; does not approve or settle invoice |
-| supplier_invoice.approve | Yes if authorized | If delegated | No | No | No | No self-approval | Yes if delegated | No | No default | Accounting policy and match exceptions |
+| supplier_invoice.approve | Yes if authorized and not requester | If delegated and not requester | No | No | No | No | If delegated and not requester | No | No default | Accounting policy, match exceptions, and requester/approver separation |
 | supplier_payment.read | Yes | If delegated | No | No | No | If granted | Yes | Read-only grant | No default | Payment references and reconciliation status; bank details separately gated |
-| supplier_payment.initiate / confirm | Yes by policy | If delegated | No | No | No | Initiate if granted | Confirm/reconcile if granted | No | No default | Payment confirmation must be authoritative |
+| supplier_payment.initiate | Yes by policy | If delegated | No | No | No | If explicitly assigned | No | No | No default | Approved obligation, supported method, amount/currency, idempotency and evidence; initiation is not settlement |
+| supplier_payment.confirm / reconcile | Only under a separately approved control model | If separately delegated | No | No | No | No | Yes if granted | Read-only grant | No default | Authoritative bank/provider evidence; initiator cannot confirm where separation is required; confirmation and reconciliation are distinct |
 | purchasing.export | Yes | If delegated | No | No | If granted | Yes | If granted | Read-only grant | No default | Tenant/branch scope |
 
 ## 5. Sales, payments, and finance
@@ -99,8 +100,9 @@ A person may hold multiple roles. The effective permission set is the union of e
 | customer_return.create / submit | Yes | If delegated | If granted | If granted | No | No | No | No | No default | Return is linked to original sale; no automatic refund/restock |
 | customer_return.review | Yes if not requester | If delegated and not requester | If designated | No self-approval | No | No | If granted | No | No default | Accept/reject based on policy and evidence |
 | payment.initiate | Yes if granted | Yes if granted | If granted | Yes if granted | No | No | If granted | No | No default | Method/provider must be enabled |
-| payment.confirm_manual | Yes if delegated | If delegated | No | No self-approval | No | No | Yes if granted | No | No default | Evidence and separation required |
-| payment.refund.request / approve | Request | Approve if not requester | If granted | Request only if granted | No | No | Approve/reconcile if granted | No | No default | Provider/cash policy |
+| payment.confirm_manual | Only with explicit confirmation grant and not the initiator where separation is required | Only with explicit confirmation grant and not the initiator where separation is required | No | No | No | No | Yes if granted and not the initiator where separation is required | No | No default | Verified evidence; client assertion is insufficient; approval and initiation remain separately attributable |
+| payment.refund.request | Request | Request if granted | If granted | Request only if granted | No | No | Request if granted | No | No default | Original payment/sale, eligible amount and reason; no refund execution |
+| payment.refund.approve | Approve only if not requester | Approve if delegated and not requester | If granted and not requester | No | No | No | Approve if granted and not requester | No | No default | Provider/cash policy, amount threshold, evidence and independent approval |
 | finance.read | Yes | Limited | No by default | No | No | Limited | Yes | Read-only grant | No default | Branch/tenant scope |
 | finance.reconcile | Yes if delegated | No by default | No | No | No | No | Yes | No | No default | Source evidence and exception handling |
 | finance.export | Yes | If delegated | No | No | No | No | Yes | Read-only grant | No default | Sensitive export audit |
@@ -434,7 +436,11 @@ For each permission selected for the approved release, convert this proposal int
 
 The table above is a review baseline, not a production grant. If a role or permission is not explicitly approved, deny it by default. A permission not required by the selected first-release journeys should remain unassigned and its corresponding UI/API capability disabled.
 
-#### 13.2 Permission vocabulary must use canonical identifiers
+#### 13.3 Payment and supplier-settlement separation is operation-specific
+
+The compact role tables in §§2–6 must not combine initiation and confirmation, or request and approval, into one effective grant. The canonical operation mapping in §12.2 controls the distinct actions: supplier-payment initiator and confirmer are separate where the approved control policy requires separation; manual payment confirmation cannot be performed by the same actor who initiated the payment when separation applies; refund requester and approver must be different; supplier-invoice approval must be performed by an authorized non-requester. An owner is not exempt from these controls. Any owner-only combined control model must be explicitly justified, approved, evidenced, and tested before use. Where the control model is unresolved, the affected confirmation/approval path remains disabled rather than defaulting to self-approval.
+
+### 13.2 Permission vocabulary must use canonical identifiers
 
 The public-participation rows in §6 use the canonical identifiers from §11.1, not informal aliases such as “listing.publish” or “availability.publish”. Configuration, publication, pause, availability confirmation, evidence submission, evidence review, and claim publication are distinct permissions and must not be collapsed into one grant. All remain excluded from the first-release grant baseline under §12.3; this vocabulary correction does not enable public capabilities.
 
