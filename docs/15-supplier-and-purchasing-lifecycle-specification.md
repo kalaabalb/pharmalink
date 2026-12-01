@@ -129,7 +129,7 @@ Define matching policy:
 
 The system must retain original supplier-stated values separately from internal calculated or approved values. Do not silently rewrite invoice totals based on the purchase order.
 
-Invoice approval and payable recognition require an accounting policy reviewed for the launch jurisdiction. Do not infer accounting treatment from a document upload.
+Purchasing owns the supplier invoice source record, supplier-stated values, duplicate detection, matching, and documented commercial exceptions. Finance owns the separate decision to recognize a payable and any resulting accounting posting. An invoice approval workflow may coordinate both owners, but it must not create shared write ownership: Purchasing commits its source/matching decision through its own command, and Finance commits payable recognition through its own authorized command under the approved accounting policy. Do not infer accounting treatment from a document upload, purchase-order match, or receipt alone. Preserve the supplier's original document and values independently of any Finance-calculated or approved values.
 
 ## 9. Supplier returns and disputes
 
