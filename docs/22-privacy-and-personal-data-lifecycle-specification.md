@@ -316,6 +316,15 @@ Automated and operational tests must prove:
 - provider deletion requests and confirmations are traceable;
 - incident workflow captures scope, decisions, and legally required notifications;
 - anonymized analytics cannot reasonably be joined back to an identifiable person under the approved threat model.
+- every production record class maps to an approved purpose, owner, legal/source basis, retention trigger, schedule version, access rule, hold rule, and end-of-life action;
+- a tax record's expiry is calculated from the applicable declaration filing date and the longer applicable statutory period, not from transaction creation; verify the implementation against Specification 17 §11.1;
+- a proceeding or legal hold extends only the identified records and actions, and release triggers a fresh retention evaluation;
+- an account closure, staff departure, branch closure, or tenant exit does not cascade-delete records with a separate lawful retention purpose;
+- an unresolved schedule cannot silently cause automatic purge or indefinite retention of unrelated data;
+- a retention schedule amendment is versioned and does not rewrite prior execution evidence or reset an existing trigger;
+- backup restoration does not restart retention clocks and applies current deletion, restriction, and hold overlays before service;
+- personal identifiers not required for a retained business/tax record are minimized or separated where lawful and technically feasible;
+- tax-record hosting, backup, processor, and support locations pass the specific location review recorded in Specification 17 §11.1 before production use.
 
 ## 15. Open decisions before implementation
 
