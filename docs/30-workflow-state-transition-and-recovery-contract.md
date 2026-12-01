@@ -428,3 +428,26 @@ A workflow is implementation-ready only when:
 - automated transition and cross-module tests are specified and pass in the implemented system.
 
 This contract does not mark any module Approved. Specifications remain Draft until evidence, owner review, and acceptance are complete. A UI that displays a state or button without a valid server-side transition is not a functioning feature.
+### 5.3 Event identity and causal ordering at workflow boundaries
+
+Every event emitted by a transition must reference the exact committed source transition and carry a stable event ID, producer, tenant/branch scope, aggregate identity/version, event ordinal where needed, schema version, correlation/causation chain and recovery epoch. Event IDs and aggregate sequence positions are committed atomically with the authoritative transition and outbox intent. A payload hash is an integrity check, not a substitute for stable identity.
+
+For a transition that emits multiple events, the contract declares the complete event set and deterministic ordinal or equivalent sequence. Consumers must not mistake a second event at the same aggregate version for a duplicate of the first, nor apply a later version while an earlier required event is unresolved. Broker acknowledgement, delivery status, consumer completion and business completion are distinct states.
+
+A consumer's deduplication record and local side effect commit atomically. For external side effects, a stable attempt and pending/unknown outcome are persisted before dispatch and reconciled before retry. Replaying a domain event updates a derived consumer/projection only; it is never a new business command and cannot repeat the source operation.
+
+Snapshot/reconnect behavior must establish a gap-free watermark: concurrent committed changes appear in the authoritative snapshot or in replay strictly after its watermark. A cursor is scope-bound and cannot be reused across tenants, branches, subscriptions, environments or incompatible projection generations. On a missing sequence, expired cursor, incompatible schema or unprovable handoff, defer and reconcile or fetch a fresh authoritative snapshot; do not advance as if no change occurred.
+
+Recovery must fence stale publishers and consumers by epoch/lease before publication or mutation, reconcile outbox events with transport evidence and consumer inbox outcomes, and rebuild from the authoritative outbox when broker offsets are not trustworthy. Conflicting event identity, unexplained sequence gaps, or uncertain side effects remain quarantined until resolved through authoritative evidence.
+
+### 5.4 Event acceptance tests
+
+- Concurrent writes during snapshot creation produce a complete snapshot-plus-replay result with no missing committed transition.
+- A transition emitting multiple events preserves all event ordinals and consumers apply each required event once.
+- A missing aggregate version or ordinal prevents cursor advancement until resolved.
+- A duplicate event around consumer commit cannot repeat the consumer's local side effect.
+- A consumer with an external effect and lost response reconciles the original attempt rather than issuing a second effect.
+- Stale publisher/consumer leases and recovery epochs are rejected before publish or apply.
+- A cross-tenant or revoked-scope cursor cannot retrieve event data.
+- Event ID/payload conflicts, poison messages and schema incompatibility are quarantined with durable operator evidence.
+- Restore from broker positions ahead of or behind the authoritative outbox rebuilds consumer state without duplicating stock, financial, payment or notification effects.
