@@ -443,6 +443,14 @@ For every transition in Section 3, automated tests must include the applicable c
 24. Restore applies post-recovery closure, deactivation, legal-hold, privacy, and dependency changes before reopening affected workflows.
 25. A retained historical record remains queryable only under its current scope and retention policy, without reopening operational write access.
 
+26. A retention schedule change creates a new version, preserves the previous decision/evidence, and does not reset the trigger for an existing record.
+27. A tax-record expiry calculation uses the applicable declaration filing date and the longer governing statutory period, with proceedings/holds extending only the covered records.
+28. A scoped hold prevents deletion of its covered records but does not prevent eligible deletion of unrelated personal data or unrelated tenant records.
+29. Batch exhaustion, supplier archival, branch closure, and tenant offboarding do not delete linked evidence while an approved retention dependency remains.
+30. A restored record whose retention period expired after the recovery point is not returned to ordinary access pending the approved retention decision and purge/review outcome.
+31. A deletion/anonymization job cannot claim completion while required replicas, derived copies, processor targets, or object versions remain unverified.
+
+
 Property-based/stateful tests should generate valid and invalid command sequences and assert invariants after every step. At minimum, invariants include: no negative/duplicated stock effect; no unconfirmed payment shown as paid; no stock from an unaccepted receipt; no double transfer availability; no finalized fact silently rewritten; no cross-tenant reference; no unauthorized transition; and no event replay repeating a business effect.
 
 ## 10. Implementation readiness rule
