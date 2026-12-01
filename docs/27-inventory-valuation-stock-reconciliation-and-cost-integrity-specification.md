@@ -93,6 +93,28 @@ When an invoice arrives:
 
 An invoice mismatch must not silently alter stock quantity or mark a supplier payable as settled. Payment remains a separate lifecycle.
 
+
+### 6.1 Cost-layer lineage, late evidence, and recalculation boundaries
+
+Where the selected valuation method uses cost layers or equivalent cost allocations, each layer and consumption must retain a traceable lineage to the accepted receipt quantity, source-document lines, unit-conversion snapshot, approved landed-cost allocations, and policy version. A consumption record must identify the exact layer/quantity portions consumed and the calculation version used. A layer must not be silently edited, merged, deleted, or re-created in a way that breaks the ability to explain previously reported inventory value and cost of goods sold.
+
+Late invoices, credit notes, rebates, freight evidence, and approved cost corrections must enter as new source evidence and append-only valuation adjustments. Each adjustment records:
+- source evidence identity and immutable version/hash or provider reference;
+- affected receipt, batch, cost layer, and any known downstream consumption;
+- original and corrected amount/currency, tax treatment, allocation basis, and conversion snapshot;
+- effective date, recorded date, and the accounting/valuation period affected;
+- reason, requester, reviewer/approver, and separation-of-duties evidence;
+- calculation-policy version, deterministic allocation/rounding result, and before/after valuation impact;
+- whether the change affects remaining on-hand value, previously consumed cost, both, or neither under the approved policy;
+- resulting valuation-run and finance-adjustment references.
+
+The policy must explicitly define treatment when affected quantities have already been sold, returned, transferred, written off, or consumed by another valuation run. Do not apply a late cost difference only to remaining stock if the approved method requires a portion to adjust prior cost of goods sold; do not rewrite prior COGS automatically if accounting policy requires a current-period adjustment. Route period-sensitive treatment to qualified accounting approval. A closed or reported period is not silently reopened or rewritten. If a restatement is required, preserve the original report/run and produce a separately approved restatement with a clear link and disclosure.
+
+A valuation run is a reproducible calculation over a declared source-data cutoff, valuation policy version, currency precision, conversion versions, and deterministic ordering rule. Persist its run ID, source watermark/snapshot, calculation version, output checksum or equivalent integrity evidence, exceptions, and completion status. Re-running the same inputs under the same deterministic version must produce the same result. A new source fact or policy version creates a new run; it does not overwrite the prior run. Reports must identify which run they use and whether later evidence is pending.
+
+Valuation recalculation and projection rebuild are read/derive operations. They must never re-issue goods receipts, stock movements, supplier credits, payments, refunds, journal postings, or external provider requests. If an approved valuation adjustment requires a financial posting, that posting is a separately authorized finance-owned fact with its own idempotency identity and link to the valuation adjustment. Replaying or rebuilding valuation outputs cannot create that posting again. Follow the projection generation, catch-up, and cutover controls in [Specification 29](29-application-architecture-api-database-and-deployment-contract.md) §5.4.1.
+
+
 ## 7. Stock-count and ledger reconciliation
 
 A stock count compares observed physical quantity with the system's expected quantity at a defined cutoff. It must preserve:
@@ -191,6 +213,13 @@ Automated and acceptance tests must prove:
 - branch transfers do not create organization-wide sales or profit;
 - expiry, damage, recall, and disposal have separate quantity and value effects;
 - policy changes do not silently restate historical reports;
+- each cost layer and consumption can be traced to exact source receipt quantities, source-document evidence, conversion snapshot, and policy version;
+- a late invoice or cost correction creates a linked valuation adjustment without editing original receipt evidence or stock movements;
+- late cost differences are allocated between remaining inventory and previously consumed cost only according to the approved policy and period treatment;
+- closed-period reports and valuation runs remain reproducible; approved restatements preserve and link the original result;
+- the same valuation inputs and calculation version produce deterministic results and a verifiable run identity;
+- valuation projection rebuild/replay cannot create a second stock movement, supplier credit, refund, payment, or financial posting;
+- a required finance posting from a valuation adjustment is separately authorized and idempotent;
 - unauthorized users cannot read, alter, approve, or export cost data.
 
 ## 13. Decisions required before enabling valuation
