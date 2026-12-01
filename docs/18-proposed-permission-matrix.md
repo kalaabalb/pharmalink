@@ -105,10 +105,10 @@ A person may hold multiple roles. The effective permission set is the union of e
 | payment.refund.approve | Approve only if not requester | Approve if delegated and not requester | If granted and not requester | No | No | No | Approve if granted and not requester | No | No default | Provider/cash policy, amount threshold, evidence and independent approval |
 | finance.read | Yes | Limited | No by default | No | No | Limited | Yes | Read-only grant | No default | Branch/tenant scope |
 | finance.reconcile | Yes if delegated | No by default | No | No | No | No | Yes | No | No default | Source evidence and exception handling |
-| finance.export | Yes | If delegated | No | No | No | No | Yes | Read-only grant | No default | Sensitive export audit |
+| finance.export | Yes | If delegated | No | No | No | No | Yes | Read-only grant | No default | Explicit finance dataset, tenant/branch scope, purpose, audit, minimization; excludes separately gated sensitive payment fields unless a distinct approved export policy exists |
 | finance.cash_session.open | Yes | Yes | If granted | Open if assigned | No | No | No | No | No default | Cashier/session and till scope |
 | finance.cash_session.count | Yes | Yes | If granted | Count own session if policy permits | No | No | Review if granted | No | No default | Count does not close or rewrite the session |
-| finance.cash_session.close | Yes if authorized | If delegated | If granted | Close own session only if policy permits | No | No | Review/close if granted | No | No default | Variance policy and separation apply |
+| finance.cash_session.close | Yes if authorized | If delegated | If granted | No by default; own-session close only under an explicitly approved low-risk policy | No | No | Review/close if granted | No | No default | Closure records count/variance; does not mean independent review or reconciliation; material variance/exception requires independent review |
 
 ## 6. Public participation and platform operations
 
@@ -387,7 +387,7 @@ This section narrows grant design to the private pharmacy-operations candidate i
 | `finance.cash_movement.create` | Owner, Manager; Cashier only for assigned session types | Reason, source transaction, actor and session |
 | `finance.cash_session.open` | Cashier, Owner, Manager | Assigned branch/till; no conflicting active session under selected policy |
 | `finance.cash_session.count` | Assigned Cashier for own session; Manager/Accountant as reviewer | Count evidence; cannot rewrite underlying sales/payments |
-| `finance.cash_session.close` | Owner, Manager, Accountant if assigned; Cashier only for own session if policy permits | Variance and late-movement policy; separation where required |
+| `finance.cash_session.close` | Owner, Manager, Accountant if assigned; Cashier only for own session under an explicitly approved low-risk policy | Default is independent closure/review; any own-session exception must define limits, variance thresholds, late-movement handling, audit and escalation. Closure is not reconciliation |
 | `finance.reconcile` | Accountant; Owner only if explicitly assigned | Source file/provider evidence, hash, period and currency |
 | `finance.reconciliation_exception.resolve` | Accountant; Owner/Manager only by explicit delegation and not requester | Evidence, reason, linked correction and reviewer |
 | `finance.export`, `sales.export`, `purchasing.export`, `inventory.export` | Owner; Accountant for finance/sales reports; relevant functional role only for its own export; Auditor read-only where approved | Tenant/branch filters, purpose, audit and data minimization |
@@ -436,7 +436,17 @@ For each permission selected for the approved release, convert this proposal int
 
 The table above is a review baseline, not a production grant. If a role or permission is not explicitly approved, deny it by default. A permission not required by the selected first-release journeys should remain unassigned and its corresponding UI/API capability disabled.
 
-#### 13.3 Payment and supplier-settlement separation is operation-specific
+#### 13.4 Financial read, sensitive-field access, and export are separate authorities
+
+`finance.read`, `finance.cashbook.read`, `payment.read`, `supplier_payment.read`, `finance.sensitive_payment_data.read`, and `finance.export` are not interchangeable. Ordinary read access returns only the fields required for the authorized task. Sensitive bank/account identifiers, provider payloads, payment instrument references, settlement credentials, and other classified fields remain filtered unless the exact purpose-bound sensitive-field grant applies. The sensitive-field read grant does not itself authorize export, bulk download, report inclusion, attachment retrieval, or onward disclosure.
+
+Each export request must declare a named dataset, purpose, tenant and included branch scope, fields/classification, recipient, retention/expiry, and applicable permission. `finance.export` authorizes only the approved financial dataset and fields; it does not silently include supplier bank details, raw provider payloads, authentication/security secrets, or personal identifiers. A sensitive-field export requires a separately reviewed dataset policy and explicit export authorization; until a canonical permission and policy are approved, those fields are excluded from exports. Revalidate authorization at request, generation, and download; log dataset and field policy versions without copying payloads into audit/events. Auditor read-only access does not imply export.
+
+### 13.5 Cash-session close, review, and reconciliation are distinct
+
+Opening, counting, closing, variance review, and financial reconciliation are distinct operations. `finance.cash_session.close` commits an immutable session cutoff/count/variance snapshot; it does not alter source sales or payments, certify that the count is correct, or mark payment settlements reconciled. The default control is that the cashier who counted a session does not independently approve a material variance or reconcile the session's underlying payment settlements. A cashier closing their own session is disabled by default and may be enabled only by a documented low-risk policy with bounded amount/variance thresholds, required evidence, exception escalation, audit and periodic independent review. The policy must specify late movements and post-cutoff corrections. Where no approved policy exists, do not infer permission from role eligibility; use an authorized independent closer/reviewer or leave the session pending review.
+
+### 13.3 Payment and supplier-settlement separation is operation-specific
 
 The compact role tables in §§2–6 must not combine initiation and confirmation, or request and approval, into one effective grant. The canonical operation mapping in §12.2 controls the distinct actions: supplier-payment initiator and confirmer are separate where the approved control policy requires separation; manual payment confirmation cannot be performed by the same actor who initiated the payment when separation applies; refund requester and approver must be different; supplier-invoice approval must be performed by an authorized non-requester. An owner is not exempt from these controls. Any owner-only combined control model must be explicitly justified, approved, evidenced, and tested before use. Where the control model is unresolved, the affected confirmation/approval path remains disabled rather than defaulting to self-approval.
 
