@@ -86,6 +86,15 @@ A requisition may be used to capture an internal need before purchasing. If incl
 
 A quotation is not a binding order unless the relevant process explicitly makes it one. Expired quotations must not be silently used as current prices.
 
+### 5.1 Supplier and purchasing evidence retention boundary
+
+Supplier legal-entity identity, supplier-contact personal data, bank/payment instructions, quotations, purchase orders, delivery/receipt evidence, source invoices, matching decisions, disputes, and finance-recognized payables are distinct record classes with different purposes and owners. The supplier master being inactive, merged, or archived does not itself authorize deletion of linked committed commercial evidence.
+
+Purchasing owns the source quotation, purchase order, delivery evidence, supplier invoice and matching/dispute history; Finance owns payable recognition, payment allocation and accounting postings under Specification 17. Each class must map to the approved schedule in Specification 22 §9.1. For tax-required source documents, use the declaration-filing trigger and applicable longer statutory period described in Specification 17 §11.1; do not substitute order date, invoice upload date, or payable settlement date without a legal basis.
+
+Supplier contact names, phone numbers, email addresses, personal bank details and copied identity documents must not be retained merely because the supplier's business transactions remain retained. Minimize or segregate personal contact/payment data where lawful and technically feasible; restrict it to current procurement/payment purposes and approved investigations. Holds must specify the exact documents/data fields and review trigger. Supplier merge must preserve historical business identity and references without copying unnecessary personal contact data into every historical transaction.
+
+
 ## 6. Purchase order lifecycle
 
 Candidate states:
