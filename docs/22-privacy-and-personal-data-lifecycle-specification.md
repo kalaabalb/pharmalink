@@ -330,3 +330,45 @@ For each request, incident, export, and deletion action, determine the party res
 - A backup restore followed by privacy reconciliation does not resurrect records whose deletion/restriction has since become effective.
 - Tenant exit cannot trigger destructive cascades across shared identities or other tenants.
 
+### 16.8 Case and per-system execution lifecycle
+
+A rights-request case and the work performed in each system are separate state machines. Use stable machine-readable states; labels shown to users may be localized. At minimum, the case lifecycle must support:
+
+| Case state | Meaning and exit condition |
+|---|---|
+| Received | Request durably registered with receipt time, channel, and case ID |
+| Verification pending | Proportionate identity/authority verification is incomplete; execution is restricted to safe intake and clarification |
+| Scope discovery | Identity links, responsible parties, data classes, systems, recipients, and exclusions are being established |
+| Legal/policy review | Rights, lawful basis, retention, holds, controller/processor responsibility, and third-party effects are assessed |
+| Approved for execution | Authorized actions and prohibited actions are itemized, scoped, and approved |
+| Execution in progress | Approved work items are being executed through controlled, idempotent jobs |
+| Awaiting external party | A processor/controller/recipient response or deletion confirmation is outstanding |
+| Verification pending | All required execution attempts have outcomes; independent completion checks remain |
+| Completed | Every in-scope work item has a verified terminal outcome and no outstanding obligation is being represented as complete |
+| Partially completed / restricted | Some items are completed; remaining items are retained, restricted, deferred, or excluded under recorded lawful reasons |
+| Refused | Request or specific items are refused after authorized review with reasons and review/appeal route |
+| Cancelled / withdrawn | The requester withdrew the request or it was closed before execution where lawful; already completed or legally required actions are not reversed automatically |
+
+A case may move from discovery or review back to an earlier non-terminal state when new evidence changes scope. A completed case is not reopened by silently changing its outcome; a new linked case or formal correction records newly discovered scope or an error. A failed job is not a terminal legal outcome: it remains retryable, escalated, or explicitly excepted.
+
+Each in-scope data location is a durable work item with: case ID; responsible controller/processor and system owner; tenant/person scope; record-class and purpose; source identifiers or privacy-safe locator; action (access, correction, restriction, deletion, anonymization, unlinking, publication withdrawal); applicable hold/retention decision; execution command/idempotency key; status; attempt history; result/evidence reference; reviewer; and next action/deadline. The case audit must not duplicate the underlying sensitive payload or retain a new identity dataset merely to prove completion.
+
+Work-item outcomes must distinguish at least: not applicable with reason, blocked pending verification/review, held, retention required/restricted, queued, in progress, completed and verified, processor acknowledgement pending, retryable failure, permanent failure/escalation, and unable to verify. A case cannot be marked Completed while a required item is merely queued, awaiting processor confirmation, failed, or unverifiable. A Partially completed/restricted outcome must identify each remaining item, its reason, accountable owner, next review/expiry trigger, and what the requester may be told.
+
+### 16.9 Evidence, exports, attachments, processors, and backup expiry
+
+Completion evidence is proportionate and verifiable. Record the target system and scope, command/job identity, timestamps, outcome, verification method, relevant object/version or projection generation, processor response reference, reviewer, and exception. Do not copy deleted content into the case record, logs, notifications, or evidence attachment. Hashes and opaque references may support integrity checks but do not by themselves prove deletion.
+
+Apply these specific rules:
+- **Public discovery:** withdrawal first blocks serving the affected projection, then removes or invalidates search/cache/CDN/subscription copies. Verify every serving path against the current publication/privacy control version. See Specification 19 §13.1.
+- **Attachments and object storage:** detach or restrict access immediately where authorized; preserve objects only while a valid retention/hold rule requires it; otherwise schedule version-aware object deletion and verify provider lifecycle completion. Database metadata, object versions, thumbnails/previews, replicas, and backup copies are separate work items.
+- **Exports and temporary artifacts:** revoke unexpired download grants, stop queued generation where safe, remove active stored artifacts and temporary working copies, and record expiry/purge evidence. An export already downloaded or copied outside systems under Pharmalink's control cannot be remotely recalled; explain that limitation and assess any known recipients under the applicable controller/processor duties.
+- **Processors and recipients:** issue a scoped, authenticated instruction through the approved provider process; track acknowledgement, completion evidence, exceptions, and any downstream subprocessor obligation. A sent request is not proof of deletion. Escalate overdue or unverifiable responses to the accountable controller/privacy owner.
+- **Backups and immutable recovery copies:** record the affected backup sets, approved expiry schedule, access restrictions, and restore tombstone/control needed to prevent resurrection. Do not claim deletion from a retained immutable backup before its verified expiry or other approved destruction. Restore reconciliation must apply the latest control state before data becomes available.
+- **Legal holds:** hold only the record classes and actions within the approved scope. The hold itself does not authorize new processing, broader access, or indefinite retention. Release triggers a fresh retention decision and eligible work items.
+- **Logs and audit:** retain only the minimum request/decision/execution metadata under its own approved retention class. Redact or avoid payloads and avoid recording the deleted personal data in error messages.
+
+Where technical constraints require delayed physical deletion, distinguish immediate access restriction, removal from active serving systems, processor completion, backup expiry, and final verified purge as separate milestones. User-facing status must not collapse them into a false statement that all copies have been erased.
+
+
+
