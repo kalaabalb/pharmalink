@@ -672,6 +672,43 @@ For each physical table, durable object metadata type, projection, queue payload
 
 A registry row is not complete if it says only “tenant scoped”, “secure”, “audited”, or “validated by application”. It must name the actual scope key/relationship and the concrete enforcement point. Every physical foreign-key relationship between tenant-owned records must prove tenant consistency; every branch relationship must prove branch-to-tenant consistency. Every projection and artifact must preserve source scope and classification. A table without an owner, an object without an access policy, or an event/job without a tenant-scope rule blocks schema lock.
 
+### 5.6.3 Durable-record lifecycle and dependency registry
+
+The physical ownership registry in §5.6.2 is not complete until every authoritative record family has an explicit lifecycle and dependency contract. State names scattered across workflow documents are not sufficient evidence: before schema lock, create a versioned lifecycle registry and reconcile each row to the owning module specification and the cross-module transition register in Specification 30.
+
+For each authoritative aggregate and independently retained child record, the lifecycle registry must record:
+
+| Lifecycle field | Required content |
+|---|---|
+| Lifecycle ID and owner | Stable aggregate/record-family ID, owning module, accountable product/operations owner |
+| Creation and activation | Command/event that creates the record; whether it begins as draft, pending, active, or immediately finalized; prerequisites for operational use |
+| State model | Stable machine state IDs, meanings, allowed transitions, forbidden transitions, terminal states, and whether terminal states are reversible only by a new linked workflow |
+| Transition authority | Command IDs, permissions, scope, approval/separation rules, evidence/credential policy reference, expected version, and transaction boundary |
+| Immutable facts | Fields/snapshots that become immutable at each commit boundary; mutable administrative metadata and their audit requirements |
+| Correction path | Supported edit-before-commit rules; after-commit correction, cancellation, void, reversal, replacement, supersession, or compensation command; reason/evidence and original-record linkage |
+| Dependencies | Parent/child and peer relationships, cardinality, required/optional status, lifecycle preconditions, and behavior when either side is restricted, closed, reversed, or retained |
+| Deletion behavior | Whether physical deletion is permitted at all; logical deactivation, anonymization, unlinking, tombstone, or legal-hold behavior; prohibited cascade effects |
+| Retention and archive | Retention class and trigger, legal-hold owner, archive eligibility, minimum/maximum period after review, purge authorization, and evidence of completion |
+| Projection and artifact behavior | Projection invalidation/rebuild, search/cache removal, attachment/export handling, and whether historical snapshots remain reproducible |
+| Tenant/branch closure | What new work is blocked, what in-flight work must resolve, what history remains readable/exportable, and who may access it |
+| Migration and restore | Stable identity mapping, source-version compatibility, tombstone/revocation reconciliation, dependency validation, and safe replay boundary |
+| Verification | Positive/negative transition tests, dependency and retention tests, restore tests, reviewer, evidence, and unresolved owner |
+
+The following cross-record rules apply unless an approved domain-specific rule is stricter:
+
+1. **No implicit cascade deletion of committed facts.** Deleting, deactivating, merging, or closing a parent/master record must not erase committed transactions, stock movements, payment evidence, financial postings, audit records, issued document snapshots, or legally retained evidence. Use restricted/deactivated source state, explicit unlinking where safe, or a new correction record.
+2. **Preserve historical identity and scope.** A supplier, product, staff member, branch, or account becoming inactive does not rewrite the identity, branch, actor, price/tax, unit-conversion, or evidence snapshot of a historical transaction. Historical references remain resolvable under restricted read policy.
+3. **Resolve dependencies before terminal closure.** A record cannot enter a terminal business-closure state while required child workflows remain pending/unknown, unless the state explicitly means administrative closure with named outstanding obligations and a durable owner. Do not equate “closed” with “all related effects succeeded”.
+4. **Separate source closure from dependent outcomes.** Closing a purchase order does not cancel accepted receipts, supplier invoices, payables, or payments. Closing a branch does not erase its stock/cash/sales history. Revoking a membership does not delete the account or historical attribution. A sale void does not imply payment refund or stock restoration.
+5. **Correction is additive after commitment.** Preserve the original source fact and append a linked correction/reversal/compensation with actor, reason, evidence, effective time, recorded time, policy version, and correlation. A projection rebuild is not a correction and cannot invent missing source facts.
+6. **Archive is not deletion.** Archive changes operational discoverability or write eligibility under a defined policy; it does not remove required history, satisfy a privacy request, release a legal hold, or prove processor/backup deletion.
+7. **Projection deletion is not source deletion.** Rebuildable projections, caches, indexes, and public views may be withdrawn/rebuilt from authorized source facts. Their removal must not erase authoritative facts; rebuilding must respect current privacy restrictions, publication state, and access policy.
+8. **Privacy action is purpose- and record-specific.** Apply deletion, anonymization, restriction, or retention exception to the relevant personal-data elements and record classes under Specification 22. Do not retain all personal data merely because a business record survives, and do not erase a lawful business fact merely because an account closes.
+9. **Restore cannot resurrect a superseded lifecycle state.** Reconcile post-backup closure, revocation, deletion, anonymization, legal hold, and export-grant changes before exposing restored data or replaying events. If current control evidence is unavailable, remain isolated.
+10. **No orphaned retained evidence.** If a source record is restricted, anonymized, or purged, retain the minimum stable reference/tombstone needed to explain dependent records and enforce uniqueness, unless qualified legal review requires a different treatment.
+
+A lifecycle row is schema-lock blocking when its terminal states, correction path, required dependencies, deletion semantics, retention class, or restore behavior are unknown. Product/accounting/legal policy may remain unresolved during discovery, but the affected transition must then be disabled or held in an explicit exception state; it must not receive an invented default.
+
 The following minimum transaction map is required for the first-release workflow set. It identifies the minimum atomic boundary; provider/bank actions remain external and cannot be made atomic with the local database.
 
 | Business operation | Authoritative write owners | Minimum local atomic boundary | Explicitly outside that boundary |
