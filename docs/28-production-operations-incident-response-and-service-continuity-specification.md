@@ -174,3 +174,12 @@ A recovery exercise must include access/retention changes made after the recover
 
 ### 19.5 Operational acceptance
 Demonstrate a departing staff member's revocation and task reassignment; branch closure without record loss; tenant offboarding/export; privacy-request completion and partial retention; legal-hold review/release; and restore followed by revocation/privacy reconciliation. Capture execution identities, evidence, expected/observed results, exceptions, and corrective actions.
+## 20. Authorization revocation operations and assurance
+
+The security behavior is defined in Specification 10 §18, with permission-policy application in Specification 18 §13 and architecture enforcement in Specification 29 §19. Production operations must make the approved revocation objectives measurable and actionable.
+
+For each channel—API, sessions/refresh tokens, realtime subscriptions, replay cursors, offline command intake, worker queues/retries, scheduled jobs, pending approvals, support access and temporary capabilities—record the approved maximum propagation objective, measurement source, accountable owner, alert threshold, fallback behavior and evidence retained. Report both successful invalidation and delayed/failed invalidation. Do not infer effective revocation from an event being published or a cache invalidation request being accepted.
+
+Maintain runbooks for urgent account/session/device revocation, tenant membership suspension, role/grant reduction, credential/evidence suspension, support-access termination, and suspected stale-worker execution. Each runbook must identify the authoritative state change, security epoch/version, invalidation confirmation, active process/queue checks, audit evidence, customer communication and escalation path. Where a channel cannot meet its objective, apply the documented containment action—for example, terminate the affected subscription, stop the worker queue, disable the high-risk operation, or revoke the relevant credential—rather than silently accepting stale authority.
+
+Monitor invalidation backlog, oldest unprocessed revocation, stale authorization-version rejection, active sessions beyond objective, stale workers, queued commands denied after revocation, and any protected operation attempted with an obsolete version. A missed objective or operation completed after effective revocation is a security incident requiring evidence preservation, scope assessment and corrective action. Restore procedures must apply post-backup revocations and verify them before reopening access or workers.
