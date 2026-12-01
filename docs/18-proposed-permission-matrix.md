@@ -436,25 +436,7 @@ For each permission selected for the approved release, convert this proposal int
 
 The table above is a review baseline, not a production grant. If a role or permission is not explicitly approved, deny it by default. A permission not required by the selected first-release journeys should remain unassigned and its corresponding UI/API capability disabled.
 
-#### 13.4 Financial read, sensitive-field access, and export are separate authorities
-
-`finance.read`, `finance.cashbook.read`, `payment.read`, `supplier_payment.read`, `finance.sensitive_payment_data.read`, and `finance.export` are not interchangeable. Ordinary read access returns only the fields required for the authorized task. Sensitive bank/account identifiers, provider payloads, payment instrument references, settlement credentials, and other classified fields remain filtered unless the exact purpose-bound sensitive-field grant applies. The sensitive-field read grant does not itself authorize export, bulk download, report inclusion, attachment retrieval, or onward disclosure.
-
-Each export request must declare a named dataset, purpose, tenant and included branch scope, fields/classification, recipient, retention/expiry, and applicable permission. `finance.export` authorizes only the approved financial dataset and fields; it does not silently include supplier bank details, raw provider payloads, authentication/security secrets, or personal identifiers. A sensitive-field export requires a separately reviewed dataset policy and explicit export authorization; until a canonical permission and policy are approved, those fields are excluded from exports. Revalidate authorization at request, generation, and download; log dataset and field policy versions without copying payloads into audit/events. Auditor read-only access does not imply export.
-
-### 13.5 Cash-session close, review, and reconciliation are distinct
-
-Opening, counting, closing, variance review, and financial reconciliation are distinct operations. `finance.cash_session.close` commits an immutable session cutoff/count/variance snapshot; it does not alter source sales or payments, certify that the count is correct, or mark payment settlements reconciled. The default control is that the cashier who counted a session does not independently approve a material variance or reconcile the session's underlying payment settlements. A cashier closing their own session is disabled by default and may be enabled only by a documented low-risk policy with bounded amount/variance thresholds, required evidence, exception escalation, audit and periodic independent review. The policy must specify late movements and post-cutoff corrections. Where no approved policy exists, do not infer permission from role eligibility; use an authorized independent closer/reviewer or leave the session pending review.
-
-### 13.3 Payment and supplier-settlement separation is operation-specific
-
-The compact role tables in §§2–6 must not combine initiation and confirmation, or request and approval, into one effective grant. The canonical operation mapping in §12.2 controls the distinct actions: supplier-payment initiator and confirmer are separate where the approved control policy requires separation; manual payment confirmation cannot be performed by the same actor who initiated the payment when separation applies; refund requester and approver must be different; supplier-invoice approval must be performed by an authorized non-requester. An owner is not exempt from these controls. Any owner-only combined control model must be explicitly justified, approved, evidenced, and tested before use. Where the control model is unresolved, the affected confirmation/approval path remains disabled rather than defaulting to self-approval.
-
-### 13.2 Permission vocabulary must use canonical identifiers
-
-The public-participation rows in §6 use the canonical identifiers from §11.1, not informal aliases such as “listing.publish” or “availability.publish”. Configuration, publication, pause, availability confirmation, evidence submission, evidence review, and claim publication are distinct permissions and must not be collapsed into one grant. All remain excluded from the first-release grant baseline under §12.3; this vocabulary correction does not enable public capabilities.
-
-## 13.1 Permission-to-owner, scope, and accountable-actor consistency
+### 13.1 Permission-to-owner, scope, and accountable-actor consistency
 
 A permission is an authorization predicate for a named operation; it does not create ownership of the affected record, widen the caller's tenant/branch scope, or confer professional/legal authority. Before an operation is approved for implementation, reconcile its permission row against the operation inventory and physical ownership registry in Specification 29 §§4.7–4.9 and 5.6. The following invariants are mandatory:
 
@@ -467,6 +449,24 @@ A permission is an authorization predicate for a named operation; it does not cr
 7. **Unresolved policy denies only the dependent operation.** If an action's regulatory evidence, controller/processor, branch scope, owner, or release status is unresolved, deny/disable that action and any dependent continuation. Do not turn the unresolved state into a blanket account, membership, or unrelated private-management lockout.
 
 The operation-to-permission review must record: operation ID, canonical permission ID(s), candidate role and explicit grant rule, actor type (human/service/provider), tenant/branch/resource scope, authoritative owner(s), cross-module command sequence, evidence-policy ID/version, sensitive fields, audit/event references, revocation boundary, and positive/negative test IDs. Any mismatch blocks that operation from schema/API lock; do not repair a mismatch by broadening a role or assigning shared table ownership.
+
+### 13.2 Permission vocabulary must use canonical identifiers
+
+The public-participation rows in §6 use the canonical identifiers from §11.1, not informal aliases such as “listing.publish” or “availability.publish”. Configuration, publication, pause, availability confirmation, evidence submission, evidence review, and claim publication are distinct permissions and must not be collapsed into one grant. All remain excluded from the first-release grant baseline under §12.3; this vocabulary correction does not enable public capabilities.
+
+### 13.3 Payment and supplier-settlement separation is operation-specific
+
+The compact role tables in §§2–6 must not combine initiation and confirmation, or request and approval, into one effective grant. The canonical operation mapping in §12.2 controls the distinct actions: supplier-payment initiator and confirmer are separate where the approved control policy requires separation; manual payment confirmation cannot be performed by the same actor who initiated the payment when separation applies; refund requester and approver must be different; supplier-invoice approval must be performed by an authorized non-requester. An owner is not exempt from these controls. Any owner-only combined control model must be explicitly justified, approved, evidenced, and tested before use. Where the control model is unresolved, the affected confirmation/approval path remains disabled rather than defaulting to self-approval.
+
+### 13.4 Financial read, sensitive-field access, and export are separate authorities
+
+`finance.read`, `finance.cashbook.read`, `payment.read`, `supplier_payment.read`, `finance.sensitive_payment_data.read`, and `finance.export` are not interchangeable. Ordinary read access returns only the fields required for the authorized task. Sensitive bank/account identifiers, provider payloads, payment instrument references, settlement credentials, and other classified fields remain filtered unless the exact purpose-bound sensitive-field grant applies. The sensitive-field read grant does not itself authorize export, bulk download, report inclusion, attachment retrieval, or onward disclosure.
+
+Each export request must declare a named dataset, purpose, tenant and included branch scope, fields/classification, recipient, retention/expiry, and applicable permission. `finance.export` authorizes only the approved financial dataset and fields; it does not silently include supplier bank details, raw provider payloads, authentication/security secrets, or personal identifiers. A sensitive-field export requires a separately reviewed dataset policy and explicit export authorization; until a canonical permission and policy are approved, those fields are excluded from exports. Revalidate authorization at request, generation, and download; log dataset and field policy versions without copying payloads into audit/events. Auditor read-only access does not imply export.
+
+### 13.5 Cash-session close, review, and reconciliation are distinct
+
+Opening, counting, closing, variance review, and financial reconciliation are distinct operations. `finance.cash_session.close` commits an immutable session cutoff/count/variance snapshot; it does not alter source sales or payments, certify that the count is correct, or mark payment settlements reconciled. The default control is that the cashier who counted a session does not independently approve a material variance or reconcile the session's underlying payment settlements. A cashier closing their own session is disabled by default and may be enabled only by a documented low-risk policy with bounded amount/variance thresholds, required evidence, exception escalation, audit and periodic independent review. The policy must specify late movements and post-cutoff corrections. Where no approved policy exists, do not infer permission from role eligibility; use an authorized independent closer/reviewer or leave the session pending review.
 
 ## 13. Authorization decision freshness and revocation contract
 
