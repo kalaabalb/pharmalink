@@ -185,6 +185,23 @@ External providers are outside the local restore transaction. For every payment,
 A recovery set must also identify the latest durable privacy, retention, legal-hold, access-revocation, and tenant/branch lifecycle changes that must overlay the restored data. Apply Specification 22's privacy reconciliation and the corresponding Specification 20/28 lifecycle safeguards before exposing restored records, projections, exports, or attachments.
 
 
+### 8.3 Retention schedule and recovery overlay
+
+Backup retention is not a substitute for the authoritative record-class retention schedule in Specification 22 §9.1. The backup policy must record, for each data/object class, the approved purpose, source controller/owner, applicable legal and contractual schedule version, backup tier, creation and expiry trigger, legal-hold overlay, encryption/key custody, access restrictions, and verified expiry evidence.
+
+The recovery manifest must carry or reference the latest retention-policy version and the post-recovery-point lifecycle changes that affect the selected recovery set. Before any restored database, object version, export, projection, or worker becomes available, reconciliation must:
+1. apply current legal holds and their exact scope;
+2. apply deletion, anonymization, restriction, publication-withdrawal and object-deletion tombstones that became effective after the recovery point;
+3. apply current access/session/membership and export-grant revocations;
+4. identify records whose retention period expired after the recovery point and prevent their reactivation pending approved purge/review;
+5. preserve records still subject to a longer statutory, contractual, safety, or proceeding-based retention rule;
+6. quarantine ambiguous or conflicting records and require an accountable decision rather than choosing the most permissive state;
+7. record the schedule version, recovery epoch, affected record classes, counts, exceptions, verification evidence and approver.
+
+A backup's expiry does not prove that every replica, archive tier, provider copy, or encryption-key copy has been destroyed; provider lifecycle evidence must be checked. Conversely, a backup that remains within an approved recovery window must not be used as a reason to expose data that has already been restricted or deleted from active service. A restore must not restart the retention clock or reset a trigger to the restore timestamp.
+
+If the governing retention rule is unresolved, the recovery procedure must not invent an expiry date. Quarantine the affected data from ordinary access and route the specific record class to the privacy/legal/accounting owner. Do not block unrelated tenant records or unrelated service capabilities without a demonstrated dependency.
+
 ## 9. Restore and disaster recovery procedure
 
 A restore runbook must identify the incident commander, technical executor, approver, communication owner, and decision authority. It must cover:
