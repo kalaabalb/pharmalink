@@ -314,3 +314,7 @@ Until these decisions are validated, label reports accurately as operational/pro
 ## 18. Cross-module transition alignment
 
 The shared cash-session and reconciliation transition contract is defined in [Specification 30](30-workflow-state-transition-and-recovery-contract.md). Finance-specific posting, currency, tax, and accounting treatment remain governed by this specification and qualified accounting review.
+
+### 18.1 Supplier invoice evidence and payable ownership
+
+Purchasing owns the supplier invoice source document, supplier-stated values, duplicate detection, purchase-order/receipt matching, and commercial exception workflow under Specification 15. Finance owns the separate accounting decision to recognize a payable, the payable balance, payment and credit allocations, and financial postings under this specification. An end-to-end invoice approval may coordinate both modules but must not create shared write ownership: Purchasing commits the source/matching outcome, then Finance independently commits the accounting outcome under the approved policy. Original supplier-stated amounts and document evidence remain immutable; Finance calculations, approved values, payable recognition and later adjustments are separately attributable records. A source invoice may exist without a recognized payable, and an invoice match alone does not prove that a payable is legally/accountingly recognized.
