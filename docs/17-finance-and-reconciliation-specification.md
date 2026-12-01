@@ -97,6 +97,18 @@ The finance model must distinguish:
 
 Cost of goods sold requires an approved stock valuation method and cost allocation rules. Do not calculate margin from current purchase price if historical cost differs. Store cost snapshots or ledger references so later supplier-price changes do not rewrite past results.
 
+
+### 5.1 Return, refund, void, and reversal source lineage
+
+Every financial effect arising from a sale correction must reference its authoritative source operation and preserve the distinction between commercial correction and movement of money. A sale void/correction references the original sale and approved correction; a refund references the exact original payment and refund attempt; a payment reversal/chargeback references the original payment/provider evidence; and an inventory return/disposition is evidence for stock treatment, not proof of a cash refund. Finance reports must not count one underlying compensation twice merely because it is represented by linked sale, return, payment, provider, and inventory records.
+
+Where the finance scope includes journal postings, each posting must identify one authoritative source fact, posting rule/version, period, currency, and idempotency identity. A return or refund workflow may emit a finance-relevant event, but only the Finance-owned posting operation may create the financial entry. Event replay, reconciliation import, return disposition, refund confirmation, and projection rebuild must not independently create duplicate postings for the same source effect. Corrections to a posted entry use linked reversal/adjustment entries and retain the original posting; they do not rewrite the source sale, payment, or inventory ledger.
+
+Refunds in pending, unknown, failed, or disputed states must be disclosed separately from confirmed refunds. A provider refund confirmation and a later bank settlement are distinct evidence stages; neither may be inferred from the other. A reversal, chargeback, or refund failure must create a linked exception/correction path and update derived balances only after the authoritative transition commits. Reconciliation must compare the exact payment/refund attempt and source identifiers, not merely equal amounts and dates.
+
+The cumulative quantity/amount reservations and overlapping-compensation guards for sale lines, returns, voids, and refunds are defined in [Specification 14](14-sales-pos-and-payment-lifecycle-specification.md) §9.2 and enforced by the shared transaction/recovery contract in [Specification 30](30-workflow-state-transition-and-recovery-contract.md) §4.7.
+
+
 ## 6. Supplier liabilities and purchasing
 
 Purchasing is specified in [Specification 15](15-supplier-and-purchasing-lifecycle-specification.md). Supplier payment allocation, credit application, unapplied balances, and allocation reversal invariants are defined in Specification 15 §10.1 and must not be reimplemented as a competing finance balance calculation.
