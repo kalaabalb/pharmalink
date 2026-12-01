@@ -217,7 +217,7 @@ Storage requirements:
 - integrity checks for export and backup objects;
 - region and cross-border processing review.
 
-A storage provider is not a backup strategy by itself. Backup and restore requirements remain governed by [Specification 11](11-nonfunctional-requirements-and-release-gates.md) and the production deployability contract.
+A storage provider is not a backup strategy by itself. Cross-system backup consistency, exact object-version recovery, recovery manifests, and stale-process fencing are governed by [Specification 26](26-data-migration-import-export-backup-and-restoration-specification.md) and operationalized by [Specification 28](28-production-operations-incident-response-and-service-continuity-specification.md). Release objectives and evidence gates remain governed by [Specification 11](11-nonfunctional-requirements-and-release-gates.md).
 
 ## 12. Provider outage and degraded operation
 
