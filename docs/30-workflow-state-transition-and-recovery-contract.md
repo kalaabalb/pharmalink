@@ -452,6 +452,7 @@ For every transition in Section 3, automated tests must include the applicable c
 30. A restored record whose retention period expired after the recovery point is not returned to ordinary access pending the approved retention decision and purge/review outcome.
 31. A deletion/anonymization job cannot claim completion while required replicas, derived copies, processor targets, or object versions remain unverified.
 32. Operational receipt acceptance and stock posting cannot satisfy a separately required professional inspection or technical-manager attestation; when that requirement is unresolved or evidence is absent, expired, revoked, or out of scope, affected quantities remain non-saleable and ordinary delivery capture remains available.
+33. Where separation is required, a supplier-payment initiator cannot confirm/reconcile the same payment, a manual payment initiator cannot confirm their own receipt, a refund requester cannot approve that refund, and a supplier-invoice requester cannot approve that invoice; owner status does not bypass the rule.
 
 
 Property-based/stateful tests should generate valid and invalid command sequences and assert invariants after every step. At minimum, invariants include: no negative/duplicated stock effect; no unconfirmed payment shown as paid; no stock from an unaccepted receipt; no double transfer availability; no finalized fact silently rewritten; no cross-tenant reference; no unauthorized transition; and no event replay repeating a business effect.
