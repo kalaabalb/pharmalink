@@ -140,6 +140,22 @@ Matching must use stable references and amounts/currency/date within an explicit
 
 Imports must be idempotent. Reprocessing the same file or provider event cannot duplicate payments, refunds, fees, or ledger postings. Preserve source provenance and report rejected rows.
 
+
+### 8.1 Reconciliation evidence, import identity, and recovery
+
+A reconciliation batch is an evidence-processing record, not a command to manufacture payment or accounting facts. Preserve the source artifact or a provider-retrievable immutable reference under the applicable access/retention policy, together with its cryptographic hash, provider/account scope, format/schema version, covered period, retrieval/import time, source timezone, currency, and importer identity. Record the parser and matching-rule versions so the result can be reproduced.
+
+Define a stable import identity for each source: provider/bank/account scope plus provider batch/statement ID where available; otherwise use a documented combination of source period, artifact hash, and source identity. Enforce idempotency at both batch and source-row/transaction level. A repeated file or event must return the original import outcome. A corrected or replacement statement is a new linked evidence version that supersedes or amends the prior batch through an auditable decision; it must not erase the original source, silently overwrite prior matches, or post the same payment/fee/refund twice.
+
+For every imported row, retain a stable source-row identity or deterministic fingerprint, original source reference, normalized values, parse outcome, match candidate(s), final match decision, reviewer/exception, and any resulting internal record references. Fingerprints are deduplication aids, not proof that two economically distinct rows are the same. Ambiguous duplicates, reused provider references, amount/currency conflicts, and out-of-period entries remain exceptions until reviewed. Fuzzy matching may prioritize investigation but cannot create a confirmed settlement or accounting posting.
+
+A batch close/reopen/correction procedure must define how late settlement rows, reversals, chargebacks, refunds, provider fees, partial settlements, and bank adjustments are linked to their original payment/attempt and accounting period. A later statement must not rewrite the historical as-of result without a traceable correction and recalculation version. Distinguish provider transaction time, provider settlement time, bank posting/value date, and Pharmalink received/recorded time; preserve source timezone and conversion basis.
+
+After disaster recovery, reconcile the restored batch registry and row-level evidence with the provider/bank source where available. Detect source artifacts received after the recovery point, batches whose processing outcome is uncertain, and matches whose internal records were rolled back. Re-import only through the original stable batch/row identities and idempotent workflow. If the evidence proves an external movement but the corresponding internal record is missing, create an owned reconciliation exception and use an approved correction/recovery command; do not fabricate or silently backdate the missing sale, payment, refund, fee, or journal entry. Keep provider/bank evidence and Pharmalink's internal financial fact separately attributable.
+
+The reconciliation record must preserve both the evidence cutoff and the internal ledger/database recovery boundary. Reports must disclose when a provider/bank source was not available or its coverage is incomplete; absence of a statement is not evidence that no external movement occurred.
+
+
 ## 9. Expenses and other operating costs
 
 If expense tracking is included:
@@ -247,6 +263,12 @@ Automated tests must prove:
 - finalized entries cannot be edited or deleted through ordinary APIs;
 - reversals and refunds link to the original source and do not duplicate effects;
 - provider callback and reconciliation-file replays are idempotent;
+- the same reconciliation artifact/batch and source rows cannot be imported or matched twice;
+- a corrected/replacement statement preserves the original evidence and creates a linked, auditable superseding version;
+- ambiguous duplicate rows, reused references, and amount/currency conflicts remain unresolved exceptions until reviewed;
+- late settlement, reversal, chargeback, fee, and refund evidence links to the original attempt without rewriting historical as-of results;
+- after restore, post-recovery provider/bank evidence is reconciled through stable batch/row identities without duplicate payment or journal effects;
+- an external movement with missing internal history creates an explicit exception and approved correction workflow rather than a fabricated transaction;
 - reconciliation totals and exceptions are reproducible;
 - multi-branch reports do not double-count internal transfers;
 - reports identify their scope, period, currency, and calculation basis;
