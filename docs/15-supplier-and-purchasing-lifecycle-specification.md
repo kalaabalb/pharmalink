@@ -157,6 +157,25 @@ Supplier payment is a separate financial transaction. It must reference the paya
 
 No payment integration is production-enabled until provider access, security, settlement semantics, reconciliation, and legal/accounting review are complete.
 
+
+### 10.1 Payment allocation, credit application, and supplier-balance invariants
+
+Where the approved workflow supports partial payments or allocation across invoices, keep the provider/bank payment fact, the allocation decision, and each invoice/payable balance as distinct records. An allocation must reference one confirmed payment (or an explicitly approved cash-payment evidence record), one eligible payable/invoice, amount, currency, allocation time, actor, and idempotency identity. Initiated, pending, failed, reversed, disputed, or unknown payments are not allocatable as settled funds.
+
+The implementation must enforce, within the authoritative transaction boundary:
+- total active allocations against a payment cannot exceed its confirmed allocatable amount after explicitly recognized fees, withholding, reversals, and currency treatment;
+- total active allocations and approved credit applications against an obligation cannot exceed its outstanding amount unless an explicitly modelled overpayment/prepayment or supplier-credit balance is approved;
+- payment and obligation currencies must match, or an approved conversion record must retain source/target amounts, rate, source, effective time, and policy version;
+- one allocation identity cannot be applied twice, and the same source payment cannot be allocated concurrently beyond its remaining amount;
+- reversals release or reverse the linked allocation through a new compensating record; they do not delete or rewrite the original allocation;
+- a supplier credit note is separate evidence and an approved credit application; it must not be treated as cash received or as a second stock reduction;
+- a supplier return, credit note, payable adjustment, and cash refund/settlement remain separately attributable and linked where they relate to the same commercial event.
+
+For a payment distributed across several invoices, persist the allocation set and its total in one atomic internal transaction or a versioned, explicitly partial allocation workflow that cannot expose a misleading fully allocated state. Concurrent allocation attempts must lock or conditionally update the payment and affected obligations in a stable order and revalidate remaining amounts at commit. A timeout after commit is resolved by the original allocation command identity; retry must return the stored outcome.
+
+An overpayment, unapplied supplier payment, advance, withholding, fee, foreign-exchange difference, or supplier credit balance must have an explicit owner, currency, status, aging/reporting treatment, and application/reversal workflow. Do not hide these amounts by forcing them into an invoice or marking an invoice paid. Supplier balances are derived from authoritative obligation, payment, allocation, credit, and reversal records and must reconcile to those sources at a declared as-of boundary.
+
+
 ## 11. Permissions and separation of duties
 
 Candidate permissions:
@@ -238,6 +257,13 @@ Automated tests must prove:
 - a supplier payment timeout is treated as unknown until the original idempotency/provider reference is reconciled; retry cannot create a second payment;
 - duplicate/late payment callbacks do not duplicate payments or allocations;
 - a supplier invoice is not marked paid until the supplier payment is authoritatively confirmed and allocated; repeated confirmation/reconciliation cannot duplicate allocation;
+- pending, unknown, failed, or disputed supplier payments cannot be allocated as settled funds;
+- concurrent allocations cannot exceed the confirmed payment amount or the outstanding obligation amount;
+- multi-invoice allocation is atomic or visibly partial and cannot report full allocation before every included allocation commits;
+- allocation reversal preserves the original allocation and restores the correct outstanding balance exactly once;
+- supplier credit application cannot be mistaken for cash payment or duplicate a stock reduction;
+- overpayments, advances, unapplied payments, fees, withholding, and currency differences remain explicit balances rather than being forced into invoice settlement;
+- retry after an allocation timeout returns the original allocation outcome without applying it twice;
 - blocked suppliers cannot perform prohibited new operations but historical records remain available;
 - branch/tenant isolation is enforced in reads, writes, reports, events, and exports;
 - revoked permissions block queued commands on synchronization.
