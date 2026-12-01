@@ -437,6 +437,11 @@ For every transition in Section 3, automated tests must include the applicable c
 18. Offline queued command is rejected safely after permission, membership, credential, or state changes.
 19. Export and retention preserve required history and respect privacy scope.
 20. Restore/recovery does not duplicate external or internal side effects.
+21. Parent/master deactivation or closure does not cascade-delete committed child facts or their audit/provenance references.
+22. Terminal closure is blocked while required child workflows remain pending/unknown, unless an approved exception explicitly records the outstanding obligation, owner, and safe access policy.
+23. Archive, privacy deletion/anonymization, projection withdrawal, and source-record correction execute as distinct operations with distinct audit and retention effects.
+24. Restore applies post-recovery closure, deactivation, legal-hold, privacy, and dependency changes before reopening affected workflows.
+25. A retained historical record remains queryable only under its current scope and retention policy, without reopening operational write access.
 
 Property-based/stateful tests should generate valid and invalid command sequences and assert invariants after every step. At minimum, invariants include: no negative/duplicated stock effect; no unconfirmed payment shown as paid; no stock from an unaccepted receipt; no double transfer availability; no finalized fact silently rewritten; no cross-tenant reference; no unauthorized transition; and no event replay repeating a business effect.
 
