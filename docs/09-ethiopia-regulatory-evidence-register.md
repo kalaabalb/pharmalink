@@ -144,7 +144,7 @@ This section records specific primary-source evidence found during the retention
 ### 6.1.1 Federal Tax Administration Proclamation No. 983/2016, Article 17, as amended
 
 **Primary sources:**
-- Original Proclamation No. 983/2016, Article 17: https://justice.gov.et/wp-content/uploads/2025/02/%E1%8A%A0%E1%8ዋጅ-%E1%89%81%E1%8ጥር-983-2008-%E1%8እንግሊዘኛ.pdf
+- Original Proclamation No. 983/2016, Article 17: https://justice.gov.et/en/law/federal-tax-administration-proclamation/
 - Tax Administration Proclamation (Amendment) No. 1434/2026, Federal Negarit Gazette No. 48, 30 July 2026: https://justice.gov.et/wp-content/uploads/2026/09/%E1%8አዋጅ-%E1%89%81%E1%8ጥር-1434-2018.pdf
 - Ministry of Justice law record for the amendment: https://justice.gov.et/en/law/a-proclamation-to-amend-the-tax-administration-proclamation/
 
@@ -153,15 +153,6 @@ Article 17(1) of the published 983/2016 text requires taxpayers to maintain docu
 The 2026 amendment is now part of the source set and must be read together with the original proclamation. The amendment's published text was reviewed for this update; it does not present an amendment to Article 17 in the text reviewed. This is not a substitute for a current consolidated text or advice on the Commercial Code period, tax-specific rules, or the effect of any later instrument.
 
 **Product consequence:** tax-relevant documents cannot receive a simple five-years-from-transaction expiry. The schedule must model the relevant tax declaration filing date, the applicable Commercial Code period, any tax-law-specific rule, and proceedings/holds. Tax relevance must be established per record and taxpayer role; do not label every pharmacy operational record a tax record by default.
-
-### 6.1.2 EFDA Narcotic and Psychotropic Medicine Control Directive No. 1121/2025
-
-**Primary source:** EFDA-hosted directive, issued December 2025:  
-https://www.efda.gov.et/wp-content/uploads/2025/12/Narcotic-and-Psychotropic-Medicine-Control-Directive-1121-%E1%8የ%E1%8ና%E1%8ር%E1%8ኮ%E1%89%B2%E1%8ክ-%E1%8እ%E1%8ና-%E1%8የ%E1%88%B3%E1%8ይ%E1%8ኮ%E1%89%B5%E1%88%AE%E1%8ፒ%E1%8ክ-%E1%88%98%E1%8ድ%E1%8ኃ%E1%8ኒ%E1%89%B5-%E1%89%81%E1%8ጥ%E1%8ጥ%E1%88%AD-%E1%8መ%E1%88%98%E1%88%AA%E1%8ያ-%E1%89%81%E1%8ጥ%E1%8ጥ%E1%8ር-1121-2018.pdf
-
-Article 29 requires contemporaneous records in the prescribed forms for covered activities, secure/locked storage for specified supporting records, and provides a minimum five-year period in sub-article (8) for the identified purchase requests/invoices, sales receipts, inventory-control cards and related records. Sub-article (9) directs that financial records and documents also be maintained under the country's laws. Article 30 contains reporting obligations, including periodic reporting for pharmacy retailers. The full text, the continuation of Article 29(8), the directive's effective status, amendments, and its interaction with other current instruments require clause-level review before configuration.
-
-**Product consequence:** if controlled-category support is ever considered, it needs a separately approved record class, restricted access/storage controls, required forms, reporting calendar, retention rule, inspection/export evidence, and jurisdiction/actor applicability. It must not be silently enabled by ordinary inventory or POS functionality. This entry is evidence mapping, not an implementation authorization.
 
 ### 6.1.3 Retention conclusions that remain open
 
