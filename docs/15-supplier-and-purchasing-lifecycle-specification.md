@@ -278,6 +278,9 @@ Automated tests must prove:
 - overpayments, advances, unapplied payments, fees, withholding, and currency differences remain explicit balances rather than being forced into invoice settlement;
 - retry after an allocation timeout returns the original allocation outcome without applying it twice;
 - blocked suppliers cannot perform prohibited new operations but historical records remain available;
+- each supplier state applies the defined operation-specific rules for new commitments, existing receipts/invoice evidence, and payable/payment workflows;
+- supplier deactivation or blocking does not cancel existing purchase orders, erase actual delivery/invoice evidence, extinguish recognized payables, or reverse confirmed payments;
+- a supplier merge preserves old IDs and historical document references;
 - branch/tenant isolation is enforced in reads, writes, reports, events, and exports;
 - revoked permissions block queued commands on synchronization.
 
