@@ -141,6 +141,30 @@ Backup frequency and retention must be derived from approved recovery point obje
 
 A backup job is not considered successful solely because the provider returned HTTP success. Verify completion metadata, expected coverage, integrity checks, and recoverability.
 
+
+### 8.1 Cross-system recovery consistency contract
+
+A recovery point is a declared, verifiable consistency boundary across the authoritative database and every external data or execution system needed to resume safely. It is not merely a database timestamp or the newest successful backup in each provider console. Independent providers do not share an atomic snapshot unless the selected architecture proves that capability; the design must record and reconcile the boundary rather than imply cross-provider atomicity.
+
+For each recovery set, create a durable recovery manifest containing at least:
+- recovery-set ID, environment, declared recovery epoch/generation, creation time, operator/system identity, and approval;
+- database backup/PITR identifier, engine and schema/migration version, selected recovery timestamp or transaction/log position, and verified recoverable range;
+- object-store provider/bucket or namespace, versioning/snapshot identifiers, object inventory or bounded manifest, object version IDs, sizes, checksums, encryption-key references, and capture/retention status;
+- authoritative outbox event range/cursor and event IDs, inbox/consumer state, broker/topic/partition offsets if retained, worker/job checkpoint references, and the rule for rebuilding or resetting each;
+- provider integration references and evidence locations for in-flight/uncertain external operations, without copying secrets or unnecessary payment credentials;
+- snapshot completion and integrity results, known gaps, excluded data classes, retention/privacy overlays, and the reconciliation/cutover decision.
+
+The database remains authoritative for committed Pharmalink business facts. The transactional outbox is the durable publication source where specified; a broker is transport, not a replacement source of truth unless a separately approved event-store design explicitly says otherwise. If broker state or offsets are not restored to the same boundary as the database, rebuild delivery from durable outbox records or reset consumers to a proven cursor with stable event-ID deduplication and aggregate-version checks. Never trust pre-restore consumer offsets merely because they are numerically ahead. Queue messages that represent commands or external side effects must be quarantined for revalidation, not blindly replayed.
+
+Object storage must use an explicit attachment lifecycle. Uploads first enter a non-public staging/quarantine state; validation, malware scanning where required, checksum calculation, and durable object identity precede attachment to an authoritative business record. The database must not expose an attachment as available until the referenced object version is verified. Failed or abandoned uploads are discoverable as orphans and removed only through a bounded, audited cleanup process. A database record must not point to an unverified or missing object. Deletion uses a durable tombstone/retention decision and provider-version-aware cleanup; a restore must not make a previously deleted or restricted object available again. Signed download URLs are short-lived capabilities and must be invalidated or allowed to expire before service resumes where their scope or underlying access changed.
+
+Because object writes/deletes and database commits cannot generally be one atomic transaction, define the ordering, durable intermediate states, retry behavior, orphan detection, and reconciliation for each attachment operation. The recovery manifest must identify object versions captured after or before the database boundary. Restore only the object versions required by restored authoritative records and approved retention rules; quarantine later/unreferenced versions until reconciliation. Do not infer consistency from matching wall-clock timestamps alone.
+
+External providers are outside the local restore transaction. For every payment, refund, message, or other non-repeatable provider operation that could straddle the recovery point, retain the stable Pharmalink attempt/idempotency reference, provider transaction/reference, last known state, request/response evidence permitted by policy, callback/reconciliation cursor, and uncertainty classification. Before retrying or recreating an operation, query or reconcile with the provider using its authoritative reference and approved process. If the provider cannot establish whether an effect occurred, keep the operation explicitly unknown and block duplicate execution pending accountable resolution. Provider evidence may establish that an external effect occurred; it does not by itself recreate missing internal sale, stock, or accounting facts. Missing internal history must be disclosed and resolved through an approved recovery/correction workflow, never fabricated from a provider status alone.
+
+A recovery set must also identify the latest durable privacy, retention, legal-hold, access-revocation, and tenant/branch lifecycle changes that must overlay the restored data. Apply Specification 22's privacy reconciliation and the corresponding Specification 20/28 lifecycle safeguards before exposing restored records, projections, exports, or attachments.
+
+
 ## 9. Restore and disaster recovery procedure
 
 A restore runbook must identify the incident commander, technical executor, approver, communication owner, and decision authority. It must cover:
