@@ -187,3 +187,17 @@ The canonical candidate event catalogue is maintained in Section 3 and aligned w
 ## Architecture and transport implementation contract
 
 The required outbox, consumer deduplication, durable cursor/replay, subscription authorization, and offline command rules are implemented under [Specification 29](29-application-architecture-api-database-and-deployment-contract.md). Transport and broker choices remain open until evaluated against reconnect behavior, mobile support, cost, provider exit, and operational ownership. Frequent polling is not an acceptable substitute.
+## 14. Event identity, sequence, and snapshot handoff invariants
+
+Specification 29 §18 is the implementation contract for event identity, outbox publication, consumer inboxes, replay cursors, snapshot handoff, and operational tests. The following product-level invariants apply regardless of selected broker or realtime transport:
+
+1. A domain event is a committed fact with one immutable ID and a source transition reference. An event ID reused with a different canonical payload is an integrity exception, not a harmless duplicate.
+2. Per-aggregate causal order is established by committed aggregate version and, where one transition emits multiple events, an explicit event ordinal/completeness rule. Wall-clock timestamps and broker arrival order are not causal ordering mechanisms.
+3. Delivery is at least once. Each consumer has an independent durable deduplication outcome; broker acknowledgement alone does not mean that a consumer applied the event or that a business operation completed.
+4. A consumer never advances its applied cursor beyond an unresolved aggregate version/ordinal gap. It defers, reconciles, or requests an authoritative snapshot.
+5. A snapshot and subsequent live stream require a gap-free watermark handoff. Every change committed during snapshot creation must be represented in the snapshot or delivered after its watermark.
+6. A replay cursor is bound to the authenticated scope and subscription. It cannot widen tenant, branch, resource or event-type access. Revoked access is rechecked on reconnect and replay.
+7. Replay and projection rebuild never re-execute a command or repeat a payment, stock movement, notification, or other non-idempotent external effect. They rebuild derived state from authoritative committed facts.
+8. Recovery epoch fencing applies to publishers and consumers as well as scheduled jobs and integrations. Stale processes cannot publish or apply events after recovery promotion.
+
+The acceptance suite must exercise concurrent writes during snapshot handoff, out-of-order and missing aggregate versions, multiple events from one transition, same-ID/different-payload conflicts, duplicate delivery around consumer commit, cursor expiry, permission revocation, poison-event resolution and post-restore replay. A UI that displays an apparently current state without a verified cursor or freshness boundary must label it stale/unknown rather than imply completeness.
