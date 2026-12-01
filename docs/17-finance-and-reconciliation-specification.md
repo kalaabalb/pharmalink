@@ -272,6 +272,14 @@ Candidate permissions:
 
 Canonical identifiers and the unresolved role-grant register are maintained in [Specification 18](18-proposed-permission-matrix.md). The final grant mapping must define branch/tenant scope, approval thresholds, self-approval restrictions, re-authentication, audit events, and export controls. A cashier does not automatically gain access to profit, supplier bank, payroll, or owner financial data. A business owner does not bypass professional/legal controls on regulated workflows.
 
+### 13.1 Financial read/export and sensitive-field boundaries
+
+Financial read access is field-filtered by purpose and scope. `finance.read` and `finance.cashbook.read` do not reveal supplier bank details, raw provider payloads, payment instrument data, settlement credentials, or other separately classified fields. `finance.sensitive_payment_data.read` is a distinct purpose-bound read capability; it does not authorize export, bulk download, or inclusion in reports. `finance.export` covers only an explicitly approved financial dataset and field set. Sensitive payment fields remain excluded from exports unless a separately reviewed export policy and explicit authorization are defined. Export request, generation, and download each revalidate scope and authorization; audit records dataset/policy metadata, not the payload.
+
+### 13.2 Cash-session close is not review or reconciliation
+
+`finance.cash_session.close` commits an immutable session cutoff, count and variance. It does not certify the count, approve a variance, rewrite source transactions, or reconcile bank/provider settlement. Default policy separates the cashier/counting actor from independent review of material variance and reconciliation. A cashier may close their own session only under an explicitly approved low-risk policy with amount/variance thresholds, evidence, late-movement handling, exception escalation, audit and periodic independent review. Without an approved policy, own-session close is disabled; the session remains pending independent closure/review. A closed session with unresolved variance or settlement remains visibly unresolved and is not represented as reconciled.
+
 ## 14. Offline and event-driven behavior
 
 - Finalizing financial transactions, confirming payments, posting journals, closing periods, and resolving reconciliation exceptions are online-only by default.
