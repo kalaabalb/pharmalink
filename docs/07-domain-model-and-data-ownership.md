@@ -207,6 +207,17 @@ Apply these distinctions consistently:
 
 A parent/master record becoming inactive or closed must not cascade-delete committed child facts. Examples: supplier deactivation preserves purchase orders, receipts, invoice evidence, payables, and payments; catalogue retirement preserves historic sale lines, batch identity, and applied price/product snapshots; branch closure preserves branch-owned stock movements, sales, receipts, cash sessions, and audit history; membership revocation preserves the account and historical actor attribution; organization offboarding preserves records subject to retention and verified export obligations. Dependencies must remain navigable to authorized reviewers without reopening operational write access.
 
+
+### 10.1.6 Retention-class and physical-record reconciliation
+
+The conceptual families in §10.1 are the domain ownership baseline, not a complete physical inventory. Before schema lock, reconcile every record class in [Specification 22](22-privacy-and-personal-data-lifecycle-specification.md) §9.1 to the retention-class crosswalk and physical registry in [Specification 29](29-application-architecture-api-database-and-deployment-contract.md) §§5.6.1–5.6.4. Expand grouped families into separate authoritative records, append-only evidence, projections, caches, provider copies, attachments, export artifacts, and backup/recovery objects whenever their owner, scope, purpose, lifecycle, access, or deletion behavior differs.
+
+The domain owner is the sole technical write authority for its authoritative facts; that designation does not determine the legal controller, processor, joint-controller, or retention-approval role. Record those legal/accountability roles per processing purpose and provider under Specifications 21 and 22. A tenant or person reference does not make a platform-owned support, security, privacy, or integration record tenant-writable. Likewise, a public projection, provider copy, analytics aggregate, or backup is not an authoritative source merely because it contains source-derived data.
+
+At minimum, preserve separate ownership for: Purchasing's supplier invoice source evidence versus Finance's payable/payment allocation/posting; Sales' committed sale and issued document versus Returns' customer decision, Inventory's physical disposition, Payments' payment/refund evidence, and Finance's cash/accounting records; and private publication settings versus Public Discovery projections and their serving copies. Do not collapse these into one generic transaction, customer, supplier, or attachment record family.
+
+If a record class, physical copy, owner, scope key, controller/processor allocation, retention schedule, or restore/deletion path is unmapped or unresolved, the affected schema/workflow remains blocked or explicitly disabled. Do not infer a legal duration, authorize collection of patient/prescription data, or grant access merely to make the registry appear complete. The registry and crosswalk are versioned design evidence and must be reviewed alongside migrations and release gates.
+
 ## 11. Retention, deletion, and export
 
 Define retention by record class and applicable law before implementation. Account deletion must not silently erase records that must lawfully be retained; retained records should be minimized, access-restricted, and de-identified where legally appropriate. Tenant exit must support a documented export process, integrity verification, and deletion schedule after retention obligations are satisfied.
