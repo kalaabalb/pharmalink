@@ -192,6 +192,21 @@ Canonical catalogue reference data is platform-governed and may be readable unde
 
 Before schema lock, the physical ownership registry must cover every table, object-storage metadata record, projection, queue/job payload, export, and event type. It must specify: owning module; tenant/branch/person/platform/public scope; authoritative or projection status; aggregate and version; write entry point; authorized readers; required tenant/branch constraints; relationships and deletion/retention behavior; classification; indexes; emitted events; and migration/recovery requirements. Reviewers must reconcile the registry against the operation matrix, permission matrix, privacy inventory, event registry, and export/restore contract. Unmapped data is a schema-lock blocker.
 
+### 10.1.5 Lifecycle and dependency invariants
+
+Every authoritative record family must have a lifecycle registry entry before schema lock, using the fields and completion rule in [Specification 29](29-application-architecture-api-database-and-deployment-contract.md) §5.6.3. The owning module must define creation/activation, stable states and terminal states, permitted transitions, immutable commit boundary, correction/reversal path, required dependent records, retention class, archive/deletion behavior, tenant/branch closure behavior, and restore reconciliation. Specification 30 supplies the cross-module transition and recovery contract; it does not replace domain-specific lifecycle rules.
+
+Apply these distinctions consistently:
+
+- **Deactivate/restrict** prevents specified future use while preserving historical references; it is not deletion.
+- **Close** ends a defined operational workflow only after its required work is resolved or explicitly recorded as outstanding under an approved exception; it is not proof that every linked payment, invoice, return, or external effect succeeded.
+- **Archive** changes ordinary operational access/discoverability under policy; it does not remove authoritative history or satisfy a privacy deletion request.
+- **Correct/reverse** appends a linked fact after commitment; it does not overwrite the original transaction or its original actor, scope, or applied commercial snapshot.
+- **Delete/anonymize** acts on the personal/business data elements and record classes that are eligible under the approved legal and retention analysis; it must not cascade into unrelated lawful business evidence.
+- **Projection rebuild/withdrawal** affects derived data only and must apply current privacy, publication, and authorization restrictions.
+
+A parent/master record becoming inactive or closed must not cascade-delete committed child facts. Examples: supplier deactivation preserves purchase orders, receipts, invoice evidence, payables, and payments; catalogue retirement preserves historic sale lines, batch identity, and applied price/product snapshots; branch closure preserves branch-owned stock movements, sales, receipts, cash sessions, and audit history; membership revocation preserves the account and historical actor attribution; organization offboarding preserves records subject to retention and verified export obligations. Dependencies must remain navigable to authorized reviewers without reopening operational write access.
+
 ## 11. Retention, deletion, and export
 
 Define retention by record class and applicable law before implementation. Account deletion must not silently erase records that must lawfully be retained; retained records should be minimized, access-restricted, and de-identified where legally appropriate. Tenant exit must support a documented export process, integrity verification, and deletion schedule after retention obligations are satisfied.
