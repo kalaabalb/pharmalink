@@ -185,3 +185,56 @@ The server must derive authorization from authenticated identity and current mem
 The release evidence must show tests against the selected database engine and production-equivalent service roles, not only mocked policy functions. Include branch-only and organization-wide memberships, multiple memberships for one person, revoked sessions, changed roles, and concurrent permission changes. Verify that a permission or membership change invalidates cached responses and active subscriptions within the approved revocation objective. If row-level security is used, test transaction-local context, connection reuse, rollback, worker roles, and all bypass-capable administrative roles.
 
 A confirmed cross-tenant leak, unauthorized cross-branch access, or unlogged privileged tenant-data access requires containment, evidence preservation, affected-scope assessment, and incident command under Specification 28. Do not resume the affected path until root cause is corrected and regression tests pass.
+## 17. Audit evidence and business-action provenance contract
+
+The short audit baseline in §8 is a minimum, not a sufficient implementation schema. Before schema lock, define a versioned audit-event contract and retention/access policy. Audit records establish accountability and link decisions to authoritative business facts; they are not a second inventory ledger, payment ledger, sale record, or finance journal.
+
+### 17.1 Required provenance envelope
+
+For every material state-changing command, record the following where applicable. Fields that do not apply must be explicitly absent or carry a documented not-applicable reason; do not fabricate a human actor for automated work.
+
+- **Identity:** stable actor subject ID; actor kind (human, service, scheduled job, provider, migration, or recovery operator); authenticated session/device reference where relevant; and, for delegated or impersonated activity, both the initiating human and the effective service/delegate identity.
+- **Scope and target:** tenant, branch, resource type and stable resource ID, aggregate ID, and original ownership scope. Platform-wide events use an explicit platform scope rather than null values that could be mistaken for missing validation.
+- **Action and decision:** command/action name, outcome (committed, denied, rejected, failed, cancelled, or reconciled), reason code, human-entered reason where required, and references to supporting evidence. Do not record a success outcome until the authoritative transaction commits.
+- **Authorization context:** permission/grant decision reference, policy and rule-set version, relevant membership/role version, and action-specific establishment/professional evidence decision reference when applicable. Preserve the decision reference and minimal versioned evidence metadata, not a copied credential document or broad snapshot of personal data.
+- **Execution lineage:** command ID, idempotency identity (or a non-secret stable reference), request/correlation ID, causation and parent-command references, source event/provider event/import row/recovery operation reference where applicable, and resulting domain event/outbox IDs.
+- **State evidence:** aggregate version before and after, transition name, and a canonical change-set or before/after reference sufficient for authorized reconstruction. Store only fields necessary for accountability; classify and redact sensitive values. A generic audit payload must not duplicate entire business records.
+- **Time:** server-recorded timestamp, effective/business time when distinct, source event time when supplied, and time-source/clock-quality metadata where needed. Preserve the distinction between when something allegedly occurred and when Pharmalink received or committed it.
+- **Integrity:** immutable audit-event ID, schema version, payload digest, and the configured sequence/integrity evidence for its storage partition or stream.
+
+### 17.2 Atomicity, denial evidence, and system attribution
+
+For an internal database transition, the authoritative state change, audit success record, idempotency outcome, and required outbox intent must commit in the same local transaction. If the transaction rolls back, no success audit record or success domain event may survive. If the architecture uses a separate audit store, it must prove equivalent atomicity through a durable transactional handoff and a reconciliation process that detects and blocks silent gaps; a best-effort asynchronous log call is not equivalent.
+
+Authorization denials and rejected attempts that do not enter a business transaction must still produce a bounded security/audit event through a durable security-event path. Record the attempted action, actor/session where known, requested scope, decision reason category, time, and correlation reference without echoing secrets or sensitive request bodies. Rate-limit noisy events without erasing evidence of material abuse; aggregate suppression itself must be observable.
+
+Provider callbacks must retain provider identity/account/environment, provider event ID, signature-verification outcome and key-version reference, payload hash, received time, and the internal command/event lineage. A provider is the source of external evidence, not the human actor. Scheduled jobs and workers must identify the initiating command or schedule definition/version, service identity, execution attempt, and correlation/causation chain. Migration and restore actions must identify operator/service, approved run or change record, source/recovery point, tool/schema version, and resulting reconciliation evidence.
+
+### 17.3 Immutability, integrity, access, and retention
+
+Audit events are append-only to application roles. Corrections are new linked events; no ordinary business or support role may edit or delete prior audit evidence. Database permissions, privileged-operation controls, backups, and independent archival must be designed so that tampering by an application account is detectable. A hash chain or sequence digest alone does not prevent a sufficiently privileged attacker from rewriting an entire chain; define independent checkpoints, protected archive/WORM controls, or equivalent evidence appropriate to the threat model, and test their verification.
+
+Audit read access is separately authorized by purpose and scope. Audit queries, searches, exports, evidence downloads, retention overrides, and privileged access to audit storage are themselves recorded. Enforce tenant/branch scope for tenant audit views while preserving a narrowly controlled platform security view. Do not expose audit details through ordinary business APIs, public projections, analytics, or push messages.
+
+Never place passwords, session/refresh tokens, API keys, webhook secrets, full payment credentials, raw identity/credential documents, or unnecessary health/personal data in generic audit fields. Use classified, encrypted, access-controlled evidence references where deeper evidence is lawfully required. Define event-specific retention, legal hold, archive, deletion/anonymization, export, and restore-reconciliation rules with Specification 22; retention must not be an unbounded keep-everything default.
+
+### 17.4 Reconstruction and gap detection
+
+An authorized reviewer must be able to reconstruct, for a material action: who or what initiated it; under which tenant/branch and authority decision; what command and source evidence were used; what state/version changed; why; which approvals/delegations applied; which domain events and external attempts followed; and which later correction or reversal superseded or compensated it.
+
+Continuously or periodically reconcile committed transition records against required audit and outbox evidence. Detect missing sequence ranges, duplicate IDs, broken parent/causation references, invalid aggregate-version progression, unexplained clock anomalies, and audit/outbox transaction mismatches. A detected gap is a security/operational exception: preserve evidence, alert the accountable owner, and block affected high-risk operations where integrity cannot be established. Do not synthesize historical facts to make a gap appear complete.
+
+### 17.5 Required audit tests
+
+- A committed sale, receipt, stock movement, payment confirmation, refund, role change, approval, and sensitive correction has exactly one linked success audit outcome and the required outbox lineage.
+- A forced rollback leaves no success audit event, committed business transition, or published success event.
+- A timeout after commit is discoverable by command ID and resolves to the original audit/domain outcome without creating another event.
+- A denial and a rejected stale-version command produce security evidence but no success domain event.
+- A provider callback, scheduled job, worker retry, migration, restore, and replay identify the correct non-human actor and initiating lineage.
+- A delegated or support action preserves both the human operator and effective identity, purpose, approval, scope, and expiry.
+- Audit records cannot be modified or deleted by ordinary tenant, support, worker, or application roles; independent integrity verification detects controlled tampering and missing sequence ranges.
+- Audit access and export are scoped, authorized, minimized, and themselves audited.
+- Sensitive values and secrets are absent from generic audit payloads, traces, and notifications.
+- Corrections and reversals append linked evidence while the original event remains reconstructable.
+- Restore and replay preserve audit IDs, source links, ordering, legal holds, and privacy restrictions without duplicating committed audit outcomes.
+- Clock skew and delayed provider events preserve received time separately from claimed source/effective time.
