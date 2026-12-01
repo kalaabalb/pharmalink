@@ -324,6 +324,16 @@ Events describe committed facts, not requested intentions. For example:
 
 Commands such as “approve”, “receive”, and “confirm” are not events. Rejected commands may produce security/audit records, but must not publish a success domain event.
 
+### 5.2 Audit provenance through transition and recovery
+
+The audit row in the traceability matrix is governed by Specification 10 §17 and implemented under Specification 29 §17; Specification 24 §15 makes it mandatory across module boundaries. For every transition, the implementation must preserve typed actor identity, tenant/branch and target scope, authorization decision/policy version, command and idempotency identity, aggregate version before/after, reason/evidence references, recorded and effective/source times, correlation/causation chain, and resulting audit/domain-event/outbox references. Where a field is not applicable, the event contract states why.
+
+A transition's success audit record, idempotency outcome, authoritative state writes, and outbox intent commit atomically. A rollback cannot leave a success audit fact. A rejected or denied command may create a separately classified security event but cannot create a success transition event. Human approval and the internal continuation must remain linked without replacing the approver with a worker identity or attributing the worker execution to a fictitious human.
+
+Unknown outcomes are resolved through the original command identity and stored result; retries do not create duplicate success audit facts. A correction, reversal, replay, migration, or recovery creates a new linked record and preserves the original transition, actor, scope, effective time, and evidence. Provider source time is never substituted for server receipt/commit time. Aggregate version and explicit causation establish causal order; wall-clock timestamps alone do not.
+
+Recovery readiness must verify audit sequence/integrity evidence, required source-to-audit and source-to-outbox links, actor/scope attribution, legal holds and privacy restrictions, and absence of duplicate outcomes before events or workers resume. Any unexplained gap, broken causal link, or integrity-checkpoint failure is a recovery exception; do not fabricate missing history or silently waive the affected workflow's evidence requirement.
+
 ## 6. Failure, timeout, and recovery contract
 
 | Failure point | Required behavior |
