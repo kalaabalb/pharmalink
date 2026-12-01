@@ -33,7 +33,8 @@ Each business fact has one authoritative owner. Other modules may consume it thr
 | Current stock position | Inventory projection from accepted movements | Treat a cached/client balance as authoritative |
 | Sale and sale-line commitment | Sales domain | Recreate a sale from a receipt or payment callback |
 | Payment attempt, confirmation, refund, settlement evidence | Payment domain/provider adapter with tenant transaction references | Treat initiation or UI success as confirmation |
-| Supplier obligation and invoice acceptance | Purchasing/finance under approved accounting policy | Infer a payable from a purchase order alone |
+| Supplier invoice source document, supplier-stated values, and matching/exception decision | Purchasing | Rewrite original supplier evidence or infer a payable from an uploaded invoice |
+| Payable recognition, supplier payment allocation, and financial posting | Finance under approved accounting policy | Create or alter accounting obligations directly from Purchasing |
 | Financial posting and reconciliation outcome | Finance domain | Recompute or overwrite finalized entries silently |
 | Membership and permission grant | Organization/access domain | Trust client-supplied role or branch identifiers |
 | Public listing and availability projection | Public discovery domain | Read or expose private operational tables directly |
