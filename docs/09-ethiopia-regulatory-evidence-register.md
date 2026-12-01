@@ -1,7 +1,7 @@
 # 09 — Ethiopia regulatory evidence register
 
 **Status:** Draft — initial source review, not legal advice  
-**Last reviewed:** 2026-11-27  
+**Last reviewed:** 2026-12-02  
 **Purpose:** Record what primary sources currently support, what they do not establish, and what must be reviewed before regulated functionality is implemented.
 
 ## 1. Evidence standard
@@ -145,7 +145,7 @@ This section records specific primary-source evidence found during the retention
 
 **Primary sources:**
 - Original Proclamation No. 983/2016, Article 17: https://justice.gov.et/en/law/federal-tax-administration-proclamation/
-- Tax Administration Proclamation (Amendment) No. 1434/2026, Federal Negarit Gazette No. 48, 30 July 2026: https://justice.gov.et/wp-content/uploads/2026/09/%E1%8አዋጅ-%E1%89%81%E1%8ጥር-1434-2018.pdf
+- Tax Administration Proclamation (Amendment) No. 1434/2026, Federal Negarit Gazette No. 48, 30 July 2026: https://justice.gov.et/en/law/a-proclamation-to-amend-the-tax-administration-proclamation/
 - Ministry of Justice law record for the amendment: https://justice.gov.et/en/law/a-proclamation-to-amend-the-tax-administration-proclamation/
 
 Article 17(1) of the published 983/2016 text requires taxpayers to maintain documents required under tax law, including electronic documents, in Amharic or English, in Ethiopia, and in a manner that allows tax liability to be readily ascertained. Article 17(2) states a retention period equal to the longer of the Commercial Code record-keeping period or five years from the date the tax declaration for the relevant tax period was filed. Article 17(3) extends retention where a document is necessary for a proceeding commenced before the ordinary period ends, until that proceeding and related proceedings are completed.
