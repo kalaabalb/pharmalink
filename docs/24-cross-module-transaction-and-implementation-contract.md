@@ -222,3 +222,16 @@ Any unresolved decision must be either:
 - assigned a safe, visible interim rule that prevents unsafe or misleading behavior.
 
 Do not turn unresolved decisions into undocumented developer assumptions.
+## 15. Audit provenance is part of the transaction contract
+
+Specification 10 §17 defines the canonical audit envelope, integrity, access, retention, and reconstruction requirements. This section makes those requirements binding on every cross-module workflow; it does not create another business ledger.
+
+For every state-changing command, the owning module must provide structured audit intent to the audit writer containing the stable command and aggregate identity, tenant/branch/resource scope, actor kind and identity, action/outcome/reason, authorization decision and applicable policy/version references, before/after aggregate versions, effective and recorded times, correlation/causation references, and supporting evidence references. The audit writer must preserve links to the authoritative source fact and resulting domain event/outbox identity. Required fields and not-applicable handling are governed by Specification 10 §17.1.
+
+For internal database effects, the authoritative transition, idempotency result, audit success record, and outbox intent share the local transaction. A module may not commit a business transition and rely on a later best-effort audit call. A separate audit store is acceptable only with a proven durable transactional handoff, gap detection, and a fail-safe rule for high-risk workflows. Denials and rejected attempts use the durable security-event path defined in Specification 10; they must not be represented as successful business transitions.
+
+Cross-module orchestration must not overwrite actor attribution when invoking an owning module. Preserve the initiating human or service identity, the effective module/service identity, delegation/approval references, and the original command/correlation chain. Provider event identity and verification evidence remain external-source provenance, not an invented user identity. Worker retries and internal continuations retain the original initiating command and have their own execution-attempt identity.
+
+A correction, reversal, replay, migration, or recovery operation creates new linked provenance. It never edits the original audit event or changes the original actor, branch, effective time, or source fact. A replay that re-delivers an existing committed event must not create a second success audit outcome for the same source transition; any replay attempt or operator intervention is separately attributable.
+
+Before a workflow is enabled, its transaction map and operation contract must identify the audit event type, mandatory provenance fields, success/denial behavior, local atomicity mechanism, retention classification, authorized readers, and tests for rollback, timeout, retry, correction, and restore. If the implementation cannot guarantee complete provenance for a high-impact transition, that transition is not release-ready.
