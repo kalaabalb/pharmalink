@@ -826,6 +826,16 @@ The object-storage provider remains open. The design must:
 - make exports and backups access-controlled, integrity-checked, time-bounded, and audited;
 - avoid placing prescriptions, patient records, or other high-sensitivity documents in the first release unless separately approved.
 
+### 8.1 Attachment and export object lifecycle enforcement
+
+Every stored object must have a durable database metadata record and a version-aware lifecycle. Minimum attachment states are **upload_pending**, **quarantined**, **validated**, **attached**, **restricted**, **deletion_pending**, **deleted**, and **failed/orphaned**. State transitions must be idempotent and must not expose bytes before validation and authorization. An attachment may be linked only to an owner record in the same authorized tenant/branch scope; a link does not grant access by itself.
+
+Deletion/restriction must cover the object and all derived or alternate representations that the platform controls: object versions, replicas, thumbnails, previews, OCR/text extracts, temporary working copies, download grants, search/index references, and export bundles. Record each target and its lifecycle outcome. If a legal hold or retention rule applies, preserve only the required object/version and restrict access to the approved purpose. If provider versioning or immutability prevents immediate purge, retain an explicit deletion-pending state, verified expiry date/trigger, and restore tombstone; do not label the object deleted prematurely.
+
+A privacy restriction or withdrawal must deny new grants before asynchronous byte cleanup. A previously issued signed URL is a bearer capability: use short expiries, avoid issuing one when the object is restricted/deletion-pending, and account for maximum remaining URL lifetime in the measured revocation objective. Restore must reconcile current tombstones and retention controls before restoring object versions or issuing grants.
+
+Export artifacts follow Specification 26 §7.1 and are not ordinary attachments. Temporary generation files, partial uploads, and abandoned multipart uploads must have bounded cleanup, ownership, and audit evidence. Object cleanup must never delete an object still referenced by another authorized record; shared-object deduplication requires explicit reference tracking and a deletion protocol that checks all live references under concurrency control.
+
 ## 9. Search, reporting, and read models
 
 - Transactional database records remain authoritative even when search or analytics uses a separate index/store.
