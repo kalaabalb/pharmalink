@@ -338,6 +338,10 @@ Automated and operational tests must prove:
 - availability automatically becomes stale/unknown at its deadline;
 - delayed/replayed events cannot replace a newer availability version;
 - projection rebuild cannot resurrect unpublished or suppressed content;
+- a withdrawal tombstone blocks public reads before asynchronous index/cache/CDN cleanup completes;
+- delayed events, retries, stale workers, projection rebuilds, and restore cannot republish a version older than the current publication/privacy control;
+- measured withdrawal propagation covers every public serving path and records unresolved acknowledgements;
+- re-publication requires a new authorized opt-in and cannot be inferred from restored source data;
 - exact stock quantity and private supplier/customer information never appear in public APIs;
 - location denial does not prevent non-location-based discovery;
 - public search terms and precise user location are not exposed to pharmacies;
