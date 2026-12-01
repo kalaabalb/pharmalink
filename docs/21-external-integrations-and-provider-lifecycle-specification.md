@@ -308,3 +308,8 @@ Provider-specific outage behavior is governed by this specification; service-wid
 13. Which integrations may be deferred without making the chosen first release incoherent?
 
 No provider is approved by this document. Provider selection and production activation require documented due diligence, contract review, security/privacy assessment, and end-to-end acceptance evidence.
+### 6.2 Pharmalink event-stream handoff
+
+Provider webhook receipts remain external evidence owned by the integration boundary; they are not interchangeable with internal domain events. After a verified provider event causes an internal committed transition, the internal event ID, source aggregate version/ordinal, command outcome, outbox record, and provider inbox receipt must be linked without replacing the provider event identity. Provider event order and timestamps do not establish Pharmalink aggregate order.
+
+The publisher, consumer, cursor, snapshot handoff, recovery-epoch, and event-ID conflict rules in Specification 29 §18 apply to every provider-triggered internal event. A webhook inbox completion marker is distinct from broker acknowledgement and from completion by each downstream consumer. Restore and replay must reconcile all three layers plus the authoritative provider object/attempt state. A stale provider callback may add evidence or trigger reconciliation but cannot regress a newer internal aggregate version.
