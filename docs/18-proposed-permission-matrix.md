@@ -299,7 +299,7 @@ A role title never grants a permission by implication. In particular, an owner, 
 
 The current role tables do not yet assign every canonical identifier to roles with sufficient precision. This is an explicit unresolved authorization gap, not permission to let developers guess. Before implementing a capability, complete its role/scope/approval rows and tests. Capabilities without an approved grant mapping remain disabled or unavailable in production.
 
-**Cross-spec reconciliation snapshot (2026-12-02):** the canonical vocabulary contains 136 distinct identifiers; the proposed first-release role-eligibility table contains 92 distinct permission identifiers; and Specification 29 §4.9 references the same 92 distinct identifiers. A set comparison found no identifier present in one first-release set but absent from the other, and all 92 are present in the canonical vocabulary. The 92 identifiers are expressed across 70 grouped role-mapping rows; a structural check found no row with an empty candidate-role or mandatory-control cell. The remaining 44 canonical identifiers are the separately dispositioned items in §12.3. This confirms identifier and basic row-field coverage only; it does not approve any grant, establish legal authority, or replace row-level review of role, scope, separation, evidence, revocation, and tests. Repeat this comparison whenever either registry or first-release scope changes, and include the result in the schema/API lock evidence.
+**Cross-spec reconciliation snapshot (2026-12-02):** the canonical vocabulary contains 138 distinct identifiers; the proposed first-release role-eligibility table contains 92 distinct permission identifiers; and Specification 29 §4.9 references the same 92 distinct identifiers. A set comparison found no identifier present in one first-release set but absent from the other, and all 92 are present in the canonical vocabulary. The 92 identifiers are expressed across 70 grouped role-mapping rows; a structural check found no row with an empty candidate-role or mandatory-control cell. The remaining 46 canonical identifiers are the separately dispositioned items in §12.3. This confirms identifier and basic row-field coverage only; it does not approve any grant, establish legal authority, or replace row-level review of role, scope, separation, evidence, revocation, and tests. Repeat this comparison whenever either registry or first-release scope changes, and include the result in the schema/API lock evidence.
 
 
 ## 12. Proposed first-release role-grant baseline (review draft)
@@ -405,7 +405,7 @@ Unless Specification 25 is amended and its release gates pass, do not grant cust
 
 #### 12.3.1 Explicit disposition of other canonical permissions
 
-The canonical registry contains 136 identifiers; 92 are mapped to the proposed first-release operation baseline. The remaining identifiers are intentionally not ordinary tenant-role grants. Their disposition is:
+The canonical registry contains 138 identifiers; 92 are mapped to the proposed first-release operation baseline. The remaining identifiers are intentionally not ordinary tenant-role grants. Their disposition is:
 
 - `account.register` and `account.sign_in` are self-service identity actions, not tenant-role grants; their controls are defined by authentication policy.
 - `catalogue_correction.review`, `catalogue_correction.approve`, `barcode_mapping.propose`, `barcode_mapping.review`, `regulatory_classification.read`, and `regulatory_classification.review` belong to canonical catalogue governance/review. They are not enabled as first-release tenant roles; tenant-local catalogue maintenance remains separate.
@@ -416,7 +416,7 @@ The canonical registry contains 136 identifiers; 92 are mapped to the proposed f
 - `finance.sensitive_payment_data.read` is separately controlled and is not implied by ordinary payment, finance, or reconciliation access.
 - `support.case.create` may be made available to authenticated tenant members as a case-scoped service capability under abuse controls; it is not an operational tenant-role grant. It never grants `support.tenant_data.access`.
 
-For an exact machine-auditable inventory, the **44 canonical identifiers outside the 92-permission first-release baseline** are:
+For an exact machine-auditable inventory, the **46 canonical identifiers outside the 92-permission first-release baseline** are:
 
 | Domain | Identifiers outside the baseline | Disposition |
 |---|---|---|
@@ -426,7 +426,8 @@ For an exact machine-auditable inventory, the **44 canonical identifiers outside
 | Deferred finance | `finance.expense.create`, `finance.expense.approve`, `finance.journal.read`, `finance.journal.post`, `finance.journal.reverse`, `finance.period.close`, `finance.sensitive_payment_data.read` | Expense and full-ledger/period-close workflows excluded; sensitive payment fields separately gated |
 | Public participation | `public_profile.configure`, `public_profile.publish`, `public_profile.pause`, `public_profile.update_contact`, `public_profile.update_location`, `public_catalogue.configure`, `public_catalogue.publish`, `public_catalogue.pause`, `public_availability.confirm`, `public_availability.publish`, `public_availability.pause`, `public_enquiry.read`, `public_report.submit` | Public surface excluded from first production release |
 | Moderation and verification | `moderation.case.read`, `moderation.case.triage`, `moderation.content.suppress`, `moderation.decision.record`, `moderation.appeal.review`, `verification.evidence.submit`, `verification.evidence.review`, `verification.claim.publish` | Platform governance and verification workflows excluded |
-| Support and platform administration | `support.case.create`, `support.tenant_data.access`, `platform.organization.restrict`, `platform.entitlement.manage`, `platform.security.admin` | Case creation is a service capability for authenticated members, not an operational role grant; data access and platform administration remain separately controlled |
+| Support and platform administration | `support.case.create`, `support.tenant_data.access`, `platform.organization.restrict`, `platform.entitlement.manage`, `platform.security.admin`, `platform.break_glass.activate` | Case creation is a service capability for authenticated members, not an operational role grant; data access and platform administration remain separately controlled; break-glass is incident-only and separately authorized |
+| Ownership governance | `organization.ownership.transfer` | Outside the first-release grant baseline until successor-authority evidence, recovery review, and customer operating procedures are approved; no manual owner-field edits |
 
 These dispositions are explicit exclusions or separate control paths, not missing permission mappings. A future release must add the relevant operations, role/scope rules, evidence gates, and tests before enabling any excluded capability.
 
