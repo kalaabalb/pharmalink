@@ -74,6 +74,32 @@ Required tests include concurrent same-key/same-payload requests, same key with 
 - Granting a permission or professional credential because a user has a particular job title.
 - Treating establishment evidence, individual professional credentials, account identity, and platform entitlement as interchangeable.
 
+### 2.4 Durable-record lifecycle, dependencies, and deletion
+
+The transition register below is not a complete lifecycle inventory by itself. Each authoritative aggregate and independently retained child record must be represented in the lifecycle registry required by Specification 29 §5.6.3. The owning module defines the domain-specific state machine; the registry must connect that state machine to physical records, dependencies, retention, deletion, archive, tenant closure, migration, and restore behavior.
+
+At minimum, every lifecycle entry identifies:
+- creation and activation command, initial state, stable state IDs, allowed transitions, forbidden transitions, and terminal states;
+- commit boundary and fields that become immutable;
+- correction, cancellation, reversal, replacement, or supersession path after commitment;
+- required child and peer records, cardinality, and closure preconditions;
+- behavior when a parent, master, membership, branch, or tenant is restricted, deactivated, closed, archived, or deleted;
+- retention class, legal-hold owner, archive/purge eligibility, export treatment, and privacy-request behavior;
+- projection/cache/index withdrawal and rebuild rules;
+- post-migration and post-restore state reconciliation, including tombstones and post-backup changes;
+- acceptance tests for allowed/forbidden transitions, dependencies, non-cascade behavior, retention, and restore.
+
+Cross-module invariants:
+1. A committed child fact is not cascade-deleted because its parent/master is deactivated or closed. Preserve stable references and historical scope; restrict future operations separately.
+2. A terminal closure must resolve required child workflows or explicitly record outstanding obligations, their status, owner, and safe access policy. “Closed” must not hide pending/unknown external or financial outcomes.
+3. Corrections after commitment are new linked facts. Never rewrite the original actor, source time, branch, product/unit identity, or applied price/tax snapshot to match current master data.
+4. Account closure, membership revocation, tenant offboarding, branch closure, public withdrawal, archive, privacy restriction, deletion, and anonymization are distinct commands with distinct scopes and authorities.
+5. Legal retention of a business record does not justify retaining unnecessary personal data or active account access. Conversely, a personal-data deletion request does not automatically authorize deletion of lawful inventory, financial, audit, or transaction evidence.
+6. Projection rebuild and event replay cannot restore withdrawn public content, bypass current access restrictions, resurrect deleted/restricted personal data, or create a new business effect.
+7. Restore must apply authoritative post-recovery revocations, closures, privacy actions, holds, and export-grant expiries before workers, APIs, subscriptions, or projections resume.
+
+If a dependency, terminal condition, retention rule, or deletion effect is unresolved, the affected closure/deletion transition remains disabled or in an explicit review/exception state. It must not be implemented as a database cascade or generic status update.
+
 ## 3. First-release workflow transition register
 
 The tables below define the minimum candidate transitions for the first-release journeys. “Candidate” means the transition remains subject to the scope and policy gates in the referenced module. An omitted transition is not implicitly allowed.
