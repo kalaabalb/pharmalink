@@ -985,3 +985,57 @@ Audit queries, exports, archive retrieval, integrity verification, retention ove
 Add executable architecture tests for: same-transaction success audit/outbox/idempotency writes; rollback atomicity; duplicate command and event deduplication; missing audit-intent rejection; tenant/branch isolation; actor and causation preservation through worker retries and internal continuations; provider callback provenance; role/delegation snapshots; append-only enforcement under actual production-equivalent database roles; integrity-checkpoint verification; audit access logging; retention/legal hold; and backup/restore/replay without loss or duplication.
 
 The release evidence must include a transaction trace for each high-risk workflow proving the source transition, audit record, idempotency result, and outbox record share the intended commit boundary. It must also include a negative test showing that a privileged but unauthorized application role cannot rewrite historical audit evidence, plus an independently stored integrity checkpoint verification. Mock-only tests are insufficient for database permissions, transaction atomicity, RLS, or append-only enforcement.
+## 18. Event identity, ordering, delivery, and replay implementation contract
+
+Sections 6 and 5.4 define the baseline outbox and projection behavior. This section makes the transport-independent invariants explicit so broker choice cannot weaken correctness.
+
+### 18.1 Canonical event identity and sequence allocation
+
+Every committed domain event has one immutable event ID generated before commit and persisted with its source transition in the same transaction. The event envelope must contain event type and schema version, producer/owner, tenant and branch scope, aggregate type/ID, aggregate version, event ordinal within that aggregate version when one transition emits multiple events, source record/transition reference, occurred-at and recorded-at timestamps, correlation ID, causation/parent reference, payload classification, and recovery epoch where applicable.
+
+Event identity is globally unique within the platform event namespace. A database uniqueness constraint also prevents the same producer from emitting the same logical event twice for one source transition. A payload hash detects mutation or identity collision; it is not the event identity. Reusing an event ID with a different canonical envelope/hash is an integrity incident and must be quarantined, not treated as a duplicate to acknowledge silently.
+
+Allocate aggregate versions and any per-transition event ordinal within the authoritative transaction using the aggregate's concurrency mechanism. Do not allocate ordering from wall-clock timestamps, broker arrival order, worker-local counters, or a sequence that can advance independently of the source commit. Define whether a version identifies a committed aggregate state or an event position; if multiple events share one aggregate version, the ordinal and completeness rule must be explicit. Consumers must be able to distinguish a legitimate multi-event transition from a missing event.
+
+### 18.2 Publisher leases, partitioning, and delivery state
+
+Outbox publisher claims must use durable leases or an equivalent database-backed claim protocol with bounded lease duration, owner identity, attempt number, and active recovery-epoch fencing. A worker must verify its lease/epoch before publishing and before recording delivery. Expired or stale workers cannot mark another worker's claim complete or publish after recovery fencing. A crash after broker acknowledgement but before durable delivery marking is expected to cause redelivery; the stable event ID makes this safe.
+
+Where transport partitioning is used, choose a partition key that preserves order for one aggregate (normally aggregate type and aggregate ID, with tenant scope as required by the broker's key rules). This does not establish global order across aggregates. If the broker cannot guarantee per-key ordering, the consumer must enforce aggregate version/ordinal sequencing itself. Publisher batches must not allow a later event for one aggregate to overtake an earlier undelivered event unless the consumer protocol explicitly buffers and resolves the gap.
+
+Delivery state must distinguish pending, leased/in-flight, acknowledged, retry-scheduled, quarantined/dead-lettered, and administratively resolved. Broker acknowledgement is not consumer completion and is not proof that a business effect occurred. Record transport receipt/acknowledgement separately from each consumer's durable processing outcome.
+
+### 18.3 Consumer inbox and side-effect atomicity
+
+Each consumer has its own durable inbox/deduplication identity scoped by consumer name/version and event ID. The consumer validates schema, tenant/branch scope, producer, aggregate identity/version, recovery epoch and payload classification before applying effects. For a local database side effect, inbox completion/deduplication marker, projection or local authoritative effect, and consumer checkpoint commit in one transaction. If the side effect is external, persist a stable external-attempt identity and pending/unknown state before dispatch; reconcile the external result before retrying. Never assume that a missing consumer completion marker proves the effect did not happen.
+
+A duplicate with the same event ID and same canonical hash returns the previously stored consumer outcome without repeating effects. Same ID with a different hash is quarantined and alerted. An event from a stale recovery epoch is rejected before any side effect. A consumer that cannot process an event because of a version gap must defer it without advancing its applied cursor past the gap.
+
+### 18.4 Gap handling, replay and snapshot handoff
+
+A replay cursor must identify a durable position in the authoritative event/change stream, not merely a broker offset that may be lost or reset. The replay API binds cursor to authenticated tenant/branch scope, subscription/filter definition, schema contract and expiry. Clients cannot widen scope by editing a cursor. A cursor from another tenant, environment, subscription or incompatible generation is rejected.
+
+Define an atomic or gap-free handoff between snapshot and live subscription. The server establishes a durable high-watermark, obtains an authoritative snapshot consistent with that watermark (or a documented snapshot-plus-change protocol), returns the watermark with the snapshot, and streams all later changes after it. Changes committed during snapshot creation must appear either in the snapshot or in replay after the watermark, never in neither or twice without deduplication. Cursor expiry, retention gaps, schema incompatibility or detected sequence gaps require a fresh authoritative snapshot and explicit client reconciliation.
+
+Replay is bounded by tenant, branch, aggregate/resource scope, time/sequence range, event type and rate. It is not a command retry mechanism and must not re-run external effects. Rebuilding projections uses the generation/watermark/cutover protocol in §5.4.1 and separate consumer identity/checkpoints; it must not mutate authoritative business records.
+
+### 18.5 Authorization, payload and operational controls
+
+Authorize subscriptions and replay at establishment and revalidate on reconnect, scope change, permission/membership revocation, and before returning each bounded replay page. Do not rely on a long-lived socket authorization decision after access has been revoked. Event payloads contain only data required by authorized consumers; sensitive records use opaque references and separately authorized fetches. Public and tenant-facing streams must not expose internal event payloads or hidden resource existence.
+
+Monitor outbox age/count, publisher lease expiry, publish retries, broker acknowledgement latency, consumer lag, inbox duplicates/conflicts, aggregate-version gaps, dead-letter age, replay volume/failures, cursor expiry, snapshot handoff gaps, and authorization revocations. Alert thresholds and ownership must be defined before production. Dead-letter resolution records diagnosis, operator, approval where required, chosen disposition, and whether the original event was corrected, replayed, superseded or intentionally abandoned.
+
+### 18.6 Required event architecture tests
+
+- Two concurrent transitions on one aggregate cannot allocate conflicting versions or publish a later event ahead of an earlier transition.
+- Multiple events from one transition have deterministic ordinals and completeness checks.
+- Same event ID/same hash is deduplicated; same event ID/different hash is quarantined.
+- Publisher crash before publish, after publish/before acknowledgement, and after acknowledgement/before delivery marking cannot lose the event or duplicate consumer effects.
+- Expired publisher lease and stale recovery epoch cannot publish or mark delivery.
+- Consumer crash before transaction commit and after commit/before broker acknowledgement recovers without repeating local effects.
+- External consumer side effects with lost responses remain unknown until authoritative reconciliation.
+- Missing aggregate versions/ordinals are deferred and alerted; later events do not silently advance the applied cursor.
+- Snapshot/live handoff under concurrent writes has no missing committed changes; cursor tampering and cross-tenant reuse are rejected.
+- Permission revocation closes or reauthorizes active subscriptions and replay.
+- Cursor expiry, retention gaps, poison events, schema incompatibility and projection-generation cutover invoke the documented snapshot/reconciliation path.
+- Restore with broker offsets ahead of or behind the database boundary rebuilds from authoritative outbox evidence without duplicate business effects.
