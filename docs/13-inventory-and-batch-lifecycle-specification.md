@@ -64,6 +64,23 @@ Do not fabricate missing lot numbers, expiry dates, registration identifiers, or
 
 A batch identifier is not globally unique by itself. Uniqueness rules must be scoped by tenant, product/presentation, supplier/source, and other validated identity dimensions.
 
+### 4.1 Batch identity lifecycle and historical dependencies
+
+A batch identity is created only when an accepted receipt transaction commits, or when an explicitly approved opening-balance/import process creates the corresponding traceability record. A draft receipt may hold provisional line data, but it must not create sale-eligible stock or a committed batch balance.
+
+The batch identity and the quantities held in its stock-status buckets are different concepts. A batch may have available, held, damaged, expired, recalled, in-transit, or otherwise restricted quantities at the same time where the underlying quantities are distinct. Do not force a mixed batch into one status that hides quantity-level disposition. A batch with zero available quantity is not necessarily exhausted, and an expired/recalled batch is not necessarily physically disposed.
+
+A batch is operationally **exhausted** only when all quantity and custody balances are resolved to zero and no unresolved receipt, transfer, return, hold, count, recall, or correction workflow remains. Exhaustion stops ordinary new quantity movements, but it does not delete the batch or prevent later recall, audit, provenance, or legally required historical review. A later correction or recovered quantity requires a new linked movement and explicit reactivation/reconciliation policy; never overwrite the original balance history.
+
+Once a batch is referenced by a committed movement, receipt, sale, return, transfer, recall, valuation layer, or financial/cost evidence:
+- retain its stable ID and original branch/product/presentation/source references;
+- correct an erroneous identifier or source attribute through an attributed amendment or linked correction that preserves the original value and evidence;
+- do not merge batches merely because a catalogue identity is merged, split, or deprecated;
+- do not cascade-delete the batch when its supplier, catalogue entry, receipt, or branch is deactivated/closed;
+- retain quantity movement lineage and cost-layer references under the applicable retention and privacy rules.
+
+Batch exhaustion, expiry, recall, hold, and disposal are not interchangeable states. Expiry/recall/hold changes eligibility; disposal is a separately evidenced physical disposition; exhaustion describes resolved quantity/custody. The stock ledger remains authoritative for quantity changes.
+
 ## 5. Stock status model
 
 At minimum, distinguish quantities that are:
