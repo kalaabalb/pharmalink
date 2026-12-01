@@ -99,7 +99,7 @@ Cost of goods sold requires an approved stock valuation method and cost allocati
 
 ## 6. Supplier liabilities and purchasing
 
-Purchasing is specified in [Specification 15](15-supplier-and-purchasing-lifecycle-specification.md).
+Purchasing is specified in [Specification 15](15-supplier-and-purchasing-lifecycle-specification.md). Supplier payment allocation, credit application, unapplied balances, and allocation reversal invariants are defined in Specification 15 §10.1 and must not be reimplemented as a competing finance balance calculation.
 
 The finance workflow must define when an accepted supplier invoice becomes an approved payable, how credit notes and supplier returns affect it, and how partial/combined payments are allocated.
 
