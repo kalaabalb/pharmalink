@@ -280,6 +280,22 @@ Before implementing PO receipt, cancellation, fully-received, or closure logic, 
 - Concurrent receipts for the same PO line must be serialized or protected by conditional quantity/version enforcement so the aggregate accepted quantity cannot exceed the policy-authorized amount. The server revalidates outstanding quantity at commit, not only at draft or inspection time.
 - Tests cover simultaneous receipt commits, split receipt, rejected/replaced goods, over-delivery, unit conversion snapshot, cancellation after partial receipt, unresolved invoice/payment, duplicate receipt, and stale PO version.
 
+
+### 4.7 Cumulative return/refund reservation and compensation boundary
+
+Specification 14 §9.2 defines the sale-domain policy. This shared contract makes its concurrency and recovery requirements mandatory for every implementation:
+
+- The sale-line aggregate is the authority for original committed quantity and linked void/correction quantities. The return aggregate owns return review, physical custody evidence, and accepted return quantities. Inventory owns the resulting disposition and stock movement. Payment owns refund requests, reservations, provider attempts, confirmation, reversal, and dispute. Finance owns any approved accounting adjustment/posting. No aggregate may infer another aggregate's completion.
+- Before accepting a return quantity or refund amount, create or atomically establish a durable reservation against the exact original sale line or payment, with a stable command identity and expected aggregate version. The reservation and its uniqueness/remaining-capacity enforcement must be protected by database constraints, row/key locks, or conditional updates proven under concurrent execution.
+- Pending or unknown return/refund operations consume eligible capacity until an authoritative terminal transition. Failure/cancellation releases capacity only through a committed transition. Provider timeout is unknown, not a release condition.
+- A refund against split tender must allocate to the exact original payment records. The total cannot exceed confirmed eligible funds for each payment after prior confirmed refunds and active reservations. Reallocation is explicit and audited.
+- Void, return, refund, payment reversal, stock disposition, and financial correction are linked compensations, not interchangeable effects. A parent correction can be displayed as complete only when all child operations required by its approved policy have reached their defined terminal success state; otherwise expose partial/pending/failed/disputed/unknown status and the outstanding child references.
+- A reversal is a new fact linked to the exact original operation. It does not delete the original, automatically restore stock, or automatically reopen refund capacity. Any capacity restored after a refund reversal, chargeback, or recovered payment requires authoritative evidence and an explicit policy transition.
+- Projection rebuild, event replay, and disaster recovery must reconcile reservation records with original sale/payment facts and provider evidence before allowing new capacity to be consumed. Do not reconstruct missing reservations by guessing or blindly retrying external refunds.
+
+Required concurrency/recovery evidence includes two requests racing for the final eligible return quantity; two refunds racing for the remaining captured amount; split-tender allocation contention; timeout after reservation commit; timeout after provider execution; provider refund success with internal response loss; refund reversal/chargeback after recovery; partial void with one child operation unknown; and replay of all resulting outbox/inbox events. Every case must prove no duplicate stock or monetary compensation and a recoverable durable outcome.
+
+
 ## 5. API, permission, event, and audit traceability
 
 Specification 29 defines the API operation inventory. Before an operation is implemented, its contract must additionally identify:
