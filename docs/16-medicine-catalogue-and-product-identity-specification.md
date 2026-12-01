@@ -73,6 +73,17 @@ No catalogue source may be represented as an official national registry unless t
 
 Canonical records should be versioned. A correction creates a new version or an attributable change record; it must not silently rewrite historical transactions.
 
+Canonical identity lifecycle must be separate from classification-decision lifecycle and tenant-local catalogue activation. Candidate canonical identity states are:
+- **Provisional:** local, unverified candidate only; not a platform canonical identity and not eligible for public or regulated use.
+- **Active:** governed canonical identity with sufficient source provenance for the uses explicitly approved by policy.
+- **Under review / conflicted:** source disagreement, suspected duplication, or material correction under review; do not silently select or merge the disputed identity.
+- **Deprecated:** no longer offered for new selection under the relevant catalogue policy; existing historical links remain valid and queryable under access policy.
+- **Superseded:** replaced by an explicitly recorded successor, merge, split, or corrected identity mapping with source evidence and effective date.
+
+These are candidate identity-governance states, not medicine regulatory classifications or dispensing permissions. A current canonical identity may still have unresolved classification decisions; a deprecated identity may remain necessary to interpret historical stock and transactions.
+
+A canonical record referenced by tenant entries, batches, purchase/receipt lines, sales, returns, recalls, or valuation evidence must not be physically deleted or silently repointed. A merge/split/supersession records a durable old-to-new relationship with cardinality, effective date, reviewer, rationale, evidence, and affected-record impact assessment. Historical transactions retain the identity/version they used. Future tenant catalogue use may be redirected only through a controlled review/migration; physical batches and stock quantities are never merged automatically. If a canonical record is withdrawn because the source was invalid or the identity was unsafe, mark the affected action/identity as conflicted or deprecated and apply prospective eligibility controls without rewriting historical evidence.
+
 Tenant catalogue entries link to a canonical item/version while preserving tenant-specific fields. If a canonical identity is merged, split, deprecated, or corrected:
 - preserve old identifiers as aliases/redirects with provenance;
 - retain historical links from stock, purchase, sale, and recall records;
