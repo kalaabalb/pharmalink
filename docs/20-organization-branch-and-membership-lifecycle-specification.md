@@ -110,6 +110,24 @@ Branch status must not be confused with public profile status. A branch may be a
 
 A branch transfer, rename, address correction, legal-entity change, or permanent closure must preserve history and transaction ownership. Do not rewrite old sales, stock movements, or evidence to make them appear to have occurred under a new branch.
 
+### 5.1 Branch closure preflight and execution boundary
+
+Temporary closure, permanent closure, archival, branch transfer, and tenant offboarding are separate transitions. Before a permanent-closure command can commit, the organization workflow must create a branch-specific closure manifest and resolve or explicitly disposition each applicable category:
+
+- **Inventory and custody:** identify every on-hand batch and quantity bucket, held/quarantined/expired/recalled stock, in-transit transfer, count variance, and pending disposition. Transfer stock only through the Inventory-owned transfer workflow to an eligible destination; otherwise use the separately authorized return, quarantine, or disposal workflow. Never change a stock row's branch owner to simulate a transfer.
+- **Cash and financial control:** close or explicitly hand over every cash session, preserve count/cutoff/variance snapshots, assign independent review of material variances, and reconcile or track unsettled payment/provider evidence. Branch closure is not proof of cash reconciliation.
+- **Sales and customer obligations:** identify open sales/handovers, returns, refunds, voids, customer claims, and any legally required follow-up. Preserve the originating branch on all committed facts.
+- **Purchasing and supplier obligations:** identify open purchase orders, partial deliveries, receipts, supplier returns, invoice matching/disputes, recognized payables, and initiated/unsettled supplier payments. Closure must not cancel or extinguish supplier obligations by changing branch status.
+- **People and access:** identify active memberships, branch grants, assigned devices, pending approvals, and operational responsibilities. Revoke or narrow branch scope and reassign unfinished work through explicit commands while preserving original actor attribution and other-tenant memberships.
+- **External and public surfaces:** pause or transfer branch-specific public projections only through their own lifecycle, revoke branch-bound integration credentials where applicable, and reconcile callbacks/jobs that can still target the branch.
+- **Records and data copies:** account for branch-scoped exports, attachments, reports, caches, search projections, audit records, legal holds, retention schedules, backups, and customer export obligations. Closure does not itself authorize deletion or unrestricted historical access.
+
+The closure manifest records the branch ID and tenant ID, effective time, initiating authority, category-by-category outcome, unresolved item IDs, accountable owner, due/review date, permitted post-closure actions, and evidence references. Ordinary new branch operations are blocked after the closure effective time. Only explicitly named closure, reconciliation, correction, legal-record retrieval, or recovery operations may continue, under current authorization and bounded scope.
+
+Permanent closure is blocked while a required workflow remains pending or has an unknown external outcome, unless an approved exception policy allows closure with a durable obligation record, named owner, safe access mode, escalation and review date. An exception must never convert an unresolved item into a completed/reconciled state. Archival is a later transition and requires the approved no-open-operational-workflow condition; retained records remain subject to current access and retention rules.
+
+A branch closure is not tenant closure, account deletion, legal-entity dissolution, or proof that the physical establishment has ceased lawful operation. Reopening requires a new authorized transition and fresh evaluation of current evidence and policy; it must not erase the closure interval or reactivate stale grants.
+
 ## 6. Invitations and membership lifecycle
 
 Candidate membership states:
@@ -173,6 +191,37 @@ Define:
 Support staff must not simply change ownership based on an email request. Ownership transfer must preserve historical actor attribution and avoid granting access to a disputed claimant before review.
 
 Emergency access is not a broad permanent administrator role and must not bypass legal/professional restrictions.
+
+### 8.1 Organization workspace ownership-transfer contract
+
+A Pharmalink workspace ownership transfer changes who controls the customer tenant inside the product. It does not by itself transfer legal ownership of the pharmacy, a legal entity, an establishment licence, a professional credential, or any real-world asset.
+
+The transfer is an online-only, versioned workflow with these states: **Draft/requested → authority review → successor acceptance pending → approved/ready to commit → completed**, with explicit **rejected, withdrawn, expired, and disputed/on-hold** outcomes. A state may be skipped only where the recorded evidence and policy explicitly make that stage inapplicable; no direct owner-field edit is permitted.
+
+Required controls:
+
+1. The current verified workspace owner initiates the transfer after fresh authentication/re-authentication. If the current owner is unavailable, the request enters the separate recovery path in §8.2; support cannot impersonate the owner or treat an email request as proof.
+2. The proposed successor authenticates their own account, receives the tenant and scope being transferred, and explicitly accepts. Acceptance is bound to the exact tenant, proposed successor, transfer request version, and expiry; it cannot be reused or silently redirected.
+3. The system verifies the requester's current owner authority and the successor's identity and claimed authority to control the customer workspace to the evidence level required by the approved policy. Legal-entity/establishment evidence is not inferred from account ownership. Unresolved or disputed authority blocks completion.
+4. The requester cannot approve their own exceptional recovery, and the successor cannot approve their own authority evidence. A reviewer must be independent of the requester and successor where the policy requires review. A normal delegated manager may not transfer ownership merely because they can invite members or assign ordinary roles.
+5. The transfer request records the tenant, current owner, proposed successor, evidence references and verification method, reason, request/acceptance timestamps, expiry, reviewer/decision, policy version, and all prior outcomes. Sensitive evidence is stored and accessed under its own restricted policy.
+6. At the authoritative commit boundary, revalidate both parties, transfer version, tenant state, unresolved dispute/restriction, successor acceptance, and reviewer decision. Atomically change the workspace owner/control reference, append the immutable transfer event/audit record, and advance the tenant authorization/security version.
+7. Revoke the former owner's owner-level grants and invalidate their tenant sessions, refresh tokens, active subscriptions, device grants, export/download capabilities, pending approvals, and queued commands that relied on former-owner authority. The former owner may retain a separately granted ordinary membership only through an explicit post-transfer grant; no role is silently inherited. Preserve all historical actions under the original actor identity.
+8. The successor receives only the approved workspace-owner control grants. They do not inherit professional credentials, establishment authority, unrestricted platform access, or permissions outside this tenant. Recompute branch and resource scope independently.
+9. A transfer cannot be completed while a material ownership dispute, account-compromise incident, or unresolved identity mismatch is active. Freeze only the disputed ownership/control transition and the specific high-risk grants as necessary; preserve safe ordinary operations and records where possible.
+10. A lost response is resolved through the original transfer request ID and idempotency identity. Retrying cannot create a second owner or duplicate transfer event. A completed transfer is corrected only through a new, independently authorized transfer/recovery workflow.
+
+### 8.2 Sole-owner loss and disputed-ownership recovery
+
+Recovery is distinct from ordinary support access and ordinary ownership transfer. A recovery case must identify the tenant, claimant, requested control, reason, urgency, known current owner, relevant account-security state, evidence sources, reviewer, and appeal/dispute route. Verify identity and authority using an approved evidence procedure; a support ticket, mailbox access, phone possession, payment receipt, or knowledge of tenant data is not sufficient by itself.
+
+Where the current owner cannot act, a designated independent reviewer applies the approved recovery policy and records the evidence and rationale. High-impact recovery requires dual review where the approved policy specifies it. If evidence is insufficient or claimants conflict, do not grant ownership; keep the ownership change on hold and escalate. A narrowly scoped temporary continuity grant may be used only if a separately approved policy defines its eligible actions, duration, approvers, alerts, review, and automatic revocation. It must not permit ownership transfer, role escalation, sensitive export, or regulated actions by default.
+
+Support operators may collect evidence and coordinate the case but cannot approve and execute the same recovery, edit the owner field, or bypass the Identity/Organization owner command. The final recovery command must run through the authoritative ownership workflow, revalidate the decision at commit, advance security versions, revoke stale owner authority, and preserve the complete decision trail. If the platform cannot enforce these boundaries, do not perform a manual database ownership change; escalate through a controlled engineering/security recovery procedure with independent approval and evidence.
+
+### 8.3 Emergency platform access versus customer ownership recovery
+
+Platform break-glass access is an incident-containment/restoration mechanism, not a customer ownership-transfer mechanism. It cannot establish who owns a pharmacy, approve a disputed successor, change legal-entity relationships, or grant a permanent customer administrator. Emergency access must use the separate platform permission and incident controls in Specifications 18, 28, and 29. A break-glass operator may preserve service or evidence, but customer ownership changes still require the §8.1/§8.2 workflow.
 
 ## 9. Evidence and verification lifecycle
 
