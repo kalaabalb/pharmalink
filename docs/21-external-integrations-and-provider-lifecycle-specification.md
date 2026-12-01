@@ -115,6 +115,29 @@ Use bounded retries with backoff, jitter, maximum attempts, dead-letter handling
 
 If a provider has no webhook support, document the exact bounded reconciliation schedule, provider limits, and reason polling is unavoidable. Do not use frequent polling as a default substitute for event delivery.
 
+
+### 6.1 Durable webhook inbox and recovery semantics
+
+The webhook ingress boundary must persist a provider event receipt before acknowledging it when the provider contract permits acknowledgement after durable receipt. The durable receipt is distinct from successful business processing and must include:
+- provider/integration identity and environment;
+- provider account/merchant scope where relevant;
+- stable provider event ID, event type, provider schema/version, and provider event time where supplied;
+- received-at time, signature-verification outcome and verification-key/version reference (never the secret), replay-window result, and request correlation ID;
+- a cryptographic hash of the exact received payload bytes and a separately versioned normalized-event representation;
+- correlation to the provider object/attempt/reference, if known;
+- processing state, attempt history, last error classification, and resulting internal command/event reference when committed.
+
+Enforce a database uniqueness boundary on provider identity, environment, provider account scope, and provider event ID. If a provider does not guarantee globally unique event IDs, define a documented composite identity and collision policy. A payload hash is integrity evidence, not a substitute for event identity: identical payloads may be legitimate distinct events, while one event ID with a different payload hash is a security/integrity exception and must be quarantined.
+
+Keep the minimum payload/evidence required for verification, dispute, replay defense, and reconciliation under an approved retention and privacy policy. Prefer encrypted restricted raw evidence or provider retrieval references over broad duplicated personal/financial payloads. Redact secrets and unnecessary personal data from operational logs. Retention expiry must not remove provider references or financial evidence still subject to a lawful dispute, reconciliation, audit, or hold.
+
+A durable receipt may be acknowledged while processing remains pending only if the provider's delivery contract treats durable receipt as sufficient acknowledgement. Otherwise return the provider-defined retry response until durable acceptance is possible. Once acknowledged, internal processing must be recoverable from the durable inbox or an authoritative provider reconciliation API; it must not depend on an in-memory request, transient queue message, or a provider resending the event.
+
+After restore, reconcile inbox receipts, processed-event markers, internal command outcomes, outbox records, and provider-side object state. If the receipt exists but the internal transition does not, determine whether the transition committed before replay. If the transition committed but its inbox completion marker was lost, recover the original outcome through the command/idempotency identity and do not repeat the business effect. If either side is uncertain, quarantine for reconciliation. Never infer that an event is new merely because a consumer offset or processing marker is missing after restore.
+
+Provider event ordering is not assumed. Apply provider sequence/version checks where supplied and domain aggregate-version guards internally. A late event may add evidence or trigger reconciliation but must not regress a newer confirmed state. Where the provider cannot expose historical events or current object state, document the resulting recovery limitation and the manual evidence/exception path before enabling the integration.
+
+
 ## 7. Payment provider contract
 
 Subscription billing and any future customer checkout are distinct payment use cases and may require different providers and legal reviews.
@@ -245,6 +268,11 @@ Automated and operational tests must prove:
 - provider secrets never appear in source control, client assets, logs, or error messages;
 - invalid signatures and replayed webhooks are rejected;
 - duplicate provider events cannot duplicate internal financial or business effects;
+- webhook acknowledgement occurs only after the required durable receipt boundary;
+- provider event identity is unique within its documented provider/environment/account scope, and event-ID payload-hash conflicts are quarantined;
+- restoring inbox, command-idempotency, outbox, and consumer state cannot repeat a committed effect or lose an acknowledged unprocessed event;
+- a missing processing marker is resolved against the original command outcome/provider state before any retry;
+- webhook evidence retention preserves required dispute/reconciliation references without retaining unnecessary raw personal data;
 - delayed/out-of-order events cannot overwrite newer authoritative state;
 - payment redirects/client payloads cannot mark a payment as settled;
 - provider timeout produces an explicit pending/unknown state and reconciliation path;
