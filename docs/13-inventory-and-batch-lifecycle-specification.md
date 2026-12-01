@@ -280,6 +280,12 @@ At minimum, automated tests must prove:
 - tenant and branch boundaries are enforced in APIs, events, exports, and background jobs;
 - reversal preserves original history and creates a linked compensating record;
 - public availability never exposes private quantity or stale stock as freshly confirmed.
+- draft receipt lines cannot create a committed batch or sale-eligible stock;
+- batch identity remains stable when its catalogue identity, supplier, receipt, or branch is deprecated, merged, deactivated, or closed;
+- exhausted batch state is allowed only after all quantity/custody balances and dependent workflows are resolved;
+- expiry, recall, hold, disposal, and exhaustion remain distinct, and partial batch quantities are not hidden by a single status;
+- batch identifier corrections preserve the original value, source evidence, and movement lineage;
+- branch closure or supplier/catalogue deactivation cannot cascade-delete batch or stock history;
 
 ## 16. Valuation and cost-integrity boundary
 
