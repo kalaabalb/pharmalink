@@ -112,11 +112,11 @@ A person may hold multiple roles. The effective permission set is the union of e
 
 | Permission | Owner | Manager | Professional | Cashier | Inventory | Purchasing | Accountant | Auditor | Platform support | Scope / conditions |
 |---|---|---|---|---|---|---|---|---|---|---|
-| listing.configure | Yes | If delegated | If granted | No | No | No | No | No | No default | Opt-in and field-level publication |
-| listing.publish / pause | Yes | If delegated | If granted | No | No | No | No | No | No default | Capability-specific eligibility and review |
-| availability.publish | Yes | If delegated | If granted | No | If granted | No | No | No | No default | Server-confirmed eligible stock only |
-| verification.submit | Yes | If delegated | Self-submit credential evidence | No | No | No | No | No | No | Evidence remains unverified until review |
-| verification.review / approve | No self-review | No | No self-review | No | No | No | No | No | Designated reviewer | Platform role; purpose-bound evidence access |
+| `public_profile.configure`, `public_catalogue.configure` | Yes | If delegated | If granted | No | No | No | No | No | No default | Separate opt-in configuration for each public surface; field-level publication only |
+| `public_profile.publish`, `public_profile.pause`, `public_catalogue.publish`, `public_catalogue.pause` | Yes | If delegated | If granted | No | No | No | No | No | No default | Each command is separately scoped; capability-specific eligibility and review; excluded from first release |
+| `public_availability.confirm`, `public_availability.publish`, `public_availability.pause` | Yes | If delegated | If granted | No | If granted | No | No | No | No default | Confirmation and publication are distinct; server-confirmed eligible stock only; excluded from first release |
+| `verification.evidence.submit` | Yes | If delegated | Self-submit credential evidence | No | No | No | No | No | No | Submission creates an unverified claim; no verification status or publication authority |
+| `verification.evidence.review`, `verification.claim.publish` | No self-review | No | No self-review | No | No | No | No | No | Designated reviewer | Evidence review and public claim publication are separate platform actions; purpose-bound evidence access; excluded from first release |
 | support.case.create | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Case-scoped |
 | support.tenant_data.access | No default | No | No | No | No | No | No | No | No default | Requires approved, time-limited, case-scoped grant |
 | platform.organization.restrict | No | No | No | No | No | No | No | No | Designated platform policy admin | Restrict/suspend a defined organization capability with reason and review path |
@@ -155,6 +155,12 @@ This register defines the product's default separation rules. It does **not** ma
 | Public establishment profile or establishment verification claim | Evidence required only for the specific claim and jurisdiction; publication is separately opt-in | Only if the exact claim concerns designated competence/technical-manager status and the relevant source supports it | No blanket individual credential requirement | Public discovery is deferred from first release; never imply that an individual credential verifies the whole establishment |
 | Public professional credential claim | Not a substitute for establishment evidence | Only if the claim is specifically about that person's establishment-linked certificate/designation | The named person's verified professional competency licence and claim scope | Public claim must name the person, scope, issuer/method, and validity; no organization-wide inference |
 | Platform support, customer support case creation, and software administration | None | None | None | Separate service permissions; no legal/professional authority implied |
+
+### 7.1.1 Goods-receipt acceptance is not professional inspection
+
+The `goods_receipt.accept` permission is limited to the operational receipt decision defined by the approved receipt workflow: confirming or rejecting recorded delivery lines against observed quantity, identity, condition, source, and required administrative evidence. It does not attest that a medicine is professionally suitable, authorize dispensing, or satisfy an inspection/technical-manager duty merely because the UI labels the step “accept”.
+
+Where the applicable law, standard, or approved establishment procedure reserves inspection, quality/suitability attestation, or accountable sign-off to a designated technical manager or pharmacy professional, that decision must be a distinct actor-attributed evidence record and authorization boundary. Its exact operation, permission, evidence types, delegation rules, and required witnesses remain unresolved pending qualified local review; no existing `goods_receipt.accept`, `inventory.receive`, owner, manager, Purchasing, or Inventory grant may stand in for it. Until resolved, affected quantities remain unavailable for sale, while permitted delivery capture, discrepancy recording, quarantine, and unrelated private management remain available.
 
 ### 7.2 Action decomposition: administrative work versus regulated responsibility
 
@@ -219,6 +225,7 @@ The client must not decide whether an action is authorized. Hidden UI controls a
 - Public listing pause does not remove private management access.
 - A platform support agent cannot access tenant data without an approved case-scoped grant.
 - A reviewer cannot approve their own evidence submission.
+- A user with `goods_receipt.accept` and `inventory.receive` can complete only the authorized operational receipt transition; neither permission can create or imply a professional inspection/technical-manager attestation, and affected stock remains unavailable when that separate policy is required or unresolved.
 - A credential or establishment-evidence expiry blocks only the capability that depends on it.
 - A permission grant cannot override an action-policy entry marked `unresolved`, or a required establishment/professional evidence check that is missing, expired, revoked, suspended, out of scope, or bound to another person/establishment/branch.
 - The client cannot choose the action-policy ID/version, jurisdiction, establishment category, product classification, exemption, or evidence-verification outcome.
@@ -427,7 +434,11 @@ For each permission selected for the approved release, convert this proposal int
 
 The table above is a review baseline, not a production grant. If a role or permission is not explicitly approved, deny it by default. A permission not required by the selected first-release journeys should remain unassigned and its corresponding UI/API capability disabled.
 
-### 13.1 Permission-to-owner, scope, and accountable-actor consistency
+#### 13.2 Permission vocabulary must use canonical identifiers
+
+The public-participation rows in §6 use the canonical identifiers from §11.1, not informal aliases such as “listing.publish” or “availability.publish”. Configuration, publication, pause, availability confirmation, evidence submission, evidence review, and claim publication are distinct permissions and must not be collapsed into one grant. All remain excluded from the first-release grant baseline under §12.3; this vocabulary correction does not enable public capabilities.
+
+## 13.1 Permission-to-owner, scope, and accountable-actor consistency
 
 A permission is an authorization predicate for a named operation; it does not create ownership of the affected record, widen the caller's tenant/branch scope, or confer professional/legal authority. Before an operation is approved for implementation, reconcile its permission row against the operation inventory and physical ownership registry in Specification 29 §§4.7–4.9 and 5.6. The following invariants are mandatory:
 
