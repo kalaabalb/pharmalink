@@ -150,6 +150,8 @@ This runbook applies only to Pharmalink's own customer subscription/service bill
 
 Monitor the complete reconciliation chain as separate states: provider notification received, signature/authenticity and replay checks completed, provider event durably recorded, billing agreement/reference correlated, authoritative provider state checked where required, internal billing decision recorded, entitlement version transitioned by its authorized service, and downstream enforcement confirmed. Receipt, HTTP acknowledgement, or successful webhook processing is not proof that an agreement is paid or that an entitlement changed.
 
+The alert registry entries for these signals must reference the corresponding Specification 11 §12.1 objective ID/version, the precise signal/query version, provider and environment scope, severity, missing-data behavior, primary and backup owner, escalation route, runbook, and safe degradation condition. Where a signal is an operational-risk control rather than an approved SLI, identify it explicitly as such and record its approving owner. A dashboard tile without a registered signal and accountable response path is not an operational control. Alert configuration changes remain subject to §6.1 provenance, review, drift detection, and rollback requirements.
+
 The operational dashboard and alert registry must expose, at minimum:
 - oldest unprocessed notification age and backlog by provider/environment;
 - invalid signature, replay, duplicate, unknown-event and correlation-failure counts;
@@ -176,6 +178,8 @@ If entitlement state is uncertain, keep the last verified decision as historical
 8. A capability-specific entitlement restriction preserves unrelated capabilities and lawful retained-record/export paths unless a separate evidenced restriction applies.
 9. Restore/replay reconciles provider inbox evidence, billing agreement state and entitlement versions before affected workers or enforcement paths resume.
 10. Every manual correction records actor, authority, evidence, before/after versions, affected capability, effective time, customer notice/review path and verification.
+11. Every billing/entitlement alert maps to a versioned registry entry with a valid objective ID/version or an explicitly approved operational-risk control, and has a reachable primary/backup owner and executable runbook.
+12. A missing, stale, disabled, or drifted signal cannot be displayed as healthy; it produces an unknown/telemetry-fault state and an owned escalation under §6.1.
 
 
 ## 13. Continuity and capacity
