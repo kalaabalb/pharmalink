@@ -461,6 +461,18 @@ Automated and operational tests must prove:
 - tenant isolation holds in API, jobs, events, caches, files, reports, exports, and backups;
 - offboarding export can be restored/read and matches source counts/hashes;
 - deletion jobs preserve records under legal hold and produce a verifiable deletion report for eligible data.
+- duplicate billing notifications with the same provider event identity produce one reconciliation outcome and do not create repeated entitlement transitions;
+- a delayed or out-of-order billing notification cannot overwrite a newer, already reconciled agreement or entitlement version;
+- a valid payment notification is reconciled against the expected customer agreement, provider account/reference, amount, currency, and applicable billing period before it can contribute to an entitlement decision;
+- a forged, unsigned, replayed, or incorrectly correlated provider notification cannot activate, extend, or restrict a tenant entitlement;
+- a billing dispute enters the documented review/grace path and cannot be converted automatically into a security incident, fraud finding, or legal restriction;
+- an entitlement version change invalidates stale API, session, worker, integration, and cache decisions at the defined enforcement boundary;
+- a queued operation created under an earlier entitlement version is re-evaluated before execution and cannot rely on its original cached decision;
+- a plan downgrade that exceeds a new usage limit preserves existing records and provides the approved customer notice and safe read/export or cleanup path;
+- a tenant with a restricted capability can still access unrelated capabilities and authorized retained-record/export functions unless a separate, evidenced restriction applies;
+- a capability restriction in one tenant or branch cannot affect another tenant or unrelated branch;
+- a platform billing administrator cannot read tenant operational records merely because they can manage service agreements or entitlements;
+- entitlement changes preserve prior versions, effective intervals, decision evidence, customer notice, and review/dispute references so historical access decisions can be reconstructed.
 
 ## 15. Open decisions before implementation
 
