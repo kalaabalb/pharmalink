@@ -279,6 +279,16 @@ The organization, tenant, legal-entity, establishment, membership, role assignme
 
 The data model must not assume one tenant equals one legal entity, one licence, one branch, one owner, or one professional. The customer/tenant relationship must be explicit and reviewed before schema lock. A branch is a real-world establishment record and may have its own evidence, status, and public projection.
 
+Model the following relationships as separate, versioned associations rather than overloaded owner or organization columns:
+
+- A customer tenant has one or more customer-side workspace controllers under its membership/ownership rules.
+- A legal entity may be associated with one or more customer tenants only where the approved customer contract and isolation model permit it; a tenant may relate to one or more legal entities only through explicit, effective-dated links.
+- A real-world establishment/branch is linked to the legal entity or entities and operating party supported by the evidence and applicable law for the relevant period. A tenant's branch record is the platform representation of that establishment, not proof of the legal relationship.
+- A person may be a workspace owner, legal representative, beneficial owner, professional, technical manager, employee, or authorized operator in different combinations. Each claim has its own subject, evidence, scope, effective dates, reviewer and revocation history.
+- Workspace control, legal ownership, establishment licence holder, day-to-day operator, professional authority, service payer and data controller are distinct relationship types. Never infer one from another.
+
+A change to any real-world relationship is an append-only, effective-dated transition. It does not rewrite the tenant ID, original branch identity, historic transaction scope, source actor, or record owner. If a business or establishment moves to a different customer tenant, treat the destination as a new data-access boundary and use a separately authorized, dataset-specific portability/migration process; never reparent source records by bulk tenant-ID update.
+
 Every tenant-owned record has an authoritative tenant owner. A branch-owned record has a branch reference or a documented organization-wide scope. Legal-entity links and evidence must retain effective dates and provenance so ownership changes do not rewrite historical transaction attribution.
 
 
