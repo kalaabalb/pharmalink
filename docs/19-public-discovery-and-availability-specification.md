@@ -368,3 +368,13 @@ Automated and operational tests must prove:
 14. What availability projection outage behavior and recovery objectives are acceptable?
 
 Resolve legal and operational decisions before enabling public product/medicine promotion or availability publication. Until then, keep affected capabilities disabled by default and clearly mark this specification Draft.
+
+## 18. Medicine publication and advertising policy gate
+
+Public pharmacy discovery and medicine/product publication are separate capabilities. A pharmacy profile containing approved factual establishment/contact information does not automatically authorize publication of medicine names, prices, product claims, stock/availability, sponsored placements or promotional material.
+
+Every public medicine-related output must be classified by product category, content, audience, sponsor, channel, jurisdiction and purpose against the current approved advertising/publication policy. The policy must cover search results, detail pages, images, price and availability fields, rankings, paid placements, push/email notifications, social previews, enquiry responses and cached/indexed copies. A field-level allowlist alone is insufficient where the assembled presentation itself constitutes promotion.
+
+Until the EFDA guideline and current regional requirements have been reviewed for the exact proposed service model, keep public medicine/product publication, paid promotion and product-specific claims disabled. Any approved professional-only material requires its own audience separation and access-control review; an ordinary public account or pharmacy login is not proof of healthcare-professional status. Preserve content approval, permit/evidence reference, version, sponsor, reviewer, channel and effective/expiry dates. Expiry, withdrawal or policy change must suppress affected output through existing versioned withdrawal/tombstone controls.
+
+Factual pharmacy-profile publication may be considered separately after establishment evidence, public wording and regional policy are approved. See Specification 09 §6.3.
