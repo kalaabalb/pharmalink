@@ -305,16 +305,16 @@ Do not combine:
 They have different consequences and review owners.
 
 Offboarding workflow:
-1. authenticate an authorized customer representative;
-2. record the request and effective date;
-3. explain the effect on users, branches, public publication, integrations, and billing;
-4. stop or transfer public publication according to the customer's choice and legal requirements;
-5. provide a complete, documented export in usable formats;
-6. verify export integrity and delivery;
-7. preserve records subject to statutory, contractual, dispute, and security retention duties;
-8. delete or de-identify remaining data according to an approved schedule;
-9. revoke sessions, API credentials, devices, and integrations;
-10. issue closure confirmation and retain a minimal closure audit record.
+1. authenticate the requester and verify their authority to terminate the service relationship;
+2. record the request, reason, requested/effective date, tenant, and idempotency identity;
+3. explain the effect on users, branches, public publication, integrations, devices, billing, exports, and retained records;
+4. create the dependency, export, retention, legal-hold, processor, and backup manifest before irreversible actions;
+5. stop or transfer public publication according to the customer's choice and legal requirements;
+6. prepare the agreed export, verify its integrity and authorized recipient, and record successful delivery or an explicit informed waiver;
+7. at the approved effective time, revoke ordinary sessions, API credentials, devices, integrations, and operational write access while retaining only specifically authorized closure/export/legal-record access;
+8. preserve records subject to statutory, contractual, dispute, and security retention duties, and track each remaining data-disposition work item to a verified outcome;
+9. delete or de-identify eligible data only under the approved record-class schedule after holds and dependencies are checked;
+10. issue service-closure confirmation separately from any later data-disposition/purge confirmation, and retain the minimum required closure audit evidence.
 
 A public profile removal is not tenant offboarding. Membership revocation is not account deletion. Tenant closure is not permission to erase records that must lawfully be retained.
 
