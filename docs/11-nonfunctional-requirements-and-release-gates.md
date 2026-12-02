@@ -128,6 +128,36 @@ Do not invent service-level objectives. Establish targets after user research, r
 - security incident acknowledgement and response targets.
 
 
+### 12.1 Service-objective decision record and measurement contract
+
+The numeric targets in this section are intentionally unresolved; this subsection defines the evidence required to approve them without inventing values. Maintain one versioned objective record for each production service class and critical user journey. Each record must contain:
+
+- **Identity and scope:** objective ID/version, service or journey, included endpoints/dependencies, tenant/cohort scope, environment, exclusions, and accountable owner.
+- **Indicator definition:** numerator, denominator, event source, sampling method, measurement window, aggregation rule, and treatment of retries, client disconnects, planned maintenance, and dependency failures. A metric name without a reproducible calculation is not an SLI.
+- **Target and rationale:** approved threshold, target window, error-budget policy where applicable, user-impact rationale, representative pilot/load evidence, cost implication, and approving authority.
+- **Operational response:** warning and paging thresholds, alert owner and backup, acknowledgement/escalation expectation, linked runbook, customer communication rule, and capability-level degradation or stop condition.
+- **Review lifecycle:** effective date, review cadence, evidence link, change history, and conditions that trigger recalibration. A target cannot be silently weakened after an incident.
+
+At minimum, objective records must separately address critical user-journey availability and latency; API and database saturation; event/outbox delivery and consumer lag; scheduled-job completion; backup freshness and restore-test age; recovery time and recovery point by data class; authorization-revocation propagation by channel; and external-provider uncertainty where a provider is enabled. Do not combine unlike indicators into one average or allow a healthy public/read-only surface to mask failure of a critical authenticated journey.
+
+Recovery objectives must be stated per data class and service dependency, not as one system-wide promise. The record must identify the authoritative recovery point, acceptable data-loss window, maximum restoration duration, measurement start/stop events, required reconciliation work, and evidence from a representative restore exercise. If an objective has not been approved or demonstrated, label it unresolved and treat the corresponding production claim as blocked.
+
+Before production approval, run at least one alert-routing exercise for each critical alert class and a service-objective review using representative load and pilot observations. Verify that each alert reaches an accountable owner, links to an executable runbook, and produces an auditable acknowledgement and resolution record. Synthetic checks must distinguish a genuinely usable critical journey from a process that merely returns HTTP success.
+
+**Acceptance tests:**
+
+1. Every production SLI can be independently recalculated from documented source signals and its recorded measurement window.
+2. A missing, stale, or inaccessible telemetry source marks the objective as unknown; it is not reported as healthy.
+3. A critical alert routes to its named primary or backup owner and records acknowledgement, escalation, and resolution.
+4. A service objective cannot be marked approved without its scope, calculation, evidence, owner, approver, and review date.
+5. Recovery claims are blocked when a representative restore has not measured both elapsed recovery time and recovered data point.
+6. Separate critical journeys cannot mask one another through aggregate availability or latency reporting.
+7. A material change to dependencies, data class, architecture, or pilot load triggers review of affected objectives before release.
+8. Unapproved or unmeasured objectives cannot be represented in customer-facing SLA or availability claims.
+
+Specification 28 §6 owns operational alert thresholds and runbooks; this section owns the evidence and approval record required for the release gate. Both records must reference the same objective IDs and versions.
+
+
 ## 13. Approval record
 
 Every release gate should record scope, evidence links, test results, known limitations, unresolved risks, approver, date, and any time-bounded exception. Exceptions must not silently become permanent requirements.
