@@ -143,6 +143,27 @@ Every transition must revalidate the current requester, tenant/branch scope, pur
 
 An export already downloaded to a device or transferred to an external recipient cannot be remotely deleted by revoking the Pharmalink grant. Record known recipients and provide applicable deletion/return instructions through the responsible controller's process; do not claim control over copies outside the platform's custody. Export expiry is not proof that recipient copies were deleted.
 
+
+### 7.2 Export purpose profiles and transfer boundaries
+
+The request must select an explicit export profile. Profiles are policy templates, not permission shortcuts; each request still binds an exact tenant, branch set, dataset, fields, recipient, purpose, snapshot boundary, expiry, and authorization version.
+
+| Profile | Intended purpose | Included scope | Explicit boundary |
+|---|---|---|---|
+| Tenant continuity export | Customer access, service exit, or continuity | Authorized tenant datasets and branches, subject to field classification, legal holds, and retention | Not automatically a legal-entity sale package or unrestricted copy of platform/security data |
+| Branch-scoped export | A branch operator's authorized records, branch closure, or branch migration | One or more explicitly named branches and only approved tenant-wide dependencies | Must not expose other branches, hidden aggregate totals, or unrelated tenant records |
+| Migration/transfer package | Move approved records into a separately authorized destination system or tenant | Exact source datasets, effective date range, dependencies, provenance, attachments and mapping contract | Does not transfer legal ownership, licence authority, workspace control, or record ownership by itself |
+| Personal data access response | Respond to a verified data-subject access request | Personal data relating to the verified subject, filtered for third-party rights, privilege, security and lawful restrictions | Not a complete tenant export; does not disclose other people's or unrelated pharmacy business records |
+| Accounting/records package | Accounting review, audit, or lawful record handover | Approved accounting/transaction datasets, source documents, immutable snapshots, reconciliations and required supporting evidence | Does not grant access to unrelated operational, personal, security, credential, or provider-secret data |
+
+A legal-entity, pharmacy-business, or establishment transaction is not itself authority to export or import all records. Before a migration/transfer package is approved, verify the authority of the source tenant representative and destination recipient independently; record the legal/contractual basis and effective boundary; define whether the operation is a copy, controlled disclosure, or legally approved transfer; resolve personal data, third-party rights, retention and legal holds; and identify which source records remain with the originating tenant. Where the parties disagree or authority is uncertain, hold the transfer and preserve existing access boundaries.
+
+The import side creates destination-owned records only after destination authorization, schema/mapping approval, duplicate and collision analysis, and reconciliation. It preserves source tenant/branch identifiers, original record IDs, source actor references, event/correction lineage, original timestamps and source hashes as provenance metadata. It must not claim that the destination tenant was the historical owner or operator. Imported history is distinguishable from native destination transactions, and source references remain non-authoritative unless explicitly adopted through an approved domain workflow. No imported historical stock, sale, payment, licence, or professional decision becomes a new live operational fact merely because its row imported successfully.
+
+A personal data access response uses the privacy-case workflow in Specification 22 and its own verification, third-party review, delivery, and evidence rules. It must not be implemented by granting the requester a tenant export role or by returning every record containing a shared contact field.
+
+Snapshot and reconciliation requirements are profile-specific. The manifest identifies the exact source cutoff/watermark, inclusion/exclusion rules, source-to-package counts, destination import outcomes where applicable, unresolved dependencies, and whether the result is a complete package for that declared profile. “Complete tenant export,” “complete branch export,” “personal data response,” and “migration completed” are not interchangeable claims.
+
 ## 8. Backup architecture and policy
 
 The production design must specify:
