@@ -330,6 +330,11 @@ Automated and operational tests must prove:
 - corrupted, missing, expired, or inaccessible backups trigger alerts and escalation;
 - key loss, provider outage, and failed restore are covered by documented recovery paths;
 - tenant exit applies approved retention/legal-hold rules and produces an auditable completion record.
+- a migration/transfer package is rejected unless source authority, destination recipient, legal/purpose basis, exact dataset/date boundary, and current approval are independently verified;
+- importing a transfer package preserves source tenant/branch IDs, original record IDs, source actor and correction/event provenance, and clearly distinguishes imported history from destination-native records;
+- imported historical stock, sales, payments, licence evidence, and professional decisions do not become new live operational facts or authorize current regulated activity merely because import validation succeeds;
+- export profile selection enforces distinct tenant-continuity, branch-scoped, migration/transfer, personal-data-access, and accounting/records boundaries, including third-party and cross-branch exclusion;
+- a profile manifest reconciles source counts, exclusions, attachment coverage, checksums, snapshot watermark, and destination import outcomes without claiming completeness beyond its declared profile;
 
 ## 13. Operational metrics and evidence
 
