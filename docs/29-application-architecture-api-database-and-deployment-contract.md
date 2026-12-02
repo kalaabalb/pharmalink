@@ -1120,6 +1120,8 @@ The release evidence must include a transaction trace for each high-risk workflo
 
 Sections 6 and 5.4 define the baseline outbox and projection behavior. This section makes the transport-independent invariants explicit so broker choice cannot weaken correctness.
 
+Workflow-level event identity, causal ordering, snapshot handoff, and replay acceptance requirements are specified in Specification 30 §§5.3–5.4. This architecture section defines the persistence and transport enforcement; the workflow contract defines the corresponding transition-level evidence. Both must be linked in implementation traceability.
+
 ### 18.1 Canonical event identity and sequence allocation
 
 Every committed domain event has one immutable event ID generated before commit and persisted with its source transition in the same transaction. The event envelope must contain event type and schema version, producer/owner, tenant and branch scope, aggregate type/ID, aggregate version, event ordinal within that aggregate version when one transition emits multiple events, source record/transition reference, occurred-at and recorded-at timestamps, correlation ID, causation/parent reference, payload classification, and recovery epoch where applicable.
