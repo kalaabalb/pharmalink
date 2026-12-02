@@ -321,3 +321,13 @@ No implementation should invent answers to these decisions. Each must be resolve
 ## 18. Cross-module transition alignment
 
 The shared state-transition, transaction ordering, event, and recovery contract is defined in [Specification 30](30-workflow-state-transition-and-recovery-contract.md). Inventory-specific stock status and movement rules in this document remain authoritative; the shared contract does not make a batch saleable without the inventory eligibility checks defined here.
+
+## 19. Regulatory evidence boundary for inventory operations
+
+Inventory commands must distinguish administrative data entry from accountable regulated acts. Drafting a purchase receipt, recording a delivery observation, attaching supplier documents or placing a batch into quarantine must not imply professional inspection, acceptance, release-to-sale, procurement sign-off or dispensing authorization.
+
+For every product/establishment/jurisdiction combination enabled in production, the approved regulatory action matrix must specify which actors may prepare and submit purchase requests/orders; authorize procurement or supplier selection; inspect and accept delivered products; identify defects and place stock on hold/quarantine; authorize release into eligible stock; and execute or attest recall, return, disposal or regulator-notification steps.
+
+Persist actor, action, branch, product classification/source version, establishment relationship, evidence references, decision time, policy version and required independent approval. If the legal rule or evidence requirement is unknown, the dependent consequential action remains disabled; ordinary stock-record drafts and unrelated operations may continue.
+
+Specification 09 §6.3 records current evidence gaps. Do not copy requirements from ES 7085:2024 into CES 362:2024 or CES 363:2024 without obtaining the authoritative applicable standard and confirming scope.
