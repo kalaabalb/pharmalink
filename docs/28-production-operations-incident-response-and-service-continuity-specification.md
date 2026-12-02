@@ -209,3 +209,21 @@ For each channel—API, sessions/refresh tokens, realtime subscriptions, replay 
 Maintain runbooks for urgent account/session/device revocation, tenant membership suspension, role/grant reduction, credential/evidence suspension, support-access termination, and suspected stale-worker execution. Each runbook must identify the authoritative state change, security epoch/version, invalidation confirmation, active process/queue checks, audit evidence, customer communication and escalation path. Where a channel cannot meet its objective, apply the documented containment action—for example, terminate the affected subscription, stop the worker queue, disable the high-risk operation, or revoke the relevant credential—rather than silently accepting stale authority.
 
 Monitor invalidation backlog, oldest unprocessed revocation, stale authorization-version rejection, active sessions beyond objective, stale workers, queued commands denied after revocation, and any protected operation attempted with an obsolete version. A missed objective or operation completed after effective revocation is a security incident requiring evidence preservation, scope assessment and corrective action. Restore procedures must apply post-backup revocations and verify them before reopening access or workers.
+
+
+## 20. Customer data portability and business-transfer runbook
+
+Use this runbook for tenant continuity exports, branch exports, accounting/records packages, personal-data responses, and migration/business-transfer packages. These are distinct profiles and must not be substituted for one another.
+
+1. Register the request with a stable case/job identity; authenticate the requester and verify the exact tenant, branch and dataset scope.
+2. Identify the responsible controller/record owner for each included purpose and record class. Verify source-side authority independently of workspace-owner status where those roles differ; identify third-party and legal/retention restrictions.
+3. Verify the destination recipient and its authority to receive, then obtain destination-side acceptance separately from source-side disclosure authorization. A business-sale document or subscription payment alone is not sufficient proof of all required authority.
+4. Freeze the package profile, dataset/field policy, source cutoff/watermark, schema version, recipient, purpose, expiry, exclusions and approval evidence. Any scope change creates a new reviewed package version.
+5. Generate in an isolated encrypted staging area. Validate counts, relationships, checksums, attachment/object versions, source provenance and explicit exclusions before marking Ready.
+6. Revalidate authorization at delivery. Record recipient verification, delivery channel, artifact identity, acknowledgement and any failure. Never describe a generated or downloaded package as a completed transfer without the required destination import/reconciliation evidence.
+7. Import only through a quarantined destination job. Review schema/mapping compatibility, tenant/branch mapping, duplicates, ownership collisions, retention/hold markers and source lineage. Do not auto-activate imported operational facts or rewrite historical source ownership.
+8. Reconcile accepted, rejected, quarantined and skipped records at both ends. Assign every unresolved item an owner and next action; obtain independent sign-off where required.
+9. Keep source retention/deletion and destination adoption as separate workflows. Source deletion requires its own authority and retention review; destination acceptance does not authorize it. Record recipient-copy obligations and do not claim remote deletion of copies outside platform custody.
+10. Close the runbook only when every required source, delivery, destination and reconciliation work item has a verified terminal outcome or a documented lawful exception with owner and review date.
+
+Abort or hold the affected dataset if authority is disputed, recipient identity cannot be verified, checksums or counts mismatch, the snapshot boundary is unprovable, schema mapping changes materially, cross-tenant/branch references appear, or a required legal/privacy decision is missing. Preserve evidence and the existing access boundary; do not resolve a failed transfer through direct database reparenting or manual file delivery.
