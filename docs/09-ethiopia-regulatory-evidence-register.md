@@ -308,3 +308,41 @@ The EFDA has published an OTC medicines list and its introductory material refer
 A publicly hosted third-edition OTC list dated 2022 was located during this research. Its existence confirms that a formal list has been published, but this review has not established that the 2022 edition remains the latest operative edition in December 2026, nor confirmed all subsequent amendments, replacement instruments, establishment-specific limitations or regional implementation. Do not import its entries into a production allowlist or infer current product eligibility from its age or availability. Obtain written confirmation of the current authoritative classification source and effective version from EFDA/competent regulator and qualified Ethiopian counsel. No medicine names or list entries are reproduced in this specification.
 
 The acceptance condition in Specification 30 test 82 remains: unknown, stale or unverified classification is not treated as unrestricted.
+
+### 6.3.8 Professional licensing instruments and regional licensing evidence limits
+
+The Ministry of Justice register identifies the following additional instruments relevant to the evidence review:
+
+- Health Professionals’ Registration and Licensing Directive No. 770/2013, dated 10 March 2021 in the register: https://justice.gov.et/am/directives/health-professionals-registration-and-licensing-directive-no-770-2021/
+- Health Profession Licensing Exam Implementation Directive No. 1124/2026, dated 5 March 2026, published in Amharic: https://justice.gov.et/en/directives/health-profession-licensing-exam-implementation-directive/
+- Pharmaceutical Retail Trade Organizations Certification and Supervision Model Directive No. 349/2013, Ministry of Justice register record dated 23 December 2020 and published in Amharic: https://justice.gov.et/en/directives/pharmaceutical-retail-trade-organizations-certification-and-supervision-model-directive-no-349-2013/
+- The Ministry of Justice page for Directive 770/2013 lists Directive 386/2013 among related instruments; the register metadata alone does not establish which provisions remain operative or how they interact with later instruments.
+
+The 2026 licensing-exam directive is a material new source requiring legal review. The available Ministry of Justice record identifies its title, date and language, but the full Amharic instrument has not been translated and clause-reviewed for this specification. Do not infer that it replaces Directive 770/2013, applies identically to every health-professional category, or changes the legal scope of pharmacy professionals without reviewing the instrument and obtaining qualified confirmation.
+
+Likewise, the official register record for Model Directive 349/2013 establishes that an instrument with that title is registered; the Amharic text, current amendment/supersession status, territorial application and relationship to later compulsory standards still require qualified review. A model directive must not automatically be treated as a uniform currently implemented regional procedure.
+
+**Amhara/Bahir Dar launch-geography evidence gap:** this pass did not verify an authoritative, current Amhara regional instrument or official service description sufficient to establish the competent licensing authority, exact establishment licence workflow, professional registration authority, technical-manager appointment/absence rules, or regional verification process for a Bahir Dar establishment. The Addis Ababa Food and Drug Authority portal is evidence of an Addis Ababa pathway only; it is not evidence of the Amhara pathway. Do not reuse Addis Ababa forms, approval steps, service levels or authority allocations as Amhara requirements.
+
+Before a launch decision for Amhara, obtain the current regional legal instruments and written confirmation from the competent regional authority covering establishment licensing, branch/premises changes, professional credential/competency verification, technical-manager appointment and delegation, inspection, renewal, suspension/revocation, and appeals. Record the issuing body, exact instrument and clause, effective date, source language, authoritative copy and confirmation date.
+
+### 6.3.9 Official publication indexes are not a current operational classification feed
+
+EFDA's official publications index records an Ethiopian Essential Medicines List edition dated October 2024 (posted February 2025), community-pharmacy and drug-shop list publications posted in June 2023, and an OTC-list publication posted in September 2022. These index dates establish that the publications exist; they do not prove that any item-level classification is current, that no later circular or replacement exists, or that an old PDF is a live authorization source.
+
+No item-level medicine schedules are copied into this product specification. Pharmalink must not ingest, infer, reproduce, recommend or operationalize medicine eligibility from an archive index, a static historical document, a user-entered label, or an unverified third-party data feed. This project documentation does not provide medicine-selection, procurement or dispensing guidance. Any future legally approved integration would require an independently approved source, scope, licensing basis, update cadence, revocation process and qualified review before it could affect a regulated action.
+
+### 6.3.10 Required regulatory evidence review record
+
+Every legal source used to enable a regulated capability must have a review record containing:
+- issuing authority and authoritative source location;
+- instrument number/title, language and exact provisions relied upon;
+- publication, commencement and effective dates where established;
+- amendment, repeal, replacement and transitional-status review;
+- territorial and establishment/product/activity scope;
+- reviewer identity/qualification and review date;
+- translation provenance where the controlling text is not in the implementation language;
+- unresolved interpretations and written regulator/counsel confirmation;
+- the exact policy version and capability decisions supported by the source.
+
+A Ministry of Justice catalogue entry, EFDA publication index, regional portal, uploaded certificate image or software verification response is evidence of a source or artifact—not by itself proof of current legal authority, current licence status or permission to perform an activity.
