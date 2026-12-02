@@ -130,6 +130,8 @@ Branch status and public profile publication are separate aggregates. Pausing a 
 | Invitation | absent | Invite → Invited | membership.invite; inviter may delegate proposed scope; single-use token, expiry, intended identity |
 | Invitation | Invited | Accept → Accepted/pending activation | membership.accept; authenticated intended invitee; show tenant/branch/role scope; acceptance is not credential verification |
 | Invitation | Invited | Revoke / expire → Revoked / Expired | membership.revoke or expiry process; token unusable |
+| Person account | Active / Locked | Request closure → Closure pending | account.close.request; authenticated self-request; identity verification and global dependency inventory; no tenant data deletion occurs at request time |
+| Person account | Closure pending | Complete identity closure → Closed | Identity service after verified request and approved privacy/retention review; revoke all sessions/devices/recovery/API credentials and resolve all tenant memberships/grants; preserve lawful tenant facts and minimal actor attribution |
 | Membership | Accepted/pending activation | Activate → Active | membership.accept; membership and minimum required scope checks; no blanket professional credential requirement |
 | Membership | Active | Restrict / suspend → Restricted / Suspended | membership.restrict; defined permission/scope, reason, effective time, review path; revoke affected sessions/subscriptions promptly |
 | Membership | Active/Restricted/Suspended | Revoke → Revoked | membership.revoke; authorized actor; revoke sessions, subscriptions, queued command eligibility; preserve historical attribution |
