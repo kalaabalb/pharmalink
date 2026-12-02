@@ -164,6 +164,10 @@ A personal data access response uses the privacy-case workflow in Specification 
 
 Snapshot and reconciliation requirements are profile-specific. The manifest identifies the exact source cutoff/watermark, inclusion/exclusion rules, source-to-package counts, destination import outcomes where applicable, unresolved dependencies, and whether the result is a complete package for that declared profile. “Complete tenant export,” “complete branch export,” “personal data response,” and “migration completed” are not interchangeable claims.
 
+### 7.3 Source authority, destination acceptance, and transfer execution
+
+### 7.4 Personal-data portability request profile — Proclamation Article 32
+
 ## 8. Backup architecture and policy
 
 The production design must specify:
@@ -206,6 +210,8 @@ External providers are outside the local restore transaction. For every payment,
 
 A recovery set must also identify the latest durable privacy, retention, legal-hold, access-revocation, and tenant/branch lifecycle changes that must overlay the restored data. Apply Specification 22's privacy reconciliation and the corresponding Specification 20/28 lifecycle safeguards before exposing restored records, projections, exports, or attachments.
 
+
+### 8.2 Event-stream boundary and replay proof
 
 ### 8.3 Retention schedule and recovery overlay
 
@@ -336,6 +342,44 @@ Automated and operational tests must prove:
 - export profile selection enforces distinct tenant-continuity, branch-scoped, migration/transfer, personal-data-access, and accounting/records boundaries, including third-party and cross-branch exclusion;
 - a profile manifest reconciles source counts, exclusions, attachment coverage, checksums, snapshot watermark, and destination import outcomes without claiming completeness beyond its declared profile;
 
+## 12. Tenant and branch isolation during portability and recovery
+
+Tenant isolation remains mandatory throughout import, export, backup, restore, and tenant exit. A data portability operation is not a privileged shortcut around the normal ownership model.
+
+### 12.1 Import scope
+
+Every import job is bound at creation to one tenant, an explicit set of branches or organization-wide scope, an initiating actor, an approved dataset, and a mapping/schema version. The scope is immutable after approval; changing tenant or branch scope requires cancelling the uncommitted job and creating a newly authorized job. Each source row and every resolved reference is checked against the target tenant and permitted branch before commit. A row that references another tenant's supplier, branch, catalogue-private record, attachment, or aggregate is rejected or quarantined; it is never silently rebound by matching a name. Worker retries reload the persisted job scope and current authorization/policy rather than trusting mutable queue payload fields.
+
+### 12.2 Export completeness and non-disclosure
+
+An export manifest must record tenant ID, included branch IDs or explicit organization-wide scope, requesting identity, authorization evidence, dataset and filters, schema version, source cutoff/as-of time, record counts by entity, attachment counts, checksums, warnings/exclusions, creation and expiry times, and artifact status. The export query must enforce scope before joins and aggregation. Shared canonical reference data may be represented by stable references or an approved portable snapshot; it must not expose platform-only review notes or another tenant's private aliases, prices, or configuration. Excluded data and attachments must be listed with reasons so that “complete” is not misrepresented.
+
+Download authorization is checked against the requesting tenant and current grant at download time. A copied artifact URL or object key must not provide access after expiry or revocation. Temporary archives, manifests, staging files, and generated attachment bundles inherit the source classification and must be encrypted, access-controlled, logged, and deleted after the defined expiry. Support staff cannot download an export merely because they can see its support case.
+
+### 12.3 Backup and restore boundaries
+
+Backups must preserve the relationships needed to prove ownership: tenant and branch IDs, composite references, membership/audit attribution, immutable source records, correction links, and the outbox/inbox/idempotency state needed to prevent duplicate effects after recovery. Backup metadata identifies environment, source database/schema version, time range or recovery point, encryption/key reference, integrity result, and custody/access history without exposing secrets.
+
+A full-system restore is performed into an isolated recovery environment first. Before any restored system can serve tenants or publish events, verify schema/migration compatibility, database constraints, tenant/branch ownership invariants, record counts and hashes, object-to-metadata links, event/outbox cursors, provider callback deduplication, and absence of cross-environment credentials or active production side effects. Production cutover requires an explicit recovery decision and reconciliation of transactions/events that occurred after the recovery point.
+
+A selective tenant or branch restore is a dependency-aware migration, not a raw row copy. It must enumerate required owned records, shared reference dependencies, attachments, audit/provenance, and event state; preserve stable IDs where safe; detect collisions; and prove that no unrelated tenant records are copied or exposed. If safe selective restoration cannot be demonstrated, restore the full environment into isolation and use a reviewed export/re-import procedure rather than improvising SQL row copying.
+
+### 12.4 Restore and export acceptance tests
+
+Before launch and after material changes to schema, storage, or export logic, demonstrate:
+- tenant A exports only tenant A and its explicitly authorized branches, including when related rows or attachments contain foreign tenant IDs;
+- branch-limited exports exclude other branches and do not leak their totals through aggregate summaries;
+- an expired/revoked export grant and guessed object key cannot retrieve an artifact;
+- import rejects cross-tenant and unauthorized cross-branch references at both validation and persistence boundaries;
+- a full restore preserves all tenant boundaries, constraints, stable identifiers, audit attribution, and event/idempotency state;
+- selective tenant restore detects dependency/collision cases and cannot introduce foreign tenant records;
+- restored files match metadata, checksums, ownership, retention, and access policy;
+- restored outbox/provider state cannot republish a completed external side effect or process an event under the wrong tenant;
+- counts, hashes, financial/inventory control totals, and exception reports reconcile to the selected recovery point;
+- every operator action and artifact access is attributable and recorded.
+
+Record the tested dataset shape, source and destination versions, execution identity, recovery point, expected and observed counts/hashes, exceptions, duration, and reviewer. A provider “backup succeeded” status or a successful database start is not evidence that tenant isolation and business integrity survived restoration.
+
 ## 13. Operational metrics and evidence
 
 Track at minimum: backup completion and age, restore-test age/result, restore duration, estimated recoverable point, import job duration, row acceptance/rejection rates, unresolved migration exceptions, export job status, artifact expiry, and recovery incidents.
@@ -375,43 +419,6 @@ Resolve each decision, or explicitly defer the affected capability with a safe o
 
 Before migration scripts or production backup procedures are approved, the selected source/destination schema and recovery process must be reconciled against the physical ownership registry and database constraints required by Specification 29. The migration must preserve aggregate identity, tenant/branch ownership, immutable source facts, correction links, and event/outbox consistency; a structurally successful import is not sufficient if those invariants fail.
 
-## 12. Tenant and branch isolation during portability and recovery
-
-Tenant isolation remains mandatory throughout import, export, backup, restore, and tenant exit. A data portability operation is not a privileged shortcut around the normal ownership model.
-
-### 12.1 Import scope
-
-Every import job is bound at creation to one tenant, an explicit set of branches or organization-wide scope, an initiating actor, an approved dataset, and a mapping/schema version. The scope is immutable after approval; changing tenant or branch scope requires cancelling the uncommitted job and creating a newly authorized job. Each source row and every resolved reference is checked against the target tenant and permitted branch before commit. A row that references another tenant's supplier, branch, catalogue-private record, attachment, or aggregate is rejected or quarantined; it is never silently rebound by matching a name. Worker retries reload the persisted job scope and current authorization/policy rather than trusting mutable queue payload fields.
-
-### 12.2 Export completeness and non-disclosure
-
-An export manifest must record tenant ID, included branch IDs or explicit organization-wide scope, requesting identity, authorization evidence, dataset and filters, schema version, source cutoff/as-of time, record counts by entity, attachment counts, checksums, warnings/exclusions, creation and expiry times, and artifact status. The export query must enforce scope before joins and aggregation. Shared canonical reference data may be represented by stable references or an approved portable snapshot; it must not expose platform-only review notes or another tenant's private aliases, prices, or configuration. Excluded data and attachments must be listed with reasons so that “complete” is not misrepresented.
-
-Download authorization is checked against the requesting tenant and current grant at download time. A copied artifact URL or object key must not provide access after expiry or revocation. Temporary archives, manifests, staging files, and generated attachment bundles inherit the source classification and must be encrypted, access-controlled, logged, and deleted after the defined expiry. Support staff cannot download an export merely because they can see its support case.
-
-### 12.3 Backup and restore boundaries
-
-Backups must preserve the relationships needed to prove ownership: tenant and branch IDs, composite references, membership/audit attribution, immutable source records, correction links, and the outbox/inbox/idempotency state needed to prevent duplicate effects after recovery. Backup metadata identifies environment, source database/schema version, time range or recovery point, encryption/key reference, integrity result, and custody/access history without exposing secrets.
-
-A full-system restore is performed into an isolated recovery environment first. Before any restored system can serve tenants or publish events, verify schema/migration compatibility, database constraints, tenant/branch ownership invariants, record counts and hashes, object-to-metadata links, event/outbox cursors, provider callback deduplication, and absence of cross-environment credentials or active production side effects. Production cutover requires an explicit recovery decision and reconciliation of transactions/events that occurred after the recovery point.
-
-A selective tenant or branch restore is a dependency-aware migration, not a raw row copy. It must enumerate required owned records, shared reference dependencies, attachments, audit/provenance, and event state; preserve stable IDs where safe; detect collisions; and prove that no unrelated tenant records are copied or exposed. If safe selective restoration cannot be demonstrated, restore the full environment into isolation and use a reviewed export/re-import procedure rather than improvising SQL row copying.
-
-### 12.4 Restore and export acceptance tests
-
-Before launch and after material changes to schema, storage, or export logic, demonstrate:
-- tenant A exports only tenant A and its explicitly authorized branches, including when related rows or attachments contain foreign tenant IDs;
-- branch-limited exports exclude other branches and do not leak their totals through aggregate summaries;
-- an expired/revoked export grant and guessed object key cannot retrieve an artifact;
-- import rejects cross-tenant and unauthorized cross-branch references at both validation and persistence boundaries;
-- a full restore preserves all tenant boundaries, constraints, stable identifiers, audit attribution, and event/idempotency state;
-- selective tenant restore detects dependency/collision cases and cannot introduce foreign tenant records;
-- restored files match metadata, checksums, ownership, retention, and access policy;
-- restored outbox/provider state cannot republish a completed external side effect or process an event under the wrong tenant;
-- counts, hashes, financial/inventory control totals, and exception reports reconcile to the selected recovery point;
-- every operator action and artifact access is attributable and recorded.
-
-Record the tested dataset shape, source and destination versions, execution identity, recovery point, expected and observed counts/hashes, exceptions, duration, and reviewer. A provider “backup succeeded” status or a successful database start is not evidence that tenant isolation and business integrity survived restoration.
 ## 16. Post-restore privacy and lifecycle reconciliation
 
 A restored environment must not be considered service-ready merely because business records reconcile. Recovery must also reconcile privacy and access changes that occurred after the selected recovery point.
@@ -459,14 +466,12 @@ Required additional failure-injection tests:
 
 **Release gate:** no production recovery objective is met until the independent control-evidence mechanism has passed a representative rollback, tamper, stale-source, and outage exercise. A written design or successful database restore alone is insufficient.
 
-### 8.2 Event-stream boundary and replay proof
 
 The event identity, aggregate sequence/ordinal, publisher lease, consumer inbox, replay cursor, snapshot watermark, and recovery-epoch requirements in Specification 29 §18 are mandatory recovery-manifest and restore-test inputs. The manifest must identify the authoritative outbox range and stable event IDs, per-consumer inbox/checkpoint boundaries, projection generation/watermark, broker positions where retained, publisher/consumer lease and epoch state, and any unresolved event gaps or quarantined conflicts.
 
 After restore, broker offsets are advisory unless proven consistent with the recovered authoritative database boundary. Rebuild or reset consumers from durable outbox evidence, preserving stable event IDs and aggregate sequence checks. Verify snapshot/replay handoff and projection cutover before reopening subscriptions. A consumer checkpoint ahead of the recovered source, a missing event ordinal, an ID/payload conflict, or a stale epoch is a reconciliation exception; do not advance cursors or invent missing events to make the stream appear complete.
 
 
-### 7.3 Source authority, destination acceptance, and transfer execution
 
 A workspace owner or tenant administrator may request a portability package only within the authority actually granted to that person. Workspace control is not, by itself, proof that the requester is the controller, legal representative, establishment licence holder, owner of every source record, or authorized representative of every third party represented in the dataset. Before disclosure or transfer, classify each requested dataset and determine the responsible controller/record owner, the source-side authority required for that purpose, and any separate legal, contractual, professional, employee, supplier, customer, or third-party restriction. Where the responsible party differs from the workspace owner, obtain the required documented authorization or lawful instruction from that party; do not infer it from tenant ownership, subscription payment, possession of an export permission, or a pharmacy-business sale.
 
@@ -481,7 +486,6 @@ Imported historical records are immutable source evidence by default. They retai
 The transfer closeout reconciles source package counts to destination accepted, rejected, quarantined and explicitly skipped records; verifies relationship and attachment manifests; records unresolved dependencies and excluded classes; and obtains independent sign-off where required. The source-side record remains retained or disposed only under its own lawful retention schedule. Destination acceptance does not authorize source deletion, and source deletion does not delete recipient copies. Record both parties' completion evidence separately; a transfer is not complete while a required source or destination work item is pending or unverifiable.
 
 
-### 7.4 Personal-data portability request profile — Proclamation Article 32
 
 The Article 32 personal-data portability right is a separate request profile from the tenant continuity, branch-scoped, accounting, and migration/transfer profiles in §7.2. It concerns personal data about the requesting data subject that the subject provided to the controller or processor, in a structured, commonly used and machine-readable format; direct controller-to-controller/processor transmission is contemplated where technically possible. The Article states exceptions for processing necessary for a public-interest/official-authority task and where transmission may adversely affect the rights and freedoms of others. The precise scope, response requirements, fees and exceptions must be confirmed against the current law and qualified legal review; do not broaden this into an unrestricted tenant export or narrow it to avoid the statutory right.
 
