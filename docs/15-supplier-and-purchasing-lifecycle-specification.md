@@ -314,3 +314,11 @@ Resolve these decisions through pharmacy field research and qualified accounting
 ## 16. Cross-module transition alignment
 
 The shared supplier, purchase-order, goods-receipt, and recovery transition contract is defined in [Specification 30](30-workflow-state-transition-and-recovery-contract.md). “Fully received” and “closed” remain distinct; unresolved PO closure and partial receipt policy must not be invented during implementation.
+
+## 17. Regulatory boundary for supplier procurement
+
+Supplier master-data entry, quotation capture, requisition drafting, purchase-order preparation, procurement authorization, goods receipt, professional inspection and stock release are separate actions. A purchasing role or tenant owner must not automatically acquire authority reserved to an establishment's technical manager or another qualified actor.
+
+Before enabling medicine procurement for a product/establishment/jurisdiction combination, the approved action matrix must identify supplier authorization/registration evidence, product registration/authorization evidence, eligible procurement actor, appointment/delegation requirements and separate receipt/inspection/release controls. Preserve source documents, evidence version, verification date, actor, branch and decision history.
+
+The detailed CES 362:2024 and CES 363:2024 texts and applicable regional rules must be obtained and reviewed before encoding their requirements. A similar or secondary standard document is not a substitute. Unresolved procurement actions remain disabled; unrelated supplier administration and draft preparation may remain available if independently approved.
