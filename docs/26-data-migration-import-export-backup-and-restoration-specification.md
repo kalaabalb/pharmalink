@@ -433,6 +433,32 @@ The reconciliation source must be designed, secured, retained, and tested; it mu
 - Restore with revoked export links, API credentials, devices, and provider credentials; revoked grants cannot become active again.
 - Reconciliation itself is auditable, bounded, repeatable, and idempotent.
 - The recovery readiness report explicitly records business integrity and privacy/access reconciliation separately.
+
+### 16.2 Independent control-evidence integrity and freshness
+
+The post-recovery control record used by §16 must have an independently verifiable integrity and freshness contract. Merely storing a second copy beside the restored database is insufficient: the same recovery event or compromised operator could roll both copies back together.
+
+Before schema lock, document and test the selected control-evidence mechanism. It must provide:
+
+- **Independent failure domain:** the control evidence and its integrity-verification authority are not recoverable solely from the same database snapshot, storage account, credentials, or administrative boundary as the data being restored.
+- **Monotonic checkpoint:** each accepted control update has a stable sequence/checkpoint, trusted timestamp, source identity, and predecessor reference. Gaps, regressions, duplicate sequence values with conflicting payloads, and stale checkpoints are detectable.
+- **Tamper evidence:** integrity verification detects modification, deletion, substitution, truncation, and replay of older valid control records. The verification key or trust anchor is separately protected and its rotation/revocation is documented.
+- **Bounded freshness:** an approved maximum age and reconciliation watermark are defined for the control source. If the source is older than the approved bound, its latest checkpoint cannot be established, or its integrity cannot be verified, recovery remains isolated.
+- **Minimal content:** the independent record contains only the identifiers, versions, revocation/tombstone facts, timestamps, and references necessary to enforce post-recovery controls. It must not become an uncontrolled replica of personal or tenant data.
+- **Deterministic application:** reconciliation records the source checkpoint, restored database recovery point, applied control sequence range, affected record classes, conflicts, skipped items, and resulting verification status. Re-running the same verified range is idempotent.
+- **Auditable override boundary:** an emergency exception cannot silently mark reconciliation complete. It requires a named accountable approver, documented impact and compensating controls, limited scope and expiry, and an explicit decision on whether the environment may remain isolated or provide only restricted service.
+
+Required additional failure-injection tests:
+
+1. A control checkpoint older than the approved freshness bound blocks service resumption.
+2. A sequence regression, missing sequence, conflicting duplicate, altered record, or replayed older checkpoint is detected and blocks affected recovery.
+3. Loss or compromise of the integrity trust anchor prevents an unverified fallback from being treated as authoritative.
+4. A control-source outage leaves the restored environment isolated; it does not default to the restored database's older membership, privacy, export, or credential state.
+5. Replaying an already applied verified control range produces no duplicate revocation, audit outcome, or side effect.
+6. A recovery report binds the database recovery point and control checkpoint to one evidence package, with independent verification results and accountable sign-off.
+
+**Release gate:** no production recovery objective is met until the independent control-evidence mechanism has passed a representative rollback, tamper, stale-source, and outage exercise. A written design or successful database restore alone is insufficient.
+
 ### 8.2 Event-stream boundary and replay proof
 
 The event identity, aggregate sequence/ordinal, publisher lease, consumer inbox, replay cursor, snapshot watermark, and recovery-epoch requirements in Specification 29 §18 are mandatory recovery-manifest and restore-test inputs. The manifest must identify the authoritative outbox range and stable event IDs, per-consumer inbox/checkpoint boundaries, projection generation/watermark, broker positions where retained, publisher/consumer lease and epoch state, and any unresolved event gaps or quarantined conflicts.
