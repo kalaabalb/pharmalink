@@ -243,6 +243,8 @@ Continuously or periodically reconcile committed transition records against requ
 
 Authorization is a time-bounded decision over current identity, membership, grants, scope, policy, evidence, resource state, and approval—not a permanent property of a session, cached role, queued command, or previously approved request. Specification 18 §8 defines the decision inputs; this section defines freshness and revocation behavior across synchronous and asynchronous execution.
 
+Specification 30 §5.5 translates this security rule into workflow-level execution gates for delayed approvals, queued workers, retries, offline commands, provider dispatch, and recovery. Its acceptance tests are required evidence for the corresponding enabled workflows; this section remains authoritative for the security policy.
+
 ### 18.1 Versioned authorization dependencies
 
 Maintain authoritative, monotonically changing versions or revocation epochs for the security-relevant dependencies whose changes must invalidate prior decisions. At minimum, the design must cover account/session status, tenant membership, role/grant assignments, branch/resource scope, action-policy version, establishment/professional evidence status, support-access grant, and any service entitlement that gates the requested capability. A dependency may be represented by a version, revocation sequence, status timestamp with a proven consistency model, or equivalent mechanism, but the chosen method must detect revocation and stale reads.
