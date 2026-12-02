@@ -269,3 +269,72 @@ For non-English controlling instruments, preserve the original source and record
 Regional licensing and enforcement evidence is jurisdiction-specific. The Addis Ababa licensing pathway must not be copied into Amhara or another region without evidence. For each launch geography, assign an accountable reviewer to confirm competent authority, current instruments, local service process, source verification route and change-notification channel.
 
 When a source is unavailable, contradictory, untranslated, superseded or not confirmed for the launch jurisdiction, preserve the last approved evidence record for historical audit but do not use it to authorize a new or delayed regulated action. Escalate for qualified review; do not infer continued validity from the absence of a new publication.
+
+## 24. Service identities, credential lifecycle, and rotation assurance
+
+This section governs non-human identities used by application services, background workers, scheduled jobs, deployment automation, database access, storage, observability, and external-provider adapters. It complements Specification 10 §§7–8 and Specification 29 §§2, 10.3, and 11. A service identity is a security principal, not a shared password or an implicit extension of the human who initiated a task.
+
+### 24.1 Identity inventory and ownership
+
+Before production, maintain a version-controlled or otherwise access-controlled identity register. Each entry records:
+- stable identity name and immutable provider/principal identifier;
+- owning service, workload, environment, and accountable human owner;
+- permitted resources, actions, tenant scope (if any), and network boundary;
+- credential or federation mechanism, issuing authority, storage location reference (never the secret value), and rotation/revocation method;
+- creation, last-use, last-review, expiry or rotation policy, and retirement evidence;
+- downstream dependencies and recovery/rollback procedure.
+
+Use distinct identities for production, staging, development, CI/CD, migrations, scheduled jobs, workers, provider callbacks, and support tooling. Do not reuse a production identity in a lower environment. Do not share one credential among unrelated workloads or operators. Human access uses individual accounts and attributable sessions; a workload identity must not be used for interactive human login.
+
+### 24.2 Least privilege and credential form
+
+Prefer short-lived workload federation or provider-issued scoped tokens over long-lived static secrets where supported. Where static credentials are unavoidable:
+- store them only in an approved secrets manager or protected deployment secret facility;
+- never commit them to source control, container images, build artifacts, logs, tickets, chat, or client bundles;
+- restrict retrieval to the exact workload and environment that needs them;
+- prohibit plaintext environment dumps and diagnostic endpoints;
+- document the owner, rotation interval or event trigger, revocation path, and dependency impact;
+- use separate credentials for read-only monitoring, application writes, schema migration, backup, and restore where feasible.
+
+Database migration and break-glass credentials are not application runtime credentials. Runtime services must not possess schema-owner, unrestricted backup, cloud-account administrator, or general secret-manager administrator authority. Workers receive their own narrowly scoped service identity and never inherit a human user's permissions.
+
+### 24.3 Rotation and revocation procedure
+
+A planned rotation is a controlled change with an owner, change record, affected-service inventory, validation plan, and rollback boundary. The runbook must:
+1. identify the credential and all consumers from the identity register;
+2. create or obtain the replacement through the approved issuer without exposing its value to operators unnecessarily;
+3. grant the replacement only the existing approved scope (scope expansion is a separate reviewed change);
+4. deploy or bind the replacement to the intended workload and verify authentication, authorization, and health;
+5. confirm successful use of the replacement across all consumers and environments in scope;
+6. revoke the old credential, invalidate derived sessions/tokens where supported, and verify rejection;
+7. inspect authentication and authorization telemetry for unexpected use of either credential;
+8. record timestamps, operator, approver where required, affected workloads, verification evidence, exceptions, and completion state.
+
+For suspected compromise, do not wait for the normal rotation window. Contain the affected identity, revoke or disable it, invalidate associated sessions/tokens, assess dependent workloads, preserve relevant evidence, and issue a replacement only after scope and ownership are verified. If immediate revocation would interrupt a critical recovery path, the incident commander must document a narrowly bounded compensating control and expiry; this is not permission to retain a compromised credential indefinitely.
+
+Rotation must not silently broaden privileges, change tenant scope, or make a provider callback trusted merely because it authenticates. Provider signature validation, event correlation, replay protection, and domain authorization remain separate controls.
+
+### 24.4 Deployment, recovery, and audit requirements
+
+- Secret values are injected at runtime through the approved secret facility; they are not embedded in source, build output, frontend configuration, logs, or backup manifests.
+- Access to retrieve, create, rotate, reveal, export, or revoke secrets is individually attributable and audited. Audit records identify the secret reference and action, not the secret value.
+- Secret-manager outages fail closed for new privileged operations. Services may continue only with already-issued credentials whose validity and scope can still be established.
+- Restore and failover procedures must re-establish workload identity, issuer trust, key references, certificate validity, and environment separation before resuming workers or provider dispatch.
+- A recovery environment must not inherit production credentials by copying application configuration wholesale. Any controlled production recovery identity is separately provisioned, approved, time-bounded, and audited.
+- Logs, traces, crash reports, metrics labels, and support bundles must redact tokens, passwords, private keys, authorization headers, session cookies, and provider secrets before persistence. Redaction is tested at ingestion boundaries, not left solely to dashboard display.
+- Rotation and revocation events are correlated with deployment versions, service health, authentication failures, and incident records. Clock synchronization and trusted timestamp provenance are required for meaningful event ordering.
+
+### 24.5 Required operational acceptance tests
+
+1. A production workload cannot authenticate using staging, development, CI, or another service's credential.
+2. A workload identity cannot obtain permissions beyond its registered resource/action scope; a worker cannot inherit a human actor's permissions.
+3. A planned rotation succeeds without exposing the secret value in source control, build artifacts, logs, traces, support bundles, or operator-facing output.
+4. After rotation, every registered consumer uses the replacement and the former credential is rejected; an unregistered consumer is detected rather than silently retained.
+5. Emergency revocation invalidates or fences active derived credentials and prevents queued work from using stale authority at its next authorization boundary.
+6. A rotation that changes permissions or tenant scope is rejected unless separately approved and recorded as a policy change.
+7. Restore/failover cannot resume privileged workers or provider dispatch until the correct environment identity and current credential policy are verified.
+8. Synthetic secret values placed in representative headers, exceptions, callback payloads, and configuration errors are absent from persisted logs, traces, metrics, and support exports.
+9. Secret-manager unavailability does not cause a service to fall back to a hard-coded, default, stale, or lower-environment credential.
+10. Identity inventory review identifies ownerless, unused, expired, over-scoped, and unknown credentials; each finding has a tracked disposition before production approval.
+
+**Release gate:** production approval requires a complete identity inventory for every deployed workload, successful rotation/revocation drill evidence, tested redaction, and named operational ownership. A documented policy without evidence from the deployed configuration does not satisfy this gate.
