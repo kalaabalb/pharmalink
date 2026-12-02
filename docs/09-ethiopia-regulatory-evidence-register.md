@@ -300,3 +300,11 @@ For every enabled action, record jurisdiction/regulator; establishment class; pr
 9. Confirm whether subsequent directives, compulsory-standard amendments, regulator circulars or court/administrative decisions have modified the reviewed requirements.
 
 Until answered for the actual first-release geography and cohort, affected regulated capabilities remain disabled. This evidence register is not legal advice and does not claim a complete federal/regional survey.
+
+### 6.3.7 OTC classification source currency and Article 37
+
+The EFDA has published an OTC medicines list and its introductory material refers to Proclamation 1112/2019 Articles 36(4) and 37. Article 37 is relevant because classification is determined by the Authority with reference to product nature and the standard of the health institution; the classification framework is therefore not reducible to a generic “non-prescription” checkbox entered by a tenant.
+
+A publicly hosted third-edition OTC list dated 2022 was located during this research. Its existence confirms that a formal list has been published, but this review has not established that the 2022 edition remains the latest operative edition in December 2026, nor confirmed all subsequent amendments, replacement instruments, establishment-specific limitations or regional implementation. Do not import its entries into a production allowlist or infer current product eligibility from its age or availability. Obtain written confirmation of the current authoritative classification source and effective version from EFDA/competent regulator and qualified Ethiopian counsel. No medicine names or list entries are reproduced in this specification.
+
+The acceptance condition in Specification 30 test 82 remains: unknown, stale or unverified classification is not treated as unrestricted.
