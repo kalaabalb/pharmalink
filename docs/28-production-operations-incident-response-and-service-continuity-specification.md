@@ -168,6 +168,14 @@ Provide an auditable workflow to revoke a person's tenant access, invalidate ses
 ### 19.2 Closure and retention runbook
 Branch/tenant closure checklist must inventory outstanding operational workflows, required legal/financial records, exports, integrations, devices, public projections, access grants, retention classes, and legal holds. Closure must be idempotent and produce an evidence report. Do not use bulk cascade deletion as the closure mechanism.
 
+### 19.2.1 Subscription restriction and entitlement-change runbook
+
+For a billing failure, dispute, plan change or entitlement expiry, operations must verify the authoritative agreement and provider evidence, identify the exact capability IDs affected, calculate the approved effective time from the versioned agreement, and record customer notice and dispute/review route. Do not convert a payment callback directly into a tenant-wide suspension. Preserve lawful data access/export and retained-record retrieval paths unless a separate, documented security or legal restriction applies. Monitor entitlement propagation to API, sessions, workers, integrations and cached capability decisions; stale entitlement versions must be rejected at protected command execution.
+
+### 19.2.2 Tenant offboarding and service-closure runbook
+
+The closure operator must verify requester authority, obtain the approved offboarding manifest, confirm export recipient/scope and delivery evidence, identify outstanding operational/provider obligations, and assign every retained/deletion/processor/backup item to an owner with a review trigger. At the effective shutdown boundary, revoke ordinary access and integration credentials while retaining only specifically authorized closure, export, legal-record and dispute access. Record service-relationship closure separately from final data disposition. Do not issue a “data deleted” or “fully purged” confirmation while any required copy/processor/backup target remains pending or unverifiable. Escalate disputed ownership, unknown provider outcomes, legal holds and failed exports; never resolve them by deleting source records or silently leaving privileged access active.
+
 ### 19.3 Rights-request operations
 Assign a named case owner and responsible privacy/legal reviewer, maintain a system-and-processor search checklist, track response deadlines determined by applicable law, document partial fulfillment and exceptions, and verify completion. Do not make a deadline or legal exemption up in the software; configurable deadlines and exception rules must be approved and evidenced. Deletion/restriction work must be traceable and safely retryable.
 
