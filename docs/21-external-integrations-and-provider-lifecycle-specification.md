@@ -289,6 +289,9 @@ Automated and operational tests must prove:
 
 ## 15A. Service-wide incident coordination
 
+Operational monitoring for each enabled provider integration must be registered under Specification 28 §6 and its versioned alert registry. Each provider signal must identify provider, environment, account/tenant scope where applicable, integration capability, source signal, severity, missing-data behavior, owner, escalation route, and executable runbook. Provider-specific thresholds and retry/reconciliation behavior remain defined by this specification and the relevant integration contract; the alert registry must not redefine provider state or authorize a business transition. A provider's HTTP success, dashboard status, or delivery receipt is not evidence that the dependent internal workflow completed.
+
+
 Provider-specific outage behavior is governed by this specification; service-wide incident command, customer communications, alerting, escalation, and post-incident review are defined in [Specification 28](28-production-operations-incident-response-and-service-continuity-specification.md). A provider incident must preserve the distinction between external delivery state and Pharmalink's authoritative business state.
 
 ## 16. Open decisions before implementation
