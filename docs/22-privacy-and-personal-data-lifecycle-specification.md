@@ -349,6 +349,10 @@ Do not enable sensitive customer/prescription records, health-related profiling,
 ### 16.1 Separate account closure from data rights
 Account deactivation, tenant membership revocation, organization offboarding, subscription termination, withdrawal of consent, correction, restriction, deletion, and anonymization are separate operations with distinct scope, authority, legal basis, and effects. A request to close an account does not automatically revoke unrelated memberships, delete legally retained pharmacy records, or close a tenant. Conversely, retained business records do not justify retaining an account's active authentication or routine access.
 
+Account closure must be resolved across the person's identity domain, not by deleting a single tenant-local user row. The identity service must identify all active sessions, refresh/recovery tokens, devices, personal API credentials, tenant memberships, delegated grants, pending invitations, and identity-linked platform records. Closure disables authentication globally and explicitly revokes or lawfully exceptions each active membership/grant; it does not disclose the person's other tenant relationships to any one tenant.
+
+The request must distinguish: temporary account lock for suspected compromise; voluntary account deactivation; permanent identity closure; tenant membership revocation; and a privacy deletion/anonymization request. Each has its own authority, trigger, reversibility, and record-class effects. Permanent identity closure is not proof that all personal data has been erased: statutory/contractual records, scoped holds, fraud/security evidence, and processor copies are assessed under their own schedules and legal bases. Retain only the minimum stable attribution needed for lawful business records, with pseudonymization where approved. A tenant administrator can remove access in that tenant but cannot close the global identity or decide deletion of Pharmalink-held identity data.
+
 ### 16.2 Discovery and scope of a rights request
 A rights-request case must use a controlled search inventory covering identity/account systems, tenant memberships, tenant-held operational records, platform verification/support records, integrations/processors, attachments, exports, caches, indexes, analytics, device-local data where administratively controllable, and backup/restore pathways. Scope is resolved using identity linkage and provenance, not an unbounded search by name or unsafe cross-tenant query. The case records systems searched, search identifiers, exclusions, owners, findings, and completion evidence. A person's data in a tenant's lawful business records must be assessed separately from the platform's account/profile data.
 
@@ -365,7 +369,9 @@ A request may be completed, partially completed, restricted, deferred under a la
 For each request, incident, export, and deletion action, determine the party responsible for the processing under the applicable law and contract. Do not assume Pharmalink or the pharmacy is controller/processor for every dataset or purpose. The platform must support routing and coordination where another party is responsible, without exposing unrelated tenant records.
 
 ### 16.7 Acceptance tests
-- Account deactivation removes authentication but preserves unrelated memberships/records according to policy.
+- Account deactivation removes authentication globally, revokes all sessions/devices/recovery credentials, and explicitly resolves active memberships/grants across tenants; it does not delete tenant-owned business records or disclose one tenant's membership data to another.
+- A tenant administrator can revoke only that tenant's membership and cannot close the global identity, inspect other memberships, or erase platform-held identity data.
+- Permanent identity closure, temporary security lock, membership revocation, and privacy deletion/anonymization follow distinct authorized workflows and produce distinct evidence.
 - Membership revocation and tenant closure do not masquerade as deletion.
 - Request identity verification is proportionate and never creates excessive new identity data.
 - Search inventory finds relevant active records and documents legitimate exclusions and tenant boundaries.
