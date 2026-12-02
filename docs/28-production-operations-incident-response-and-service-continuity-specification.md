@@ -143,6 +143,41 @@ For each enabled provider define owner, status source, support route, contract l
 
 Preserve independent private workflows during outage. Mark dependent workflows pending, unavailable, or needing reconciliation. Do not fabricate confirmation or settlement. Stop retries when they risk duplicate external effects. Manual workarounds require approval, audit, and reconciliation. Payment uncertainty must not trigger another collection attempt or a paid status until authoritative state is reconciled.
 
+
+### 12.1 Subscription billing callback reconciliation and entitlement drift
+
+This runbook applies only to Pharmalink's own customer subscription/service billing. It does not authorize or define customer business transactions. Specification 20 §10.1 remains authoritative for entitlement lifecycle and decision ownership; Specification 21 remains authoritative for provider integration contracts.
+
+Monitor the complete reconciliation chain as separate states: provider notification received, signature/authenticity and replay checks completed, provider event durably recorded, billing agreement/reference correlated, authoritative provider state checked where required, internal billing decision recorded, entitlement version transitioned by its authorized service, and downstream enforcement confirmed. Receipt, HTTP acknowledgement, or successful webhook processing is not proof that an agreement is paid or that an entitlement changed.
+
+The operational dashboard and alert registry must expose, at minimum:
+- oldest unprocessed notification age and backlog by provider/environment;
+- invalid signature, replay, duplicate, unknown-event and correlation-failure counts;
+- events whose provider reference, customer agreement, amount, currency, or billing period do not reconcile;
+- events received out of order or superseded by a newer agreement/entitlement version;
+- unresolved provider timeouts or ambiguous external outcomes;
+- time between an authorized entitlement decision and enforcement confirmation across API, sessions, workers, integrations and caches;
+- entitlement versions that differ between the authoritative decision record and a downstream enforcement point;
+- manual review items, age, assigned owner and next escalation.
+
+On an anomaly, preserve the original provider event identity and evidence, stop unsafe automatic entitlement mutation for the affected agreement, and reconcile against the authoritative agreement and provider state using the approved integration contract. Do not discard an event because it is duplicated or stale; classify it as duplicate, superseded, invalid, disputed, or awaiting evidence and retain the decision trail. Do not replay a callback as a new payment, create a second collection attempt, or infer fraud/security compromise from a billing dispute alone.
+
+If entitlement state is uncertain, keep the last verified decision as historical evidence but do not treat a stale cache or callback as a current grant. Route the affected agreement to an accountable billing/entitlement reviewer. Apply only an independently authorized, capability-specific restriction after the agreement, effective time, notice and review path are verified. Preserve unrelated tenant capabilities and lawful retained-record/export access unless a separate evidenced security or legal decision applies. A recovery or replay must reconcile provider events, billing agreement state and entitlement versions before affected enforcement paths are released.
+
+**Required acceptance tests:**
+
+1. A provider callback acknowledged at the transport layer but not reconciled is shown as pending, never as a paid agreement or completed entitlement transition.
+2. Duplicate event identity produces one reconciliation outcome; replay cannot create a second billing decision or entitlement version.
+3. An out-of-order callback cannot overwrite a newer reconciled agreement or entitlement version.
+4. Invalid signature, replay, unknown provider reference, or mismatched agreement details are quarantined for review and cannot mutate entitlement state.
+5. A provider timeout or ambiguous response remains unknown until authoritative reconciliation; it does not trigger another collection attempt.
+6. A mismatch between authoritative entitlement version and any downstream enforcement point raises an owned alert and prevents stale authorization from being treated as current.
+7. A billing dispute does not automatically create a security incident, fraud finding, tenant-wide suspension, membership revocation, or data deletion.
+8. A capability-specific entitlement restriction preserves unrelated capabilities and lawful retained-record/export paths unless a separate evidenced restriction applies.
+9. Restore/replay reconciles provider inbox evidence, billing agreement state and entitlement versions before affected workers or enforcement paths resume.
+10. Every manual correction records actor, authority, evidence, before/after versions, affected capability, effective time, customer notice/review path and verification.
+
+
 ## 13. Continuity and capacity
 
 Maintain continuity plans for database/storage/event broker/cloud/DNS/certificate/provider outages, operator-access loss, and compromised deployment credentials. Monitor database connections/storage, CPU/memory, worker saturation, queue growth, file storage, API quotas, and egress. Define safe throttling and admission controls. Prioritize transaction correctness and tenant isolation over nonessential features; public discovery or analytics may be paused while private authoritative operations recover.
