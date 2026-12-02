@@ -183,3 +183,19 @@ Release defaults, not final legal conclusions:
 - Keep online ordering, reservation, delivery and patient-linked records deferred pending separate legal, privacy and operational approval.
 
 A capability is not eligible for first release merely because its UI or API is implemented. Missing, expired, revoked, disputed, out-of-scope or unverified evidence blocks only the dependent action, with safe handling of drafts and unrelated management work. Specification 09 §6.3 is the regulatory evidence source; Specification 12 §14 defines enforcement.
+
+## 11. Launch-geography and source-verification gate
+
+The first-release geography must be an explicit input to the regulatory decision record. Evidence from Addis Ababa, another region, a federal source or an archived EFDA publication cannot silently establish the licensing and professional rules for Amhara or any other region.
+
+For a Bahir Dar/Amhara launch, the region-specific establishment and professional licensing pathway remains unverified in this documentation pass. Do not select a production pharmacy cohort, enable regulated pharmacy actions, or advertise regulatory readiness until the competent Amhara authority and current legal instruments are identified and reviewed. The Addis Ababa licensing portal is not a substitute.
+
+The 2026 health-profession licensing-exam directive and the registered professional/retail model directives require clause-level review, including language/translation provenance and supersession analysis. Their catalogue entries alone do not establish an individual's current scope or an establishment's current authorization.
+
+The release decision must distinguish:
+- evidence that an instrument or publication exists;
+- evidence that the instrument is in force and applies to the launch jurisdiction/cohort;
+- evidence that a particular establishment/person holds a current verified authorization;
+- the platform's technical enforcement of that reviewed decision.
+
+A source index or uploaded document alone cannot pass the legal review gate.
