@@ -259,3 +259,13 @@ Operational controls:
 - maintain a legal/regulatory escalation owner and documented manual review route.
 
 A successful software verification check is not a regulator decision. Do not describe an uploaded document as independently verified unless the authoritative issuer/source and verification method support that claim. See Specification 09 §6.3.
+
+## 23. Regulatory source currency and regional authority monitoring
+
+Regulatory source monitoring must distinguish a publication index from an authoritative, current operational rule. Record the exact instrument/document version and its issuing authority; do not automatically ingest a new PDF or index entry into an allowlist or policy engine.
+
+For non-English controlling instruments, preserve the original source and record the translation/review provenance. Machine translation or an unofficial summary may support discovery but cannot be the sole basis for enabling a regulated action.
+
+Regional licensing and enforcement evidence is jurisdiction-specific. The Addis Ababa licensing pathway must not be copied into Amhara or another region without evidence. For each launch geography, assign an accountable reviewer to confirm competent authority, current instruments, local service process, source verification route and change-notification channel.
+
+When a source is unavailable, contradictory, untranslated, superseded or not confirmed for the launch jurisdiction, preserve the last approved evidence record for historical audit but do not use it to authorize a new or delayed regulated action. Escalate for qualified review; do not infer continued validity from the absence of a new publication.
