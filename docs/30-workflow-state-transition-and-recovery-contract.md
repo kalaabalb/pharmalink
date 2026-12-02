@@ -474,6 +474,12 @@ For every transition in Section 3, automated tests must include the applicable c
 51. Closing the service relationship does not claim that all data has been deleted. Outstanding retention, legal-hold, processor, backup-expiry and deletion work items remain visible with owners and review triggers; the tenant cannot be reported fully purged until required targets are verified or a documented lawful exception applies.
 52. A tenant export is bound to an explicitly verified recipient, scope, purpose, format and expiry; checksums/counts and delivery evidence are recorded, and a failed/incomplete export cannot be represented as delivered or used to skip lawful retention duties.
 
+53. A person-level account closure disables authentication globally and resolves all active sessions, devices, recovery/API credentials, memberships and delegated grants across tenants; it does not cascade-delete tenant-owned business facts or alter historical actor attribution.
+54. A tenant administrator's membership revoke cannot disable the person's global account, inspect unrelated tenant memberships, or delete platform-held identity data; revocation affects only the named tenant/branch scope.
+55. A branch-only restriction or closure cannot silently suspend the entire tenant, while a tenant-wide suspension cannot be inferred from a branch status or billing/entitlement event; scope widening requires a separate authorized, evidenced decision.
+56. Platform organization restriction and entitlement administration operate only on control-plane metadata and named capabilities; they cannot read/export/impersonate/mutate tenant business data without an independently approved exact-scope support or break-glass grant, and the grant requester cannot approve it.
+57. Account security lock, voluntary account closure, permanent identity closure, membership revocation, and privacy deletion/anonymization are distinct transitions with separate authorities, reversibility, record-class outcomes and evidence; restore/replay cannot reactivate revoked credentials or memberships.
+
 Property-based/stateful tests should generate valid and invalid command sequences and assert invariants after every step. At minimum, invariants include: no negative/duplicated stock effect; no unconfirmed payment shown as paid; no stock from an unaccepted receipt; no double transfer availability; no finalized fact silently rewritten; no cross-tenant reference; no unauthorized transition; and no event replay repeating a business effect.
 
 ## 10. Implementation readiness rule
