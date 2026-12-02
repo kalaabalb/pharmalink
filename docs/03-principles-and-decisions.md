@@ -77,7 +77,7 @@ Select these from requirements and evidence, not habit or preference.
 
 A decision must record context, options, rationale, consequences, evidence and revisit conditions. If evidence is missing, label the item a hypothesis or open question.
 
-## 3. Clarifying product decisions
+## 5. Clarifying product decisions
 
 **P-16 — Platform access is not professional authorization.** Account registration and ordinary platform-management use do not require an individual professional licence. Professional verification is applied only to workflows, approvals, or claims that require it under the applicable rules.
 
