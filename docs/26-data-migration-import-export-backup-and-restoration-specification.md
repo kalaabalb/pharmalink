@@ -440,6 +440,10 @@ The reconciliation source must be designed, secured, retained, and tested; it mu
 - Restore with revoked export links, API credentials, devices, and provider credentials; revoked grants cannot become active again.
 - Reconciliation itself is auditable, bounded, repeatable, and idempotent.
 - The recovery readiness report explicitly records business integrity and privacy/access reconciliation separately.
+- **No early serving or execution:** while privacy/access reconciliation is pending, restored data cannot be served through tenant APIs, search/index projections, public projections, exports/downloads, realtime subscriptions, event replay, scheduled jobs, or background workers. Each path remains fenced until the same verified reconciliation checkpoint is accepted.
+- **Concurrent control update:** if a new revocation, restriction, deletion, legal-hold change, or export-grant change arrives while reconciliation is running, the recovery process must advance to a checkpoint that includes it or remain isolated; it cannot declare readiness against a stale watermark.
+- **Partial failure and retry:** if reconciliation fails after applying only part of a verified control range, the environment remains isolated; retrying the same range is idempotent, reports the partial outcome, and does not expose records or resume side effects prematurely.
+- **Evidence-to-gate binding:** the readiness decision for each serving/execution path references the exact database recovery point and independently verified control checkpoint; a generic “restore successful” flag cannot release a path.
 
 ### 16.2 Independent control-evidence integrity and freshness
 
