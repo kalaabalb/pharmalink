@@ -233,3 +233,17 @@ A pharmacy organization may use approved private operational capabilities while 
 The product must distinguish platform account state, organization membership state, management-service entitlement, establishment-evidence state, individual professional-credential state, public-participation state, and commerce-capability state. No one state substitutes for another. A pending public-listing review must not disable private management. Turning off public participation must not delete business records, inventory history, staff memberships, or audit evidence.
 
 The exact management features and any legal prerequisites for particular establishment types remain subject to market and regulatory validation. Platform access itself does not establish legal authority to operate a pharmacy.
+
+## 9. Regulatory action boundaries for product scope
+
+The product must distinguish private business administration from legally regulated pharmacy activity. A POS sale record, stock movement, purchase order, goods receipt, catalogue entry or public availability signal is not itself proof that dispensing, procurement, inspection, counselling, handover or advertising was lawfully performed.
+
+- Account registration, sign-in, ordinary staff membership and private management access must not require a professional credential by default.
+- Establishment licence, branch/premises authorization, licence-holder/operator relationship, technical-manager appointment, individual professional credential and lawful delegation are separate evidence types.
+- Drafting or recording a transaction must be separated from professional inspection, acceptance, sign-off, dispensing, counselling and handover where those are regulated acts.
+- Article 36 of Proclamation 1112/2019 requires dispensing by a pharmacy professional acting within scope, subject to the statutory provisions for other categories and OTC retail. Prescription and OTC rules must be represented only from current authoritative instruments; no assumed list may be hard-coded.
+- Public medicine/product publication is not automatically equivalent to neutral private catalogue management. Search cards, prices, availability, sponsored placements, notifications and other channel outputs require content/audience/category review under the EFDA advertising framework.
+- Unknown or expired regulatory evidence cannot enable a dependent regulated action. It must not disable unrelated account access or lawful private management.
+- Public medicine publication, promotion, prescription/dispensing, patient records and online commerce remain disabled until the action-by-action matrix in Specification 09 is approved for the launch geography and product classes.
+
+The detailed evidence and open legal questions are maintained in Specification 09 §6.3. This scope statement does not constitute legal authorization.
