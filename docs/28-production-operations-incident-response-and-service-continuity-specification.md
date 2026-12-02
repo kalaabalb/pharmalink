@@ -63,6 +63,31 @@ Cover suspected account/credential compromise, unauthorized tenant access, expos
 
 Preserve evidence and chain of custody; restrict incident-record access; avoid unnecessary copying of sensitive data. Determine affected data subjects, categories, purposes, processors, geography, and likely impact. Qualified legal review determines notification obligations, recipients, content, and deadlines; do not hard-code unverified legal time limits. Coordinate credential rotation, session revocation, provider notification, containment, customer communication, and recovery without destroying evidence.
 
+### 8.1 Shared incident record and parallel decision tracks
+
+A security/privacy incident has one canonical incident ID and coordinated, separately accountable workstreams. The incident record is the operational index; it must not become a duplicate store of the affected personal-data payload.
+
+The canonical record must link, rather than copy:
+- detection and report references, first-known and confirmed time bounds, source systems, confidence level, and the person/system that raised the incident;
+- affected service, tenant/branch scope where known, data classes and processing purposes, likely data-subject groups, providers/subprocessors, locations, and the current uncertainty or unassessed scope;
+- containment actions and their execution identities, evidence-preservation references, chain-of-custody events, and any limitations caused by volatile or unavailable sources;
+- distinct security, privacy/legal, operational-recovery, provider, and customer-communications decisions, each with its accountable owner, timestamp, evidence basis, status, and next review trigger;
+- notification assessments and decisions as separate records for each responsible controller/processor and recipient class. A decision not to notify, a delayed decision, or an inability to determine responsibility must have a documented rationale and review owner;
+- remediation, verification, residual risk, customer follow-up, and post-incident corrective actions.
+
+Run the security containment and privacy/legal assessment in parallel where possible. Preserve enough evidence to establish scope and timing, but minimize collection and restrict access to incident material. Do not delay a legally required notification solely to complete forensic analysis or root-cause determination. Do not issue an external assurance that exceeds the verified facts. If controller/processor responsibility is disputed, escalate to qualified review and preserve the affected parties' separate decision records rather than assuming the platform or tenant owns every notification.
+
+Incident closure requires evidence that containment is effective, affected access/credentials are addressed, data and service integrity are verified, required notifications and follow-ups have an accountable disposition, and unresolved risks have an owner and review date. Closing the operational ticket does not itself prove that every privacy request, processor action, legal obligation, or remediation item is complete.
+
+Required coordination tests:
+1. One suspected event reported through security and privacy channels resolves to one canonical incident ID without losing either report's provenance.
+2. Security containment can proceed while the privacy/legal assessment remains open; neither workstream silently closes the other.
+3. The incident record distinguishes confirmed facts, estimates, unknown scope, and unverified provider statements.
+4. A notification decision is recorded per responsible party and recipient class, with reviewer, rationale, evidence, timestamp, and next review; the system does not invent statutory deadlines.
+5. A pending forensic investigation does not suppress a separately assessed notification action where qualified review determines notification is already required.
+6. Evidence references remain access-controlled and tamper-evident; incident summaries and alerts do not copy sensitive payloads or secrets.
+7. Incident closure is blocked while mandatory containment verification is missing or a required decision/work item has no accountable disposition; approved residual risks remain visible after closure.
+
 ## 9. Customer support and privileged access
 
 Categorize requests (account/access, organization setup, data correction, inventory/sales, integration/payment, billing, privacy, security, defect). Authenticate the requester and verify tenant authority; collect minimum information; classify impact; use documented diagnostics; escalate regulated, financial, privacy, and security issues; record actions and communication.
