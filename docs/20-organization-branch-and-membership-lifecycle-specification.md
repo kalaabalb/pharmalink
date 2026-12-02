@@ -61,7 +61,7 @@ Candidate states:
 - **Restricted:** one or more specified capabilities are disabled with reason and review date; unrelated capabilities remain available.
 - **Suspended:** access to specified service capabilities is suspended under an approved policy; data access, export, legal record retention, and support pathways remain defined.
 - **Closing:** customer requested offboarding; new operational activity may be limited under policy while export and retention are handled.
-- **Closed:** service relationship ended and data has reached the documented retention/deletion stage.
+- **Closed:** the customer service relationship has ended. This is not a statement that every retained record, backup, processor copy, or recipient-held export has been deleted; data disposition continues under its own record-class schedules and evidence.
 
 Avoid using “pending verification” as a global state that blocks every capability. Store separate state machines for identity review, establishment evidence, professional credentials, subscription/entitlement, security restrictions, and public participation.
 
@@ -276,6 +276,20 @@ A failed subscription payment must not erase or corrupt operational data. Suspen
 
 The first release's pricing, free tier, trial duration, and enforcement policy remain commercial decisions requiring customer research and legal/accounting review.
 
+### 10.1 Entitlement lifecycle and enforcement boundary
+
+A subscription is a commercial agreement; an entitlement is the versioned software capability derived from that agreement and applicable service policy. Payment-provider state is evidence for billing reconciliation, not by itself the authoritative customer entitlement decision. Keep these records and authorities separate.
+
+The service-contract model must define a versioned lifecycle for each subscription/agreement (for example, pending activation, trial, active, grace, suspended, cancellation pending, cancelled, expired, disputed) and a separate effective entitlement snapshot with its own version and effective interval. The exact states, grace periods, fees, notice periods, currencies, tax treatment, and customer remedies remain unresolved commercial/legal decisions and must not be hard-coded from these examples.
+
+Every entitlement change records the agreement/plan version, affected capability IDs, tenant scope, effective time, reason, source evidence, actor/service, notification, appeal or dispute route, and prior/new entitlement versions. A plan change cannot silently broaden a permission grant, legal authority, establishment eligibility, or professional credential.
+
+A failed or disputed payment must enter the approved billing/grace/dispute path; it must not be interpreted as a fraudulent tenant or automatically trigger security suspension. An entitlement restriction applies only to the named software capabilities. It must not erase records, rewrite transactions, silently suspend all memberships, or block a lawful data export or access to retained records required by law or contract. A plan downgrade must not delete data above a new usage limit; define a safe read/export/cleanup path and customer notice before enforcement.
+
+Entitlement updates are online-only, idempotent, versioned transitions. Reconcile provider callbacks against the billing agreement and provider reference; duplicate, forged, delayed, out-of-order, or disputed callbacks cannot directly set entitlement state. At command execution and worker retry, re-evaluate the current entitlement version. A cached entitlement or previously issued session is not a durable grant.
+
+Platform entitlement administrators manage software agreements and entitlement decisions only. They cannot use platform.entitlement.manage to approve establishment licences, professional credentials, customer ownership, tenant-data access, or legal restrictions. Platform organization restriction is a separate action with its own evidence, reason, scope, review, and appeal controls.
+
 ## 11. Restriction, suspension, and offboarding
 
 Restriction/suspension reasons may include security incident, suspected account compromise, legal direction, serious abuse, service non-payment under agreed terms, or evidence expiry. Each reason has its own authority, evidence, scope, duration, and appeal path.
@@ -303,6 +317,41 @@ Offboarding workflow:
 10. issue closure confirmation and retain a minimal closure audit record.
 
 A public profile removal is not tenant offboarding. Membership revocation is not account deletion. Tenant closure is not permission to erase records that must lawfully be retained.
+
+### 11.1 Restriction and suspension decision matrix
+
+Every restriction is a versioned decision against a named capability or security boundary, not a free-form organization status toggle. The decision record identifies the source authority, evidence, tenant/branch/resource scope, affected capabilities, effective time, expiry or review trigger, customer notice, appeal route, and the exact actions that remain available.
+
+| Trigger | Decision owner | Default effect | Must not happen automatically |
+|---|---|---|---|
+| Subscription payment failure or billing dispute | Billing/service operations under approved agreement | Apply only the agreed grace, billing, or named entitlement restriction | No fraud label, legal suspension, data deletion, blanket membership revocation, or export blockade |
+| Service plan change/expiry | Entitlement authority | Versioned capability set change after required notice/effective date | No change to professional/establishment evidence or historic transaction facts |
+| Professional credential expiry/revocation | Evidence/action-policy owner | Block only actions whose current policy depends on that credential | No account lock or unrelated management restriction |
+| Establishment evidence expiry/restriction | Establishment/action-policy owner | Block only affected establishment/category/branch capabilities | No unrelated tenant or branch suspension |
+| Security compromise | Security incident authority | Lock compromised identities/sessions and narrowly isolate affected credentials/resources | No assumption that every tenant member or lawful record must be inaccessible |
+| Legal/regulatory direction | Designated legal/compliance authority | Apply the direction's exact subject, jurisdiction, capability and duration | No broader restriction than the documented direction supports |
+| Abuse or platform-policy breach | Designated policy reviewer | Restrict the proven affected capability/content and preserve review/appeal | No automatic deletion of source business records or unrelated tenant access |
+
+A platform-wide or tenant-wide suspension is an exceptional, separately justified decision. It requires an identified authority and evidence basis, explicit scope, effective time, review/expiry condition, customer notice where lawful and safe, and an appeal or reconsideration route. Where immediate containment is necessary, record why prior notice/approval was not feasible and require independent retrospective review. Do not use a broad tenant suspension to enforce a subscription debt.
+
+A security restriction may temporarily limit access to protect data, but the decision must separately define who can retrieve/export lawful records, how customer identity is verified, whether access is read-only, and how a safe recovery route works. Do not promise unrestricted export during an active compromise or legal prohibition; equally, do not use the exception to deny access indefinitely without review and recorded authority.
+
+### 11.2 Tenant offboarding and data-disposition lifecycle
+
+Treat the customer service relationship and the data-disposition process as separate coordinated lifecycles:
+
+1. **Requested:** record the authenticated requester, asserted authority, tenant, reason, requested effective date, and request identity. Do not execute destructive changes from an unverified email or support message.
+2. **Authority verified:** verify that the requester can terminate the service agreement/workspace under the applicable customer arrangement. A workspace owner is not automatically the legal owner of every linked entity.
+3. **Impact and dependency review:** inventory branches, memberships, public surfaces, integrations, devices, open operational workflows, financial/provider uncertainty, exports, recipient copies known to the controller, legal holds, and record-class retention.
+4. **Export offered/prepared:** agree the authorized dataset, format, recipient, scope, delivery channel, and expiry. Reauthorize at generation and download; verify checksums/counts and provide a data dictionary. A recipient's acceptance or export download does not prove that Pharmalink has purged its own copies.
+5. **Export delivered or explicitly waived:** record delivery evidence or the customer's informed waiver. Do not make an export a condition for retaining lawful records, and do not treat an incomplete/failed export as delivered.
+6. **Operational access transition:** at the agreed effective time, block new business operations and revoke ordinary membership/device/integration access as specified. Retain a separately authorized, read-only continuity path for export, lawful record retrieval, disputes, and closure evidence where permitted.
+7. **Service relationship closed:** close the commercial/service relationship once the approved operational shutdown and export/retention plan conditions are met. The closure record lists any outstanding data-disposition work items, legal holds, processor copies, backup expiry, and responsible owners.
+8. **Data disposition in progress/completed:** independently archive, delete, or de-identify each record class only when its approved retention and legal-hold conditions permit; record processor/backup outcomes. A tenant must not be marked fully purged while any required target remains pending or unverifiable.
+
+The tenant offboarding manifest must contain per-system/per-record-class work items with source owner, purpose, retention schedule version, legal-hold state, action, accountable executor, status, evidence, retry identity, next review/expiry, and any recipient/processor dependency. Closure confirmation must distinguish service termination from data-disposition completion and list any retained categories and review triggers without disclosing unnecessary sensitive details.
+
+Cancellation may be withdrawn or rescheduled only before the effective irreversible transition and under the agreed service policy. Reopening after service closure requires a new service activation and current authorization; it must not reactivate old sessions, grants, public publication, devices, or integrations.
 
 ## 12. Tenant isolation and data ownership
 
