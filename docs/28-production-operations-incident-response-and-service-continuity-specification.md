@@ -243,3 +243,19 @@ Before enabling a hosting region, provider, support tool, analytics destination,
 8. Monitor provider/subprocessor or region changes. A provider's silent region change, new subprocessor or backup relocation triggers review and may require immediate suspension of the affected data flow.
 
 If location, transfer basis, provider custody or required approval cannot be established, block the affected personal-data flow and keep the relevant integration/capability disabled. Do not block unrelated local private management that does not depend on that flow. Preserve evidence and escalate to the privacy/legal owner; do not make an unsupported compliance claim.
+
+## 22. Regulatory evidence and policy operations
+
+Operations must maintain a controlled register of regulatory instruments, standards, product classifications, establishment evidence types, professional scopes, delegations, approval decisions and action-policy versions. Each entry records jurisdiction, issuer, source URI/document identity, exact clause/list, language, publication/effective dates, retrieval/review date, supersession status, reviewer, evidence checksum where available and next review trigger.
+
+Operational controls:
+- alert on upcoming evidence expiry and policy review dates;
+- suspend only dependent regulated actions when evidence expires, is revoked, becomes disputed or its source is superseded;
+- preserve private drafts and unrelated management functions where safe;
+- reconcile regulator verification outages without converting unavailable into valid;
+- retain prior policy/evidence versions and decision audit trails;
+- require reviewed migration when a classification list or standard changes;
+- monitor public outputs for stale approvals and suppress affected content on withdrawal/expiry;
+- maintain a legal/regulatory escalation owner and documented manual review route.
+
+A successful software verification check is not a regulator decision. Do not describe an uploaded document as independently verified unless the authoritative issuer/source and verification method support that claim. See Specification 09 §6.3.
