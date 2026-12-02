@@ -364,6 +364,70 @@ Unknown outcomes are resolved through the original command identity and stored r
 
 Recovery readiness must verify audit sequence/integrity evidence, required source-to-audit and source-to-outbox links, actor/scope attribution, legal holds and privacy restrictions, and absence of duplicate outcomes before events or workers resume. Any unexplained gap, broken causal link, or integrity-checkpoint failure is a recovery exception; do not fabricate missing history or silently waive the affected workflow's evidence requirement.
 
+### 5.3 Event identity and causal ordering at workflow boundaries
+
+Every event emitted by a transition must reference the exact committed source transition and carry a stable event ID, producer, tenant/branch scope, aggregate identity/version, event ordinal where needed, schema version, correlation/causation chain and recovery epoch. Event IDs and aggregate sequence positions are committed atomically with the authoritative transition and outbox intent. A payload hash is an integrity check, not a substitute for stable identity.
+
+For a transition that emits multiple events, the contract declares the complete event set and deterministic ordinal or equivalent sequence. Consumers must not mistake a second event at the same aggregate version for a duplicate of the first, nor apply a later version while an earlier required event is unresolved. Broker acknowledgement, delivery status, consumer completion and business completion are distinct states.
+
+A consumer's deduplication record and local side effect commit atomically. For external side effects, a stable attempt and pending/unknown outcome are persisted before dispatch and reconciled before retry. Replaying a domain event updates a derived consumer/projection only; it is never a new business command and cannot repeat the source operation.
+
+Snapshot/reconnect behavior must establish a gap-free watermark: concurrent committed changes appear in the authoritative snapshot or in replay strictly after its watermark. A cursor is scope-bound and cannot be reused across tenants, branches, subscriptions, environments or incompatible projection generations. On a missing sequence, expired cursor, incompatible schema or unprovable handoff, defer and reconcile or fetch a fresh authoritative snapshot; do not advance as if no change occurred.
+
+Recovery must fence stale publishers and consumers by epoch/lease before publication or mutation, reconcile outbox events with transport evidence and consumer inbox outcomes, and rebuild from the authoritative outbox when broker offsets are not trustworthy. Conflicting event identity, unexplained sequence gaps, or uncertain side effects remain quarantined until resolved through authoritative evidence.
+
+### 5.4 Event acceptance tests
+
+- Concurrent writes during snapshot creation produce a complete snapshot-plus-replay result with no missing committed transition.
+- A transition emitting multiple events preserves all event ordinals and consumers apply each required event once.
+- A missing aggregate version or ordinal prevents cursor advancement until resolved.
+- A duplicate event around consumer commit cannot repeat the consumer's local side effect.
+- A consumer with an external effect and lost response reconciles the original attempt rather than issuing a second effect.
+- Stale publisher/consumer leases and recovery epochs are rejected before publish or apply.
+- A cross-tenant or revoked-scope cursor cannot retrieve event data.
+- Event ID/payload conflicts, poison messages and schema incompatibility are quarantined with durable operator evidence.
+- Restore from broker positions ahead of or behind the authoritative outbox rebuilds consumer state without duplicating stock, financial, payment or notification effects.
+### 5.5 Authorization freshness at delayed transition boundaries
+
+A workflow's initial authorization decision is evidence for accepting that command; it is not an indefinite authority to execute future transitions. Before every delayed approval continuation, queued worker mutation, scheduled action, retry, dead-letter redrive, offline command execution, or provider dispatch, revalidate the current actor/service authority, tenant/branch/resource scope, approval validity, policy version, relevant establishment/professional evidence, aggregate version and active recovery epoch.
+
+The workflow contract must declare the authorization serialization boundary for each consequential transition. If membership/grant revocation commits before the protected transition's authoritative boundary, the stale-authorized transition is denied. If the business transition commits first, it remains a valid historical fact; later access or compensation is separately authorized. A previously approved request does not survive revocation or a material policy/evidence change unless its specific approval policy explicitly defines a still-valid, independently authorized continuation.
+
+Workers use their own narrow service identity and preserve the initiating human, command and approval references for attribution. They do not inherit human permissions. If the initiating actor's authority is revoked before execution, the workflow follows its declared reject, cancel, or fresh-review path; it cannot silently substitute a different actor. Already-dispatched provider effects are reconciled and any compensation is a new authorized command.
+
+Recovery must restore authoritative membership/grant/policy versions and apply post-recovery revocations before workers, publishers, subscriptions, or protected commands resume. Stale authorization caches, sessions, signed capabilities and queue messages must be invalidated or fenced by the current security/recovery epoch. If the current authority cannot be established, the affected mutation remains blocked while safe drafts and unrelated private management remain available where possible.
+
+Every high-impact transition test suite must include revocation racing with commit, stale approval continuation, worker retry after role change, offline command after membership revocation, provider dispatch uncertainty, cache/session invalidation, and restore with post-backup revocation changes.
+
+
+
+### 5.6 Privacy-control version and recovery ordering
+
+Specification 22 §16.10 defines the authoritative privacy-control state and the serialization rules for concurrent rights decisions and writes. Specification 29 §5.4.1 defines enforcement in projections and derived systems; Specification 26 defines post-restore reconciliation. This workflow contract makes those rules testable at delayed transition boundaries. A workflow must carry the applicable privacy-control version alongside its command identity, tenant/branch/resource scope, authorization evidence and recovery epoch. The workflow's initial acceptance does not grandfather an older privacy decision.
+
+Before a delayed transition commits, an irreversible deletion/restriction action executes, or a derived artifact becomes visible, the executor must compare its bound privacy-control version with the current authoritative version for the affected scope. If the version is stale, unavailable, conflicting, or cannot be proven current, the transition pauses in a safe review/reconciliation state. It must not continue using cached state, an old job payload, a pre-restore snapshot, or a stale event cursor. This check is independent of ordinary user authorization: both must pass.
+
+The state machine must distinguish:
+- **Blocked pending current control:** authoritative control state cannot be read or verified; no affected mutation or disclosure proceeds.
+- **Superseded:** a newer restriction, deletion, hold, correction, or release decision exists; the old work item cannot overwrite it and must return for authorized reconciliation.
+- **Ready under current control:** the executor has verified the current version and the exact scope/action remains authorized.
+- **Executed, verification pending:** the action crossed its irreversible boundary, but independent outcome verification is incomplete.
+- **Verified terminal outcome:** the action and all required downstream targets have verified outcomes; an acknowledgement or queued job alone is insufficient.
+
+A restore or replay must first recover the independent privacy-control checkpoint and reconcile all post-recovery changes. Only then may it rebuild affected workflow queues, re-evaluate pending transitions, and release APIs, workers, subscriptions, projections, or exports. If the control checkpoint is stale, incomplete, or conflicts with restored records, the affected workflow remains fenced; unrelated capabilities may continue only where isolation is demonstrably preserved. Reconciliation must be idempotent and must not reset retention clocks, erase prior outcomes, or recreate content already lawfully removed.
+
+**Additional acceptance tests:**
+
+86. A delayed job created under privacy-control version N cannot execute after version N+1 supersedes its scope or action; it enters the documented reconciliation state.
+87. A job cannot mark a deletion, restriction, or export-withdrawal item complete using a stale control version, even if its ordinary user authorization remains valid.
+88. A restore with a privacy-control checkpoint older than the latest independently recorded decision keeps affected APIs, workers, subscriptions, projections and exports fenced until reconciliation succeeds.
+89. A privacy-control checkpoint with a sequence gap, regression, conflicting decision, or unverifiable provenance blocks affected transitions and creates an owned recovery task.
+90. A replayed workflow event cannot re-open a completed rights-request item, reactivate a removed record, or publish an artifact under a superseded control version.
+91. A hold or correction committed while a destructive job is queued is observed before the irreversible boundary; the worker pauses rather than applying the obsolete instruction.
+92. A control-state outage blocks only the affected privacy-sensitive transition or disclosure path; it does not authorize broad fail-open behavior or unnecessarily disable unrelated, demonstrably isolated operations.
+
+The implementation traceability matrix must link these tests to Specification 22 §16.10, Specification 26's post-restore control-evidence tests, and Specification 29 §5.4.1. Each enabled delayed workflow must identify its control lookup, serialization boundary, stale-version outcome, recovery fence, and evidence record; a generic background-job test is not sufficient.
+
 ## 6. Failure, timeout, and recovery contract
 
 | Failure point | Required behavior |
@@ -491,58 +555,6 @@ For every transition in Section 3, automated tests must include the applicable c
 62. A migration/transfer package requires verified source authority and destination recipient, legal/purpose review, exact dataset and snapshot boundary, schema/mapping version, provenance, checksums and reconciliation; importing it creates distinguishable destination records and never rewrites historical source ownership.
 63. A tenant continuity export, branch export, personal data response, accounting package, and migration/transfer package cannot be represented as interchangeable deliverables; each enforces its profile-specific scope, field policy, recipient, authorization, manifest and completion evidence.
 
-Property-based/stateful tests should generate valid and invalid command sequences and assert invariants after every step. At minimum, invariants include: no negative/duplicated stock effect; no unconfirmed payment shown as paid; no stock from an unaccepted receipt; no double transfer availability; no finalized fact silently rewritten; no cross-tenant reference; no unauthorized transition; and no event replay repeating a business effect.
-
-## 10. Implementation readiness rule
-
-A workflow is implementation-ready only when:
-- its aggregate and state identifiers are stable;
-- every allowed transition and forbidden transition is defined;
-- all guards and permission identifiers are mapped to approved role/scope grants;
-- transaction ordering and atomic writes are explicit;
-- API command/query contracts exist;
-- event and audit behavior is specified;
-- failure, unknown outcome, retry, compensation, and operator recovery are defined;
-- all material policy decisions are resolved or the affected transition is safely excluded;
-- automated transition and cross-module tests are specified and pass in the implemented system.
-
-This contract does not mark any module Approved. Specifications remain Draft until evidence, owner review, and acceptance are complete. A UI that displays a state or button without a valid server-side transition is not a functioning feature.
-### 5.3 Event identity and causal ordering at workflow boundaries
-
-Every event emitted by a transition must reference the exact committed source transition and carry a stable event ID, producer, tenant/branch scope, aggregate identity/version, event ordinal where needed, schema version, correlation/causation chain and recovery epoch. Event IDs and aggregate sequence positions are committed atomically with the authoritative transition and outbox intent. A payload hash is an integrity check, not a substitute for stable identity.
-
-For a transition that emits multiple events, the contract declares the complete event set and deterministic ordinal or equivalent sequence. Consumers must not mistake a second event at the same aggregate version for a duplicate of the first, nor apply a later version while an earlier required event is unresolved. Broker acknowledgement, delivery status, consumer completion and business completion are distinct states.
-
-A consumer's deduplication record and local side effect commit atomically. For external side effects, a stable attempt and pending/unknown outcome are persisted before dispatch and reconciled before retry. Replaying a domain event updates a derived consumer/projection only; it is never a new business command and cannot repeat the source operation.
-
-Snapshot/reconnect behavior must establish a gap-free watermark: concurrent committed changes appear in the authoritative snapshot or in replay strictly after its watermark. A cursor is scope-bound and cannot be reused across tenants, branches, subscriptions, environments or incompatible projection generations. On a missing sequence, expired cursor, incompatible schema or unprovable handoff, defer and reconcile or fetch a fresh authoritative snapshot; do not advance as if no change occurred.
-
-Recovery must fence stale publishers and consumers by epoch/lease before publication or mutation, reconcile outbox events with transport evidence and consumer inbox outcomes, and rebuild from the authoritative outbox when broker offsets are not trustworthy. Conflicting event identity, unexplained sequence gaps, or uncertain side effects remain quarantined until resolved through authoritative evidence.
-
-### 5.4 Event acceptance tests
-
-- Concurrent writes during snapshot creation produce a complete snapshot-plus-replay result with no missing committed transition.
-- A transition emitting multiple events preserves all event ordinals and consumers apply each required event once.
-- A missing aggregate version or ordinal prevents cursor advancement until resolved.
-- A duplicate event around consumer commit cannot repeat the consumer's local side effect.
-- A consumer with an external effect and lost response reconciles the original attempt rather than issuing a second effect.
-- Stale publisher/consumer leases and recovery epochs are rejected before publish or apply.
-- A cross-tenant or revoked-scope cursor cannot retrieve event data.
-- Event ID/payload conflicts, poison messages and schema incompatibility are quarantined with durable operator evidence.
-- Restore from broker positions ahead of or behind the authoritative outbox rebuilds consumer state without duplicating stock, financial, payment or notification effects.
-### 5.5 Authorization freshness at delayed transition boundaries
-
-A workflow's initial authorization decision is evidence for accepting that command; it is not an indefinite authority to execute future transitions. Before every delayed approval continuation, queued worker mutation, scheduled action, retry, dead-letter redrive, offline command execution, or provider dispatch, revalidate the current actor/service authority, tenant/branch/resource scope, approval validity, policy version, relevant establishment/professional evidence, aggregate version and active recovery epoch.
-
-The workflow contract must declare the authorization serialization boundary for each consequential transition. If membership/grant revocation commits before the protected transition's authoritative boundary, the stale-authorized transition is denied. If the business transition commits first, it remains a valid historical fact; later access or compensation is separately authorized. A previously approved request does not survive revocation or a material policy/evidence change unless its specific approval policy explicitly defines a still-valid, independently authorized continuation.
-
-Workers use their own narrow service identity and preserve the initiating human, command and approval references for attribution. They do not inherit human permissions. If the initiating actor's authority is revoked before execution, the workflow follows its declared reject, cancel, or fresh-review path; it cannot silently substitute a different actor. Already-dispatched provider effects are reconciled and any compensation is a new authorized command.
-
-Recovery must restore authoritative membership/grant/policy versions and apply post-recovery revocations before workers, publishers, subscriptions, or protected commands resume. Stale authorization caches, sessions, signed capabilities and queue messages must be invalidated or fenced by the current security/recovery epoch. If the current authority cannot be established, the affected mutation remains blocked while safe drafts and unrelated private management remain available where possible.
-
-Every high-impact transition test suite must include revocation racing with commit, stale approval continuation, worker retry after role change, offline command after membership revocation, provider dispatch uncertainty, cache/session invalidation, and restore with post-backup revocation changes.
-
-
 64. A workspace owner, subscription payer, tenant export permission, or destination administrator cannot by itself authorize disclosure of every record in a portability package; the source controller/record owner and applicable representative authority are verified per dataset and purpose, and destination acceptance is recorded separately.
 65. A business sale, branch handover, workspace ownership transfer, or licence/establishment relationship change cannot silently reparent tenant/branch records, memberships, stock, sales, payments, audit history, professional evidence, or public publication; only the separately authorized and scoped portability workflow may disclose an approved package, and historical source ownership remains immutable.
 66. A destination import remains quarantined until source package identity/checksum, recipient/destination authority, schema/mapping version, tenant/branch mapping, field policy, provenance, retention/hold metadata and duplicate/collision analysis are approved; partial import counts reconcile to accepted, rejected, quarantined and skipped records.
@@ -570,30 +582,19 @@ Every high-impact transition test suite must include revocation racing with comm
 84. A policy approved for one jurisdiction cannot authorize a regulated action in another jurisdiction; missing Amhara launch-geography evidence cannot fall back to Addis Ababa or a generic national configuration.
 85. A non-English controlling instrument cannot enable an action solely through an unreviewed machine translation or secondary summary; original-source provenance, clause-level review and qualified approval are required.
 
+Property-based/stateful tests should generate valid and invalid command sequences and assert invariants after every step. At minimum, invariants include: no negative/duplicated stock effect; no unconfirmed payment shown as paid; no stock from an unaccepted receipt; no double transfer availability; no finalized fact silently rewritten; no cross-tenant reference; no unauthorized transition; and no event replay repeating a business effect.
 
-### 5.6 Privacy-control version and recovery ordering
+## 10. Implementation readiness rule
 
-Specification 22 §16.10 defines the authoritative privacy-control state and the serialization rules for concurrent rights decisions and writes. Specification 29 §5.4.1 defines enforcement in projections and derived systems; Specification 26 defines post-restore reconciliation. This workflow contract makes those rules testable at delayed transition boundaries. A workflow must carry the applicable privacy-control version alongside its command identity, tenant/branch/resource scope, authorization evidence and recovery epoch. The workflow's initial acceptance does not grandfather an older privacy decision.
+A workflow is implementation-ready only when:
+- its aggregate and state identifiers are stable;
+- every allowed transition and forbidden transition is defined;
+- all guards and permission identifiers are mapped to approved role/scope grants;
+- transaction ordering and atomic writes are explicit;
+- API command/query contracts exist;
+- event and audit behavior is specified;
+- failure, unknown outcome, retry, compensation, and operator recovery are defined;
+- all material policy decisions are resolved or the affected transition is safely excluded;
+- automated transition and cross-module tests are specified and pass in the implemented system.
 
-Before a delayed transition commits, an irreversible deletion/restriction action executes, or a derived artifact becomes visible, the executor must compare its bound privacy-control version with the current authoritative version for the affected scope. If the version is stale, unavailable, conflicting, or cannot be proven current, the transition pauses in a safe review/reconciliation state. It must not continue using cached state, an old job payload, a pre-restore snapshot, or a stale event cursor. This check is independent of ordinary user authorization: both must pass.
-
-The state machine must distinguish:
-- **Blocked pending current control:** authoritative control state cannot be read or verified; no affected mutation or disclosure proceeds.
-- **Superseded:** a newer restriction, deletion, hold, correction, or release decision exists; the old work item cannot overwrite it and must return for authorized reconciliation.
-- **Ready under current control:** the executor has verified the current version and the exact scope/action remains authorized.
-- **Executed, verification pending:** the action crossed its irreversible boundary, but independent outcome verification is incomplete.
-- **Verified terminal outcome:** the action and all required downstream targets have verified outcomes; an acknowledgement or queued job alone is insufficient.
-
-A restore or replay must first recover the independent privacy-control checkpoint and reconcile all post-recovery changes. Only then may it rebuild affected workflow queues, re-evaluate pending transitions, and release APIs, workers, subscriptions, projections, or exports. If the control checkpoint is stale, incomplete, or conflicts with restored records, the affected workflow remains fenced; unrelated capabilities may continue only where isolation is demonstrably preserved. Reconciliation must be idempotent and must not reset retention clocks, erase prior outcomes, or recreate content already lawfully removed.
-
-**Additional acceptance tests:**
-
-86. A delayed job created under privacy-control version N cannot execute after version N+1 supersedes its scope or action; it enters the documented reconciliation state.
-87. A job cannot mark a deletion, restriction, or export-withdrawal item complete using a stale control version, even if its ordinary user authorization remains valid.
-88. A restore with a privacy-control checkpoint older than the latest independently recorded decision keeps affected APIs, workers, subscriptions, projections and exports fenced until reconciliation succeeds.
-89. A privacy-control checkpoint with a sequence gap, regression, conflicting decision, or unverifiable provenance blocks affected transitions and creates an owned recovery task.
-90. A replayed workflow event cannot re-open a completed rights-request item, reactivate a removed record, or publish an artifact under a superseded control version.
-91. A hold or correction committed while a destructive job is queued is observed before the irreversible boundary; the worker pauses rather than applying the obsolete instruction.
-92. A control-state outage blocks only the affected privacy-sensitive transition or disclosure path; it does not authorize broad fail-open behavior or unnecessarily disable unrelated, demonstrably isolated operations.
-
-The implementation traceability matrix must link these tests to Specification 22 §16.10, Specification 26's post-restore control-evidence tests, and Specification 29 §5.4.1. Each enabled delayed workflow must identify its control lookup, serialization boundary, stale-version outcome, recovery fence, and evidence record; a generic background-job test is not sufficient.
+This contract does not mark any module Approved. Specifications remain Draft until evidence, owner review, and acceptance are complete. A UI that displays a state or button without a valid server-side transition is not a functioning feature.
