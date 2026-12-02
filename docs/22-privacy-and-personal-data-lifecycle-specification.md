@@ -425,6 +425,41 @@ Where technical constraints require delayed physical deletion, distinguish immed
 
 
 
+
+### 16.10 Concurrent writes, control ordering, and anti-resurrection enforcement
+
+A rights-request decision must remain effective across concurrent writes, imports, synchronization, projection rebuilds, retries, and recovery. Completing a deletion or restriction job against the records visible at one point in time is not sufficient if another execution path can recreate, republish, or expose the same in-scope personal data afterward.
+
+Maintain an authoritative, versioned privacy-control state for each applicable subject/resource and record-class scope. The control state must identify the case or approved decision, action and purpose, effective time, scope, retention/hold disposition, current control version or monotonic sequence, and any release/expiry condition. It must be independently addressable from derived projections and must not depend solely on a cache, search index, export manifest, or restorable application snapshot. The record locator and control metadata must be minimized; do not create a duplicate sensitive-content store merely to enforce the control.
+
+Every write or reintroduction path that could create, import, synchronize, restore, publish, or serve in-scope personal data must consult the current authoritative control state before commit or disclosure. This includes ordinary API writes, bulk imports, provider callbacks, offline synchronization, event consumers, retries, scheduled jobs, support tools, export generation, search/index rebuilds, caches, public projections, and restore/replay. If the control state cannot be established, block the affected processing or serving path and retain a safe, non-disclosing pending state; do not assume that absence of a local tombstone means no restriction exists.
+
+Define a deterministic serialization rule for races:
+- If a restriction, deletion decision, or hold commits before a conflicting write or disclosure reaches its authoritative commit/serve boundary, the later operation must enforce the newer control state and must not recreate or disclose the prohibited data.
+- If a legitimate write commits first, it must be discoverable through the same approved subject/scope linkage and added to the rights case's outstanding work, without broadening the request beyond its authorized purpose.
+- A projection, export, cache fill, or replay that began before a control change cannot publish after that change using a stale control version. It must revalidate at its final publication boundary or be discarded and rebuilt.
+- A later hold, correction, restriction release, or amended decision must create a new authorized control version. It cannot be implemented by deleting or rewriting prior decision evidence, and it cannot silently reactivate data already lawfully removed.
+- A queued deletion must pause if a new authoritative hold or conflicting legal/policy decision commits before the destructive action. A hold created after a completed deletion does not recreate deleted content; the case records the irreversible outcome and the new decision's remaining lawful scope.
+
+Each asynchronous work item must bind its case ID, target scope, action, idempotency identity, and privacy-control version. Before each irreversible action and before marking an item verified, the worker must re-check that the bound version remains current and that no newer hold, correction, scope change, or revocation supersedes it. A stale worker must stop and return the item for reconciliation; it must not overwrite the newer decision. Retries resume the same work item and reconcile prior outcomes rather than repeat an irreversible effect.
+
+For external processors or recipients, record the exact instruction version and dispatch attempt. If the response is lost or ambiguous, reconcile the original request with the processor before retrying; do not send a second destructive instruction merely because the first acknowledgement is missing. Processor acknowledgement remains distinct from verified completion. A changed instruction requires a new authorized version and an auditable link to the superseded instruction.
+
+**Additional acceptance tests:**
+
+1. A deletion/restriction control committed before a concurrent import, callback, offline sync, or API write prevents the prohibited record from becoming active or publicly available.
+2. A legitimate write that commits immediately before a rights control is discoverable and becomes an outstanding work item within the approved request scope.
+3. A projection or export generated under an old control version cannot publish or be downloaded after a newer restriction commits.
+4. A cache fill, search rebuild, event replay, or restore cannot resurrect a deleted or restricted record from stale source data.
+5. A queued deletion pauses when a new applicable legal hold commits before the destructive boundary; the hold is scoped and does not authorize unrelated processing.
+6. A stale worker cannot mark completion or overwrite a newer correction, hold, release, or scope decision.
+7. A lost processor response is reconciled against the original instruction identity before any retry; no duplicate destructive instruction is issued.
+8. Control-state unavailability fails closed for affected disclosure and mutation paths while preserving safe case intake and unrelated processing.
+9. Control-version gaps, regressions, conflicting updates, or unverifiable provenance block completion and raise an owned reconciliation task.
+10. A completed deletion followed by a later hold does not recreate content; the evidence records the prior irreversible outcome and the new hold's remaining scope.
+
+Specification 26 governs the recovery-point and post-restore reconciliation mechanics. This section governs the rights-decision ordering and anti-resurrection invariant across ordinary and asynchronous processing; the two contracts must be tested together.
+
 ## 17. Article-specific Ethiopia data-location and portability controls
 
 Specification 09 §6.2 records the primary-source clauses from Personal Data Protection Proclamation No. 1321/2024. This section converts those clauses into mandatory architecture and release gates; it does not replace qualified legal interpretation.
