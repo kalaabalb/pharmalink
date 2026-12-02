@@ -168,3 +168,18 @@ The release candidate is ready for implementation only when:
 - a production operating owner and support process are identified.
 
 A document set can be extensive and still fail this gate. Approval is based on evidence and completeness of the selected scope, not the number of documents.
+
+## 10. Regulatory capability matrix — first-release gate
+
+The candidate private-management release must not silently expand into a regulated dispensing or medicine-promotion product. Before selecting the launch cohort, approve an action-by-action matrix for the actual establishment type, product classes and geography. The matrix must cite the current instrument/clause, identify the permitted actor/delegation, evidence and verification source, effective dates, and policy owner.
+
+Release defaults, not final legal conclusions:
+- Keep account creation, sign-in, ordinary membership and unrelated private management independent of professional credential checks.
+- Keep establishment evidence, branch/premises evidence, technical-manager appointment, individual professional credentials and delegation as separate records.
+- Permit a private catalogue draft only as an administrative record; it must not imply that a medicine is registered, eligible for the establishment, available for sale or approved for dispensing.
+- Keep professional procurement approval, regulated goods inspection/acceptance, stock release, dispensing, prescription handling, counselling and medicine handover disabled until exact action rules are approved.
+- Treat cashier/POS recording as distinct from dispensing. An ordinary sale commit must not create a professional dispensing attestation.
+- Keep public medicine/product listing, price/availability display, sponsored placement and promotional content disabled until channel-, audience-, sponsor- and product-specific review is complete.
+- Keep online ordering, reservation, delivery and patient-linked records deferred pending separate legal, privacy and operational approval.
+
+A capability is not eligible for first release merely because its UI or API is implemented. Missing, expired, revoked, disputed, out-of-scope or unverified evidence blocks only the dependent action, with safe handling of drafts and unrelated management work. Specification 09 §6.3 is the regulatory evidence source; Specification 12 §14 defines enforcement.
