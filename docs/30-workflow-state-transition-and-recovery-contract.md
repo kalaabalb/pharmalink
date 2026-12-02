@@ -569,3 +569,31 @@ Every high-impact transition test suite must include revocation racing with comm
 83. A newly discovered law-register entry, publication-index item, regulator portal page or uploaded document creates a source-review task only; it cannot automatically activate or broaden a regulatory policy, classification or permission.
 84. A policy approved for one jurisdiction cannot authorize a regulated action in another jurisdiction; missing Amhara launch-geography evidence cannot fall back to Addis Ababa or a generic national configuration.
 85. A non-English controlling instrument cannot enable an action solely through an unreviewed machine translation or secondary summary; original-source provenance, clause-level review and qualified approval are required.
+
+
+### 5.6 Privacy-control version and recovery ordering
+
+Specification 22 §16.10 defines the authoritative privacy-control state and the serialization rules for concurrent rights decisions and writes. Specification 29 §5.4.1 defines enforcement in projections and derived systems; Specification 26 defines post-restore reconciliation. This workflow contract makes those rules testable at delayed transition boundaries. A workflow must carry the applicable privacy-control version alongside its command identity, tenant/branch/resource scope, authorization evidence and recovery epoch. The workflow's initial acceptance does not grandfather an older privacy decision.
+
+Before a delayed transition commits, an irreversible deletion/restriction action executes, or a derived artifact becomes visible, the executor must compare its bound privacy-control version with the current authoritative version for the affected scope. If the version is stale, unavailable, conflicting, or cannot be proven current, the transition pauses in a safe review/reconciliation state. It must not continue using cached state, an old job payload, a pre-restore snapshot, or a stale event cursor. This check is independent of ordinary user authorization: both must pass.
+
+The state machine must distinguish:
+- **Blocked pending current control:** authoritative control state cannot be read or verified; no affected mutation or disclosure proceeds.
+- **Superseded:** a newer restriction, deletion, hold, correction, or release decision exists; the old work item cannot overwrite it and must return for authorized reconciliation.
+- **Ready under current control:** the executor has verified the current version and the exact scope/action remains authorized.
+- **Executed, verification pending:** the action crossed its irreversible boundary, but independent outcome verification is incomplete.
+- **Verified terminal outcome:** the action and all required downstream targets have verified outcomes; an acknowledgement or queued job alone is insufficient.
+
+A restore or replay must first recover the independent privacy-control checkpoint and reconcile all post-recovery changes. Only then may it rebuild affected workflow queues, re-evaluate pending transitions, and release APIs, workers, subscriptions, projections, or exports. If the control checkpoint is stale, incomplete, or conflicts with restored records, the affected workflow remains fenced; unrelated capabilities may continue only where isolation is demonstrably preserved. Reconciliation must be idempotent and must not reset retention clocks, erase prior outcomes, or recreate content already lawfully removed.
+
+**Additional acceptance tests:**
+
+86. A delayed job created under privacy-control version N cannot execute after version N+1 supersedes its scope or action; it enters the documented reconciliation state.
+87. A job cannot mark a deletion, restriction, or export-withdrawal item complete using a stale control version, even if its ordinary user authorization remains valid.
+88. A restore with a privacy-control checkpoint older than the latest independently recorded decision keeps affected APIs, workers, subscriptions, projections and exports fenced until reconciliation succeeds.
+89. A privacy-control checkpoint with a sequence gap, regression, conflicting decision, or unverifiable provenance blocks affected transitions and creates an owned recovery task.
+90. A replayed workflow event cannot re-open a completed rights-request item, reactivate a removed record, or publish an artifact under a superseded control version.
+91. A hold or correction committed while a destructive job is queued is observed before the irreversible boundary; the worker pauses rather than applying the obsolete instruction.
+92. A control-state outage blocks only the affected privacy-sensitive transition or disclosure path; it does not authorize broad fail-open behavior or unnecessarily disable unrelated, demonstrably isolated operations.
+
+The implementation traceability matrix must link these tests to Specification 22 §16.10, Specification 26's post-restore control-evidence tests, and Specification 29 §5.4.1. Each enabled delayed workflow must identify its control lookup, serialization boundary, stale-version outcome, recovery fence, and evidence record; a generic background-job test is not sufficient.
