@@ -837,6 +837,32 @@ The schema-lock review must execute a negative-diff report after each schema-aff
 
 These checks validate platform-wide data ownership and privacy engineering. They do not authorize implementation of a capability whose separate product, legal, safety or first-release approval remains unresolved.
 
+### 5.8.2 Schema registry change control and approval evidence
+
+The registry is a controlled engineering artifact and must evolve atomically with the schema, migration, and deployed application version. A registry update that is committed separately from the schema change may be reviewed in advance, but the release evidence must bind the exact compatible versions before migration approval.
+
+For each schema-affecting change, retain a change record containing:
+- change ID, author, accountable owning module, reason, affected registry IDs, and linked migration/application versions;
+- before/after registry snapshots and a machine-generated physical-object diff;
+- impact on tenant/branch scope, write ownership, constraints, classification, purpose, retention, export, projection lineage, and restore behavior;
+- required test IDs and results from the production-equivalent database engine and relevant storage/queue adapters;
+- review decisions from the data-owning module and the responsible security/privacy reviewer when scope, access, classification, retention, or personal-data handling changes;
+- migration ordering, rollback/forward-fix strategy, backup/restore compatibility, and deployment sequencing;
+- unresolved exceptions, compensating controls, accountable approver, expiry/review date, and affected capability fence.
+
+The registry snapshot used for a release must be immutable and addressable by a content digest. The release manifest records that digest alongside the migration set, application build, API/event schema versions, and test-evidence references. Production startup or migration execution must reject a missing or mismatched required registry version; it must not silently substitute the latest registry or proceed with stale approval evidence.
+
+No emergency change bypasses ownership, tenant-isolation, or privacy safeguards. An emergency may use an expedited review path only when the exact affected capability is fenced, evidence is preserved, an accountable approver is recorded, and a time-bounded follow-up review is assigned. An exception cannot waive a known cross-tenant isolation failure or authorize disclosure while classification or access scope is unknown.
+
+Required acceptance tests:
+1. A migration that adds a persistent object without a matching registry entry fails the schema-diff gate.
+2. A registry-only change with no corresponding schema/application impact is flagged for reconciliation rather than silently treated as deployed truth.
+3. A release manifest with a missing, stale, or mismatched registry digest cannot pass migration approval.
+4. A change to tenant/branch scope, data classification, reader set, retention, or projection lineage requires the corresponding owner review and applicable security/privacy review evidence.
+5. A migration that changes a foreign-key or uniqueness boundary without updating its enforcement tests is blocked.
+6. An emergency exception without an accountable approver, capability fence, expiry/review date, and evidence reference is rejected.
+7. A restore from a release manifest can identify the exact registry, migration, and application versions needed to interpret the restored data.
+
 ## 6. Transactional outbox, event delivery, and realtime
 
 - The domain transaction writes its authoritative facts and outbox rows atomically.
