@@ -143,6 +143,26 @@ Permanent closure is blocked while a required workflow remains pending or has an
 
 A branch closure is not tenant closure, account deletion, legal-entity dissolution, or proof that the physical establishment has ceased lawful operation. Reopening requires a new authorized transition and fresh evaluation of current evidence and policy; it must not erase the closure interval or reactivate stale grants.
 
+### 5.2 Establishment, legal-entity, and operator change
+
+A branch's link to a legal entity, licence holder, or operating party is a separate, effective-dated relationship. It is not a simple editable branch profile field. The platform must preserve the identity of the real-world establishment and every prior relationship interval, evidence reference, review outcome, and source transaction.
+
+A proposed change follows a controlled workflow:
+
+1. Record the proposed relationship type (legal owner, licence holder, operator, tenant/customer association, authorized representative, or other specifically defined role), affected establishment, current and proposed parties, effective date or date range, reason, source and evidence references.
+2. Authenticate the submitting person and verify their authority to submit for the relevant customer/party. A workspace-owner grant alone does not prove legal authority to transfer a pharmacy or licence.
+3. Collect only evidence required by the approved jurisdiction/category policy. Verify issuer, subject identity, establishment, scope, validity, and effective dates. Unresolved legal interpretation, disputed parties, missing evidence, or conflicting dates place the relationship change on hold.
+4. Obtain independent review by the designated verification authority. The submitter, proposed successor, and workspace owner cannot approve their own evidence where separation is required. A platform review records a software evidence decision only; it does not itself grant legal operating authority.
+5. At activation, atomically close the prior relationship interval and create the new versioned relationship with source evidence, reviewer, policy version, effective time and audit/event identity. Reject overlapping active relationships where the approved relationship type requires exclusivity; do not invent exclusivity for relationship types that law or policy permits to coexist.
+6. Re-evaluate only the capabilities that depend on the changed relationship. A new operator or licence holder does not inherit old staff permissions, professional credentials, workspace ownership, provider credentials, or public opt-ins. Old permissions and integration grants are revoked or reviewed at their owning lifecycle boundary.
+7. Preserve the branch/establishment identity and historic operational records. New operator access to historical records requires a separate, purpose- and dataset-scoped authorization decision. The prior operator's lawful access, export, retention, and dispute obligations are separately assessed.
+8. If the establishment is moving to a different tenant, do not move records by changing tenant or branch ownership in place. Require an approved source export and destination import/migration, explicit source/destination authority, exact dataset and date boundary, attachment and audit treatment, reconciliation, recipient verification, and lawful basis/retention review. The source tenant remains the owner of its records unless a separately reviewed legal and technical transfer decision says otherwise.
+9. Record the effective transition and any future-dated interval without prematurely enabling the successor's restricted actions. On the effective date, re-evaluate current evidence and action-specific gates; stale credentials, grants, sessions, queued work and public projections must not carry forward automatically.
+
+The product must not infer that a sale of shares, change of workspace owner, change of branch name/address, manager appointment, licence renewal, or new service payer has transferred every other relationship. The exact relationship types, evidence requirements, issuing authorities, review powers and legal effects remain jurisdiction/category decisions and must be approved before the dependent workflow is enabled.
+
+A real-world establishment/operator change does not itself transfer Pharmalink workspace ownership. Conversely, §8.1 workspace ownership transfer changes customer control of the tenant but does not amend legal-entity, licence-holder, operator, professional, or establishment relationships.
+
 ## 6. Invitations and membership lifecycle
 
 Candidate membership states:
@@ -225,6 +245,10 @@ Required controls:
 8. The successor receives only the approved workspace-owner control grants. They do not inherit professional credentials, establishment authority, unrestricted platform access, or permissions outside this tenant. Recompute branch and resource scope independently.
 9. A transfer cannot be completed while a material ownership dispute, account-compromise incident, or unresolved identity mismatch is active. Freeze only the disputed ownership/control transition and the specific high-risk grants as necessary; preserve safe ordinary operations and records where possible.
 10. A lost response is resolved through the original transfer request ID and idempotency identity. Retrying cannot create a second owner or duplicate transfer event. A completed transfer is corrected only through a new, independently authorized transfer/recovery workflow.
+
+### 8.1.1 Workspace control is not legal or establishment ownership
+
+The §8.1 command transfers only the Pharmalink customer workspace control reference. It cannot be used as evidence of a real-world sale, change in legal ownership, licence transfer, change of operator, transfer of premises, or succession to regulated responsibilities. Where a workspace transfer is requested alongside a real-world business transaction, the two workflows must be reviewed and completed independently, with separate evidence, effective dates, authorities, and audit outcomes. If one is blocked or disputed, do not silently complete the other in a way that grants the successor access to records or capabilities they are not authorized to receive.
 
 ### 8.2 Sole-owner loss and disputed-ownership recovery
 
@@ -482,6 +506,10 @@ Historical source records retain actor IDs and event provenance. If a person lat
 - Closed branches cannot accept new transactions except approved closure/reconciliation operations; historical queries remain governed by retention and permission policy.
 - Legal holds and retention obligations survive closure, but expired retention triggers eligible deletion/anonymization.
 - Branch/entity changes do not rewrite old transaction scope or provenance.
+- A change to legal entity, licence holder, operator, representative, or tenant association is a separate verified relationship transition; it does not transfer workspace control, professional credentials, staff grants, historical records, or public opt-ins by implication.
+- A workspace ownership transfer changes only Pharmalink tenant control and cannot satisfy or substitute for real-world legal-entity, establishment, licence-holder, or operator transfer evidence.
+- An establishment/operator change that moves activity to another tenant cannot reparent source records; the separately authorized export/import preserves source provenance, scope, retention, and reconciliation evidence.
+- A disputed, future-dated, expired, or unverified establishment relationship cannot enable dependent regulated actions before its approved effective date and evidence gates pass.
 - A departed identity cannot be reused or acquire permissions through stale invitation, cache, offline queue, or device state.
 - A person-level account closure resolves all tenant memberships and credentials without deleting tenant-owned business facts; a tenant administrator cannot close the global account or inspect unrelated memberships.
 - Branch-only restriction and closure cannot widen into tenant suspension without a separate authorized decision; tenant suspension cannot be inferred from a branch status or subscription event.
