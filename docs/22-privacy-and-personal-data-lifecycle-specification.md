@@ -423,3 +423,32 @@ Where technical constraints require delayed physical deletion, distinguish immed
 
 
 
+
+
+## 17. Article-specific Ethiopia data-location and portability controls
+
+Specification 09 §6.2 records the primary-source clauses from Personal Data Protection Proclamation No. 1321/2024. This section converts those clauses into mandatory architecture and release gates; it does not replace qualified legal interpretation.
+
+### 17.1 Ethiopia storage-location inventory
+
+Article 22(1) states that every data controller or processor must ensure storage, on a server or data centre located in Ethiopia, of personal data collected or obtained locally. Treat this as a mandatory location requirement for in-scope personal data, not as an optional regional preference. Before production, maintain a versioned location register for each personal-data class and each copy/processing path: primary database, object store, replicas, snapshots, backups, disaster-recovery site, logs, traces, metrics, search/index systems, support and debugging tools, provider/subprocessor systems, export staging, email/messaging attachments, and temporary processing. Record physical hosting country, provider legal entity, controller/processor role, data class, purpose, access location, transfer route, encryption/key custody, retention, and supporting evidence.
+
+A locally hosted primary database does not establish compliance if a replica, backup, log, support export, or processor copy containing locally collected personal data is stored elsewhere. Remote access from another jurisdiction, transient processing, support access and provider telemetry must be assessed separately under the applicable transfer/processing provisions; do not assume every remote access is legally identical to storage or transfer, and do not assume it is outside the law. Obtain qualified advice for each pattern.
+
+### 17.2 Cross-border transfer and sensitive-data approval
+
+Articles 18–21 establish cross-border transfer conditions and safeguards. Article 22(3) expressly requires prior Authority approval for cross-border transfer of sensitive personal data. The platform must therefore maintain a deny-by-default provider/region allowlist for personal-data flows. A provider cannot be enabled solely because it offers encryption, has a data-processing agreement, or is commercially convenient. Before activation, record data categories, source and destination countries, recipient/controller/processor, purpose, legal route, adequacy/safeguards, required Authority approval and evidence, onward-transfer controls, retention/deletion, incident contact, and reviewer decision. Where sensitive personal data is involved, require verified prior Authority approval before the transfer path can execute. If the legal basis or location is unresolved, block that data flow while preserving unrelated non-personal or approved local functionality.
+
+### 17.3 Sensitive health data and minors
+
+Article 9 treats sensitive personal data processing as prohibited except within its specified conditions and safeguards; health data is within the statutory sensitive-data definition. No prescription, diagnosis, dispensing, patient history or patient-linked health data feature may be enabled until each purpose, legal basis/exception, data minimization rule, authorized professional access, notice, retention schedule, security safeguards, location, and transfer route has been approved. Generic service consent is not sufficient evidence for a sensitive-data exception.
+
+Article 11 requires processing of a minor's personal data to protect the minor's rights and best interests and places the burden of proof on the controller. Any proposed workflow that may collect a minor's data requires a separate assessment of age assurance, parent/guardian/tutor authorization where relied upon, purpose, minimum data, retention, communications and access. Do not introduce a date-of-birth field or collect identity documents merely as a workaround; first determine whether the workflow should collect the data at all.
+
+### 17.4 Individual data portability is not tenant export
+
+Article 32's data-subject portability right concerns personal data about the requester that the requester provided to a controller or processor, in a structured, commonly used and machine-readable format, with direct transmission where technically possible and subject to the Article's stated exceptions. This is separate from a tenant continuity export, accounting package, branch export, migration package, or business-transfer package in Specification 26. The request workflow must identify the data subject, relevant controller/processor, data actually provided by that subject, recipient/destination where direct transmission is requested, format, security, and any rights-of-others/public-interest exception. It must not expose other employees', suppliers', customers' or pharmacy records simply because they share a tenant export. Record any limitation and the qualified review basis; do not use a blanket tenant-owner approval as a substitute for the data subject's right.
+
+### 17.5 Release gate and verification evidence
+
+Before production, privacy/legal owners must approve the location register, transfer inventory, provider allowlist, sensitive-data decision matrix, minor-data decision, and Article 32 portability workflow. Architecture evidence must show the physical location and region configuration for each deployed store and provider path, including backup/restore and operational tooling. A location unknown, unverified provider subprocessor, absent required approval, or cross-border sensitive-data path without prior Authority approval blocks that path. Test both allowed and denied flows and verify that retries, failover, backups, support tooling, exports and disaster recovery cannot bypass the location/transfer policy.
