@@ -47,6 +47,35 @@ Each alert must state severity, trigger, owner, acknowledgement expectation, esc
 
 Each production objective must use the versioned decision record and reproducible SLI definition required by [Specification 11 §12.1](11-nonfunctional-requirements-and-release-gates.md). The objective ID/version, service scope, measurement window, target, alert thresholds, owner, runbook, recovery evidence, and approval state must agree across both specifications. Operational dashboards must expose unknown or missing telemetry as unknown, not healthy. Define recovery objectives by data class and prove them through measured restore exercises; do not infer RTO/RPO from backup-job success.
 
+
+### 6.1 Alert configuration provenance and drift control
+
+The alerting configuration is a production control, not an informal dashboard setting. Maintain a versioned alert registry whose entries are traceable to the approved service-objective record in Specification 11 §12.1. Each alert entry must identify:
+
+- stable alert ID and configuration version;
+- objective ID/version and the exact SLI or operational signal it evaluates;
+- source metric/log/trace or synthetic-check identity, query or calculation version, labels and aggregation window;
+- trigger, warning/page severity, threshold, evaluation duration, missing-data behavior, and any permitted maintenance suppression;
+- affected service, critical journey, environment and capability scope;
+- primary and backup owner, escalation route, acknowledgement expectation and executable runbook;
+- customer-impact interpretation, safe degradation/stop condition and recovery/clear condition;
+- deployment/change record, approver where required, effective time and rollback version.
+
+Threshold changes, query changes, routing changes, suppression changes and ownership changes must be reviewed and versioned. A deployment must not silently weaken an alert, detach it from its objective, broaden a suppression window, or leave a critical alert without an accountable owner. Production alert configuration must be reconciled against the approved registry; unknown, stale or materially divergent configuration is a release/operations finding with an owner and disposition. Emergency changes require an attributable actor, reason, narrow scope, expiry or review deadline, and post-change verification.
+
+Missing, delayed, malformed or inaccessible telemetry must produce an explicit unknown/telemetry-fault state and a separately routed signal where the missing source protects a critical objective. It must never be interpreted as zero errors, zero latency, healthy capacity or successful recovery. Suppression may reduce duplicate notifications but must not hide the underlying incident, erase its evidence, or suppress independent security/privacy escalation.
+
+**Required acceptance tests:**
+
+1. Every production paging alert resolves to an existing approved objective ID/version or to a separately approved operational-risk control with a named owner.
+2. A changed threshold, query, routing target or suppression rule creates a new reviewable configuration version and retains the previous version for rollback and audit.
+3. A production alert whose objective version is stale or whose configuration differs from the approved registry is detected and cannot be represented as compliant.
+4. Missing or stale telemetry produces an unknown/telemetry-fault state and does not clear or satisfy the protected alert.
+5. A critical alert with no reachable primary owner routes to its documented backup/escalation path and records the result.
+6. An emergency suppression without scope, actor, reason and expiry/review deadline is rejected; expiry restores the approved configuration or raises an actionable failure.
+7. A synthetic alert-routing exercise proves the configured signal reaches the expected owner, opens the correct runbook and records acknowledgement and resolution evidence.
+8. A dashboard cannot display an alert as healthy solely because its rule is disabled, muted, detached from its data source or absent from the deployed configuration.
+
 ## 7. Incident severity and command
 
 Define a severity model before production:
