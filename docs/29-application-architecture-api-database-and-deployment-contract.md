@@ -259,7 +259,7 @@ This is a logical traceability baseline for the proposed private-operations rele
 
 **Sensitive-field export boundary:** ordinary dataset export permissions do not include sensitive payment/bank fields, raw provider payloads, credentials, secrets, or unrelated personal identifiers. `finance.sensitive_payment_data.read` is not an export grant. The export policy must bind dataset ID/version, purpose, exact fields, tenant/branch scope, recipient and expiry; authorization is rechecked at request, generation and download. Until a separately reviewed sensitive-export permission/policy exists, such fields are excluded.
 
-### 4.9.2 Deferred real-world establishment relationship changes
+### 4.9.0 Deferred real-world establishment relationship changes
 
 Real-world legal-entity, licence-holder, establishment-operator, and representative changes are deliberately **outside the private first-release operation baseline**. Specification 20 defines the required conceptual lifecycle, and the physical ownership registry reserves the authoritative record family, but no client route, command, role grant, background job, or self-service mutation may be exposed until jurisdiction/category evidence rules, accountable reviewer authority, effective-date semantics, and acceptance evidence are approved. The existing workspace ownership-transfer command is not a substitute.
 
@@ -1155,7 +1155,7 @@ Measure revocation propagation separately for API, session/refresh, realtime, re
 Production-equivalent tests must prove concurrent revocation-versus-commit serialization, database version guards, token/session invalidation, cache isolation, active subscription closure, cursor revocation, worker/retry/dead-letter reauthorization, approval revalidation, external-dispatch uncertainty, support expiry, pooled-connection hygiene and fail-closed behavior. Include real database transaction and permission tests, not only mocked authorization functions.
 
 
-### 5.6.4 Retention-class to ownership-registry coverage crosswalk
+### Cross-cutting — Retention-class to ownership-registry coverage crosswalk
 
 Specification 22 §9.1 defines privacy/retention classes; this registry defines technical ownership. They are related but not interchangeable: a record's domain owner is not automatically its legal controller, processor, or retention approver. The accountable party for each processing purpose must be recorded separately in the approved schedule under Specification 22 §9.2 and the provider register in Specification 21.
 
