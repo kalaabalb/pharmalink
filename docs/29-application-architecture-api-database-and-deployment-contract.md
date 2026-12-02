@@ -112,6 +112,8 @@ A duplicate command with the same key and same semantic request returns the orig
 
 An HTTP timeout or disconnected client means the outcome may be unknown. The client must query the command/resource by idempotency reference before issuing a new command. It must not assume that a timeout rolled back the transaction.
 
+The workflow-level command identity, payload binding, concurrent-retry, result-retrieval, and retention requirements are specified in [Specification 30 §2.3](30-workflow-state-transition-and-recovery-contract.md). Each implemented command must satisfy both contracts: this section defines the API/database enforcement, while Specification 30 defines the workflow transition and recovery obligations. The operation traceability record must link the command to its idempotency and recovery tests; neither document alone is sufficient evidence of implementation.
+
 ### 4.3 Concurrency and conditional updates
 
 - Use aggregate versions, conditional updates, or equivalent compare-and-swap semantics for concurrent edits.
