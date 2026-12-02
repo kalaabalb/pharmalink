@@ -919,6 +919,7 @@ Maintain separate development, test/CI, staging, and production environments wit
 - Separate secrets from non-secret configuration.
 - Use a managed secret store or equivalent controlled mechanism; restrict read access by service identity and environment.
 - Rotate credentials and document revocation/rotation procedures.
+- The operational identity register, planned/emergency rotation sequence, consumer verification, old-credential rejection, and rotation evidence are governed by Specification 28 §24. A credential rotation must not silently expand scope or reuse production identity in a lower environment.
 - Validate required configuration at startup and fail closed for missing security-critical settings.
 - Never log secret values. Redact authorization headers, tokens, provider signatures, and sensitive payload fields.
 - Client-side configuration contains only values safe for public disclosure.
