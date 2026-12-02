@@ -27,7 +27,7 @@ One person may have multiple roles. Role combination must not silently broaden a
 - **Registered public user:** may manage their own profile and preferences. A public account does not grant access to pharmacy operational records.
 - **Platform support agent:** handles support cases with time-limited, case-scoped access; no default ability to browse private pharmacy records.
 - **Verification reviewer:** reviews establishment and credential evidence; cannot approve their own submission or alter source evidence.
-- **Platform administrator:** manages platform configuration and operational controls. This role is not a superuser for pharmacy business records by default.
+- **Platform administrator:** manages platform configuration and operational controls. This role is not a superuser for pharmacy business records by default. Platform organization restrictions and entitlement administration do not confer permission to inspect customer operational data, impersonate customer members, export customer records, or alter pharmacy-owned facts.
 - **Security / compliance auditor:** accesses security and audit evidence under documented purpose and least privilege.
 - **External service identity:** narrowly scoped integration identity for payment, messaging, maps, or other approved services. It is not a human user.
 
@@ -85,6 +85,7 @@ If a small pharmacy has only one eligible person, the product must define a docu
 ## 6. Account and membership lifecycle
 
 Required states include invited, active, suspended, revoked, and expired where relevant. Invitations must be bound to an organization and intended role scope. Revocation must invalidate active sessions and outstanding access tokens within a defined security objective. Removing a user from one organization must not delete their identity or membership in another organization.
+Account-level closure is a separate global identity workflow: it disables authentication and all sessions/devices and resolves every active membership/role grant across tenants through explicit revocation or a documented lawful exception. It never cascade-deletes tenant business records or changes historical actor attribution. A tenant administrator may revoke only that tenant's memberships, not close the person's global account.
 
 A staff member leaving a branch must lose branch access promptly. Historical transactions retain the actor identity and attribution needed for audit; they must not be reassigned to a generic account.
 
@@ -103,6 +104,8 @@ The evidence model must distinguish three possible regulatory records where appl
 - Each sensitive action records actor, scope, time, action, outcome, and reason/context.
 - A user can hold multiple roles without gaining implicit platform-wide access.
 - Support and platform administration do not have unrestricted default access to private tenant data.
+- Platform organization restriction, entitlement administration, and platform security administration cannot read, export, impersonate, or mutate tenant-owned business records unless a separate, purpose-bound and independently authorized support/break-glass workflow explicitly permits the exact action and resource.
+- Closing a person's account disables authentication and resolves all active memberships without deleting lawful tenant records, other people's access, or historical actor attribution; tenant administrators cannot close a global account.
 - Professional or establishment status is never inferred from self-entered text alone.
 - Authorization tests cover allowed, denied, expired, revoked, cross-tenant, cross-branch, and invalid-state cases.
 
