@@ -1184,7 +1184,7 @@ The following crosswalk is a mandatory coverage check between the current minimu
 **Schema-lock gate:** reconcile every row in Specification 22 §9.1 against this crosswalk and then against exact physical registry rows. Unmapped records, ambiguous write owners, missing copies/replicas, unresolved scope keys, or missing retention/controller decisions block the affected schema and workflow. Do not invent legal retention durations to complete the mapping. The coverage review must record reviewer, date, registry version, exceptions, and evidence in the schema-lock package.
 
 
-### 4.12 Portability authorization and destination-import boundary
+### Portability authorization and destination-import boundary (cross-cutting implementation contract)
 
 The portability service must not treat workspace ownership, a tenant export permission, subscription payer status, or destination administrator status as sufficient authority for every record in a package. Before generation, resolve the responsible controller/record owner and authorized source representative for each dataset/purpose, then bind the authorization to the exact source tenant/branch set, dataset/field policy, legal/purpose basis, recipient, destination, snapshot watermark, exclusions, expiry and policy version. Where source-side controller authority differs from workspace control, require the independently verified instruction/approval applicable to that data class. Destination acceptance is a separate decision and cannot authorize source disclosure.
 
