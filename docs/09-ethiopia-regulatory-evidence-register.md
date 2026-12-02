@@ -226,3 +226,77 @@ Until the assessment and required approvals are complete, no production deployme
 
 The Gazette PDF and Ministry of Justice law register establish the primary-source text and law-register status found during this review. They do not by themselves resolve all definitions, commencement/transitional questions, Authority procedures, adequacy determinations, critical-data classifications, sector-specific requirements, or the application of Articles 18–22 to every cloud support/backup/remote-access scenario. Those matters require current regulator/Authority confirmation and qualified Ethiopian counsel. No consent checkbox or generic vendor clause may substitute for a required prior approval or statutory storage condition.
 
+
+## 6.3 Pharmacy establishment, professional responsibility, dispensing and medicine promotion — evidence update
+
+**Official evidence reviewed**
+- Ministry of Justice, Food and Medicine Administration Proclamation No. 1112/2019, marked In Force: https://justice.gov.et/en/law/food-and-medicine-administration-proclamation/
+- EFDA, Guideline for regulation of advertisement and promotion of medicines, January 2023: https://www.efda.gov.et/wp-content/uploads/2023/04/Guideline-for-control-of-medicine-advertising-and-promotion.pdf
+- Institute of Ethiopian Standards, Compulsory Ethiopian Standards 2026 Catalogue: https://gov.ethiostandards.org/sites/default/files/2026-06/2026%20Compulsory%20Ethiopian%20standards%20Catalogue.pdf
+- EFDA, Medicine Information Bulletin, Volume 2, Issue 1, June 2025: https://www.efda.gov.et/wp-content/uploads/2025/07/Medicine-Information-Bulletin-Volume-2-Issue-1-June-2025.pdf
+- Ministry of Justice, Model Community Pharmacy Operating Instructions, Directive No. 362/2013 (Amharic record): https://justice.gov.et/en/directives/model-community-pharmacy-operating-instructions-directive-no-362-2013/
+- Ministry of Justice, Pharmaceutical Retail Trade Organizations Certification and Supervision Model Directive No. 349/2013 (Amharic record): https://justice.gov.et/en/directives/pharmaceutical-retail-trade-organizations-certification-and-supervision-model-directive-no-349-2013/
+- Addis Ababa Food and Drug Authority licensing portal: https://license.aafda.gov.et/
+
+### 6.3.1 Dispensing is a separately controlled professional act
+
+Article 36 of Proclamation 1112/2019 states that medicine is dispensed by a pharmacy professional acting within their scope of practice (36(1)); the executive organ may determine compelling circumstances for other health-professional categories by directive (36(2)); dispensing is according to paper or electronic prescription (36(3)), subject to an OTC list determined by the executive organ for sale in medicine retail shops (36(4)); and the dispensing professional has patient-information responsibilities (36(6)). A POS sale, stock movement or cashier action is not interchangeable with a dispensing authorization.
+
+**Product consequence:** distinguish cashier/financial sale recording, stock allocation, accountable medicine dispensing, counselling/information delivery, and physical handover. A committed POS transaction must not imply that dispensing was lawful or completed. Prescription capture, dispensing completion, professional sign-off, counselling attestations and patient-linked records remain disabled until the exact product category, legal basis, establishment type, jurisdiction, actor scope and privacy design are approved. Pharmalink must not generate clinical decisions or replace professional judgment.
+
+### 6.3.2 Establishment and professional evidence are separate and scoped
+
+The 2026 IES Compulsory Ethiopian Standards catalogue lists CES 363:2024, Pharmacy — Requirements, and CES 362:2024, Drug Shop — Requirements. EFDA's June 2025 bulletin describes both as legally binding community-pharmacy standards throughout Ethiopia and states that the described scope includes independent private pharmacies, drug shops, Kenema pharmacies, Red Cross pharmacies and Public Model pharmacies, but excludes hospital-based pharmacies within healthcare facilities.
+
+The AAFDA portal demonstrates one regional/city operational pathway: it separates establishment licensing from individual health-professional competency licensing, offers establishment licence services and regional registration, and describes a technical-manager relationship. This is not proof that every region uses identical forms, evidence, decision authority or workflows.
+
+The publicly available ES 7085:2024 document titled Drug Shop — Requirements must not be silently substituted for CES 362:2024 or CES 363:2024. The 2026 catalogue and EFDA bulletin identify the CES standards by different identifiers. Obtain and review authoritative full CES texts, current amendments, compulsory-standard notices and applicable regional instruments before encoding detailed requirements. Do not rely on a search-result copy, secondary transcription or apparently similar standard number.
+
+**Product consequence:** maintain distinct, effective-dated evidence records for establishment identity/licence, premises/branch, licence holder/operator, named technical manager, individual professional credential, professional scope, appointment and lawful delegation. A credential is not a blanket account or staff-access prerequisite. A valid credential alone does not prove appointment to the establishment or authority for every action. A tenant owner or platform administrator cannot grant legal professional authority.
+
+### 6.3.3 Procurement and stock control are not one uniform permission
+
+The complete authoritative CES 362:2024 and CES 363:2024 texts were not obtained during this pass; detailed clauses must therefore not be treated as implementation-ready. The separate ES 7085:2024 Drug Shop Requirements text contains discovery leads on technical-manager definition, procurement, licensed supply sources, product registration/authorization, stock records, receipt inspection and quarantine, and cold-chain controls. These must not be copied into CES 362/363 rule sets by assumption.
+
+The exact division between administrative preparation, supplier selection, order approval, professional procurement, goods receipt, technical inspection, stock release and regulated supply/dispensing must be mapped against the correct establishment standard and regional rules. A generic inventory or purchasing permission must not imply professional authorization.
+
+### 6.3.4 Public medicine advertising and product publication
+
+The EFDA January 2023 advertising/promotion guideline expressly covers internet/electronic transmissions and social media (scope section 3, including 3(b), 3(e) and 3(f)); section 8.3 addresses web-based advertising. The guideline states web-based medicine advertising is prohibited subject to listed Authority-permitted circumstances; prescription-medicine advertisements are acceptable only on websites directed at healthcare professionals, with access restriction described as preferable and audience separation required where consumer and professional sections coexist (section 5.6 and section 8.3). It lists prohibited claims and categories, including public advertising of medicines containing psychotropic or narcotic substances, and restrictions on public advertising likely to lead to use of prescription-only medicines (section 5.6). Section 5.4 distinguishes an application acknowledgement from an issued permit.
+
+**Product consequence:** a catalogue, public search result, product card, price/availability display, sponsored placement, search ranking, notification, enquiry response and social-sharing preview can each become a regulated communication depending on content, audience, sponsor, purpose and context. Do not classify every catalogue display as advertising, or assume that calling content availability avoids advertising controls. Public medicine/product publication, promotion, paid placement and product-specific claims remain disabled until an approved content/audience/category policy and qualified review define what may be displayed, by whom, in which channel and under what permit/approval.
+
+### 6.3.5 Action-by-action regulatory release-control matrix
+
+This is a design baseline, not a final legal authorization matrix.
+
+| Capability/action | Baseline treatment | Evidence required before enablement |
+|---|---|---|
+| Account registration, sign-in, ordinary staff membership | No professional credential gate by default | Ordinary identity, tenant and membership controls |
+| Private non-clinical business records and reports | Candidate management capability | Confirm launch establishment scope; exclude regulated attestations and patient data |
+| Draft catalogue entry and private product identity | Private administrative record only | Source/provenance and classification confidence; no implied registration or sale eligibility |
+| Supplier setup and purchase preparation | Separate administrative and accountable actions | Establishment/product category rules; supplier authorization evidence where applicable |
+| Purchase approval and medicine procurement | Action-specific gate | Applicable standard, professional role/scope, technical-manager/delegation rules and supplier evidence |
+| Goods receipt data capture | Separate from professional inspection/acceptance and stock release | Exact permitted actor and evidence by category/region |
+| Batch quarantine, recall and disposal preparation | Separate recordkeeping from accountable execution | Product-specific handling/disposal rules, role and regulator-notification requirements |
+| POS cashier transaction | Not dispensing authority | Approved POS/product-category scope, tax/receipt policy and explicit distinction from dispensing |
+| Dispensing, prescription validation, counselling and handover | Disabled pending approval | Article 36, current OTC list, product schedule, professional scope, establishment standard, prescription rules, privacy and audit review |
+| Public pharmacy profile | Independent opt-in; factual fields only after review | Establishment identity, evidence source, region-specific status and approved verification wording |
+| Public medicine catalogue, price, availability or promotion | Disabled by default pending content classification | EFDA guideline, product category, channel/audience, sponsor, permit/approval and regional interpretation |
+| Online order, reservation, delivery or payment | Deferred | Written legal and operational assessment of the complete model |
+
+For every enabled action, record jurisdiction/regulator; establishment class; product class; exact action and channel; legal source/clause; allowed actor and lawful delegation; establishment/person/appointment evidence; authoritative verification method; effective dates and expiry/revocation; approval owner; policy version; denied states; audit evidence; and re-review trigger. Unknown is a deny for the dependent regulated action, not a blanket block on unrelated platform access.
+
+### 6.3.6 Unresolved legal and evidence questions
+
+1. Obtain full authoritative copies and current status/amendment history for CES 362:2024 and CES 363:2024, and determine which launch establishment cohort falls within each scope.
+2. Obtain the current OTC list made under Article 36(4), identify its issuing instrument/current version/scope, and reconcile it with current product classifications.
+3. Verify current federal/regional establishment licensing instruments and regional allocation of licensing, inspection, professional registration and enforcement powers for the launch geography.
+4. Confirm the current individual professional licensing/competency framework, scope-of-practice rules, technical-manager requirements, lawful delegation, absence/cover rules and evidence verification endpoints.
+5. Confirm supplier eligibility and product authorization/registration checks for each procurement and receiving category.
+6. Obtain current medicine/product classification schedules and restrictions, including controlled/restricted products, prescription-only/non-prescription status, veterinary products, devices, cosmetics and adjacent classes.
+7. Obtain current regional rules for public pharmacy listings, medicine prices/availability, online ordering, reservations, delivery and payments.
+8. Obtain written review of the advertising guideline's application to neutral catalogue data, pharmacy-originated content, marketplace/search presentation, paid placements, availability signals and consumer-facing channels.
+9. Confirm whether subsequent directives, compulsory-standard amendments, regulator circulars or court/administrative decisions have modified the reviewed requirements.
+
+Until answered for the actual first-release geography and cohort, affected regulated capabilities remain disabled. This evidence register is not legal advice and does not claim a complete federal/regional survey.
