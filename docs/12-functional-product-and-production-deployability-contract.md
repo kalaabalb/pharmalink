@@ -208,3 +208,17 @@ A feature fails acceptance if any of the following is true:
 - support and operational ownership are undefined.
 
 A production release is approved only for the capabilities that pass this standard. Anything else remains explicitly disabled, internal-only, pilot, or deferred.
+
+## 14. Regulatory policy and evidence enforcement contract
+
+Every regulated or potentially regulated capability must be evaluated against a versioned, action-specific policy decision. A broad module entitlement (POS, inventory, purchasing, catalogue or public discovery) is not sufficient authority for a professional or establishment-regulated act.
+
+The policy input must resolve, at minimum: jurisdiction/regulator and effective policy version; establishment class and verified establishment/branch relationship; product class and authoritative classification source/version; exact action, channel and purpose; actor identity, professional credential, scope, appointment/technical-manager relationship and lawful delegation; evidence issuer, verification method, effective dates, expiry, suspension/revocation and source freshness; required approval, reason, audit evidence and applicable privacy constraints.
+
+Separate outcomes are required for allowed, denied, evidence missing, evidence expired, evidence revoked, scope mismatch, classification unknown, policy unreviewed and manual review required. Unknown, stale or contradictory evidence fails closed for the dependent regulated action. The decision and evidence references are persisted with the command; a later policy change does not rewrite the historical decision but must be re-evaluated before a new or delayed consequential transition.
+
+The policy must not require professional credentials for account registration, sign-in, ordinary membership or unrelated private management functions. It must not infer professional authority from workspace ownership, a manager title in Pharmalink, a subscription role or a generic permission. Establishment licence and professional credential are distinct, and a professional credential does not alone prove appointment to a specific establishment or branch.
+
+Do not ship an implementation-time default for an unresolved legal question. The launch policy registry must contain an explicit reviewed decision for each enabled action/product/establishment/jurisdiction combination, including explicit no-evidence-required decisions for ordinary non-regulated actions where supported. Missing matrix coverage means the regulated action is disabled.
+
+See Specification 09 §6.3 for the evidence baseline and Specification 29 for runtime enforcement.
