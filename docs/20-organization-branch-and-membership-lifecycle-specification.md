@@ -483,6 +483,8 @@ Historical source records retain actor IDs and event provenance. If a person lat
 - Legal holds and retention obligations survive closure, but expired retention triggers eligible deletion/anonymization.
 - Branch/entity changes do not rewrite old transaction scope or provenance.
 - A departed identity cannot be reused or acquire permissions through stale invitation, cache, offline queue, or device state.
+- A person-level account closure resolves all tenant memberships and credentials without deleting tenant-owned business facts; a tenant administrator cannot close the global account or inspect unrelated memberships.
+- Branch-only restriction and closure cannot widen into tenant suspension without a separate authorized decision; tenant suspension cannot be inferred from a branch status or subscription event.
 ## 18. Membership and grant revocation execution contract
 
 Membership suspension/revocation, role/grant reduction, branch-scope removal, device/session revocation, and organization suspension are authoritative security-state changes. Each change must atomically advance the relevant membership/grant/security version and create durable invalidation/audit intent. The change must identify its initiator, target, effective time, reason, scope, approvals, and resulting version.
