@@ -274,3 +274,13 @@ Automated tests must prove:
 12. Which import formats and existing pharmacy catalogues must be supported?
 
 Resolve source access and licensing before building a catalogue ingestion pipeline. Do not seed production with invented medicine records or present unverified catalogue content as authoritative.
+
+## 16. Regulatory classification and publication boundary
+
+Canonical product identity is not regulatory classification. A successful name, ingredient, strength, dosage-form or barcode match must never automatically establish registration status, prescription category, OTC eligibility, controlled/restricted status, establishment eligibility, dispensing authority or advertising permission.
+
+Maintain separate, versioned regulatory-classification evidence with source instrument/list, jurisdiction, product/pack scope, effective date, expiry/review date, status, reviewer and provenance. Classification states must include unknown/unverified and disputed; those states cannot be silently treated as unrestricted.
+
+Private catalogue records may support internal administrative identification within the approved release. Public product publication, price/availability display, promotional content, sponsored placement and product-specific claims require a separate channel/audience/product policy decision. The EFDA advertising guideline covers web-based and electronic channels; calling an output a catalogue or availability signal does not by itself resolve whether it is advertising or promotion.
+
+The OTC list contemplated by Article 36(4), product registration sources, controlled/restricted classifications, applicable regional rules and authoritative CES 362/363 standards must be confirmed before building an allowlist. Do not seed legal classification from an unofficial list, product name, model inference or stale cached record. See Specification 09 §6.3.
