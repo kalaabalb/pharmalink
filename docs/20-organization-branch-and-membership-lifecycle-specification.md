@@ -538,7 +538,7 @@ Workers and support processes must use their own scoped identities and revalidat
 Acceptance tests must include concurrent membership revocation versus commit, one-tenant revocation with another tenant membership preserved, active session and subscription invalidation, pending approval revalidation, worker retry and offline command after revocation, support-grant expiry, and restore where revocation occurred after the selected backup.
 
 
-## 14. Workspace control, legal authority, and data-transfer authority
+## 19. Workspace control, legal authority, and data-transfer authority
 
 The customer workspace owner is the accountable controller of Pharmalink workspace settings and membership decisions only to the extent granted by the customer agreement and applicable law. That role is not a universal legal-representative, establishment-licence, data-controller, employee-data, supplier-data, patient-data, or third-party disclosure authority. The person who pays the subscription is not automatically authorized to disclose all records stored in the workspace.
 
