@@ -45,6 +45,8 @@ Before launch, define measurable objectives and alert thresholds for critical jo
 
 Each alert must state severity, trigger, owner, acknowledgement expectation, escalation, user impact, and runbook. Tune alerts to avoid alert fatigue. Set service objectives only after representative load, network, device, cost, and pilot evidence. Do not claim an SLA unless contractually approved and measurable.
 
+Each production objective must use the versioned decision record and reproducible SLI definition required by [Specification 11 §12.1](11-nonfunctional-requirements-and-release-gates.md). The objective ID/version, service scope, measurement window, target, alert thresholds, owner, runbook, recovery evidence, and approval state must agree across both specifications. Operational dashboards must expose unknown or missing telemetry as unknown, not healthy. Define recovery objectives by data class and prove them through measured restore exercises; do not infer RTO/RPO from backup-job success.
+
 ## 7. Incident severity and command
 
 Define a severity model before production:
