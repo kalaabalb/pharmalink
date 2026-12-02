@@ -67,6 +67,21 @@ Avoid using “pending verification” as a global state that blocks every capab
 
 A state transition must record actor/system, time, reason, scope, prior state, new state, policy/version, notification, and appeal or review path where applicable.
 
+### 3.1 Restriction scope and authority hierarchy
+
+Every restriction is recorded against one explicit subject and scope: person account, one tenant membership, one branch assignment, one branch capability, one tenant capability, one service entitlement, one public projection, or a platform-wide service boundary. These scopes are not interchangeable and do not cascade by default.
+
+- **Person/account security lock:** controls authentication to the person's identity across tenants. It is owned by identity/security operations and must not be used as a substitute for a tenant membership decision.
+- **Tenant membership restriction/revocation:** controls one person's ability to act for one customer organization. It does not close the person's account or affect their unrelated memberships.
+- **Branch assignment restriction:** removes access to one branch's resources while preserving other authorized branches and tenant-wide records explicitly granted.
+- **Branch operational restriction/closure:** limits branch operations under the branch lifecycle; it does not automatically suspend the tenant or erase historical records.
+- **Tenant capability restriction/suspension:** limits named tenant capabilities under a separately authorized platform/legal/security decision. It must not automatically disable unrelated tenants, delete data, or remove memberships.
+- **Entitlement restriction:** applies the named software capability changes under the service agreement; it is not a security or legal finding.
+- **Platform service restriction:** controls a platform-level service or security boundary and must not be represented as a customer-specific legal determination.
+
+A restriction decision records the authority, evidence, subject ID, tenant/branch scope, capability set, start/effective time, expiry/review trigger, notification/appeal route, permitted continuity actions, and security/policy version. If a broader scope is necessary, it requires its own authority and explicit decision; the system must not infer it from a narrower restriction.
+
+
 ## 4. Organization onboarding workflow
 
 1. A person creates an account or signs in using an approved authentication method.
@@ -332,11 +347,30 @@ Every restriction is a versioned decision against a named capability or security
 | Legal/regulatory direction | Designated legal/compliance authority | Apply the direction's exact subject, jurisdiction, capability and duration | No broader restriction than the documented direction supports |
 | Abuse or platform-policy breach | Designated policy reviewer | Restrict the proven affected capability/content and preserve review/appeal | No automatic deletion of source business records or unrelated tenant access |
 
-A platform-wide or tenant-wide suspension is an exceptional, separately justified decision. It requires an identified authority and evidence basis, explicit scope, effective time, review/expiry condition, customer notice where lawful and safe, and an appeal or reconsideration route. Where immediate containment is necessary, record why prior notice/approval was not feasible and require independent retrospective review. Do not use a broad tenant suspension to enforce a subscription debt.
+A platform-wide or tenant-wide suspension is an exceptional, separately justified decision. It must be distinguished from branch-only operational closure and person-only account security lock; neither narrower decision authorizes a tenant-wide suspension, and a tenant-wide suspension does not automatically close every person account or other tenant membership. It requires an identified authority and evidence basis, explicit scope, effective time, review/expiry condition, customer notice where lawful and safe, and an appeal or reconsideration route. Where immediate containment is necessary, record why prior notice/approval was not feasible and require independent retrospective review. Do not use a broad tenant suspension to enforce a subscription debt.
 
 A security restriction may temporarily limit access to protect data, but the decision must separately define who can retrieve/export lawful records, how customer identity is verified, whether access is read-only, and how a safe recovery route works. Do not promise unrestricted export during an active compromise or legal prohibition; equally, do not use the exception to deny access indefinitely without review and recorded authority.
 
-### 11.2 Tenant offboarding and data-disposition lifecycle
+
+### 11.2 Person account closure and global identity deletion boundary
+
+Account closure is a person-level identity operation, not a tenant-owned data deletion command. A request must establish the requester's identity and authority, distinguish voluntary account closure from security lock, and determine whether active memberships, delegated grants, pending invitations, recovery methods, devices, personal profile data, and platform-held verification/support data exist across all tenants.
+
+Execution must disable authentication and revoke sessions, refresh tokens, device credentials, recovery tokens, personal API credentials, and pending login challenges. Every active tenant membership and delegated grant must be explicitly revoked or placed into a narrowly justified, time-bounded lawful/security exception; the account cannot remain usable through a surviving tenant session. Notify affected tenant owners only to the extent necessary and lawful, without disclosing unrelated tenant membership details to another tenant.
+
+Account closure does not cascade-delete sales, stock movements, financial records, audit evidence, or another person's data. Preserve the minimum stable actor reference and legally required provenance; remove or pseudonymize personal fields only under the approved Specification 22 record-class decision. Do not transfer the departing person's identity, credentials, or approvals to another staff member. Open tasks and approvals are explicitly reassigned or cancelled under their owning workflows, preserving the original requester/actor.
+
+A tenant owner or manager can revoke that person's membership in their own tenant but cannot close the global account, inspect unrelated memberships, or force deletion of platform identity data. Conversely, a global account closure does not authorize a tenant owner to delete records owned by the pharmacy or other staff. Re-registration creates or recovers an identity only through the approved identity proofing and duplicate-account policy; it does not silently restore former memberships, grants, devices, or public participation.
+
+### 11.3 Platform administrator authority boundary
+
+Platform administrators may manage platform configuration, approved entitlement decisions, organization capability restrictions, verification workflow assignment, and service health within their designated permissions. Those capabilities do not grant general access to customer business records.
+
+Platform-level restriction commands must be metadata/control-plane operations by default: identify the organization and named capability, record the authority/evidence/reason/review route, and apply the scoped restriction. They must not return underlying pharmacy records, customer financial details, prescription/dispensing information, attachments, or export artifacts.
+
+Any exceptional tenant-data access remains governed by the independent support or break-glass grant: exact tenant, resources, actions, purpose, operator, approver, expiry, read-only default, audit, and revocation. A platform administrator cannot self-issue or self-approve that grant, impersonate a customer as a way around it, or use organization restriction to conceal, modify, or destroy customer records. Customer data portability and lawful record retrieval remain available through separately authorized export/continuity workflows unless a specific, documented legal/security restriction prevents the exact action.
+
+### 11.4 Tenant offboarding and data-disposition lifecycle
 
 Treat the customer service relationship and the data-disposition process as separate coordinated lifecycles:
 
