@@ -36,23 +36,6 @@ Every authoritative state transition must be a server-side command with the foll
 9. **Result:** durable aggregate version and command outcome, safe to retrieve after a timeout.
 10. **Failure behavior:** no partial authoritative transition; return a stable error or a durable pending/reconciliation state where an external side effect makes the outcome uncertain.
 
-### 2.3 Command idempotency identity, payload binding, and result recovery
-
-Idempotency is an enforced database/API contract, not merely a client convention or a test label.
-
-- **Scope:** each key is unique within a documented command namespace and authenticated tenant (or explicit platform/system scope), with the aggregate/resource scope included where appropriate. The operation namespace must prevent a key used for one command type from accidentally suppressing a different command. Anonymous/global keys are not permitted for tenant business commands.
-- **Identity:** clients generate a stable key for one intended command and reuse it unchanged for retries of that command. The server binds the key to the authenticated principal/scope, operation identifier, target aggregate, and canonical request-payload fingerprint. The server must not trust a client-supplied tenant, actor, or fingerprint as authoritative.
-- **Payload conflict:** reuse of the same scoped key with a different operation, aggregate, or payload is a conflict, not a retry. Return a stable conflict response; do not execute either a second effect or silently return the earlier result as though it matched.
-- **Atomic registration:** key/fingerprint registration, authoritative transition, stored command outcome, and outbox writes must share the transaction when all are internal database effects. Enforce uniqueness with database constraints so concurrent duplicate requests cannot both execute. If a provider side effect is outside the transaction, persist the durable attempt identity before dispatch and reconcile uncertain provider outcomes using that identity.
-- **Concurrent retries:** a retry racing the original command must either wait for/resolve the original durable result or receive a defined in-progress/unknown response with a retrieval path. It must not start another execution.
-- **Outcome retrieval:** a client can query a scoped command-result endpoint using the original key/command reference. Retrieval rechecks caller access to the result; the response is bounded and does not expose sensitive payloads or records outside the current authorization scope.
-- **Retention:** idempotency records and provider attempt references must survive for at least the maximum retry, reconciliation, dispute, and recovery horizon defined for the command class. Expiry must not allow a still-reconcilable external effect to be repeated. The horizon is a policy/configuration decision recorded per command class, not a universal short TTL.
-- **Key reuse after retention:** if records are eligible for archival/expiry, an operation-specific policy must ensure that old references cannot cause a duplicate effect after the active idempotency record is removed. Financial/provider-facing commands require a durable reference or other uniqueness guard beyond a transient cache.
-- **Response consistency:** return the original durable outcome (or its current safely disclosed status) for a matching retry. Do not generate a new receipt number, stock movement, payment attempt, refund, approval, or external request merely because the response is being replayed.
-- **Security:** keys are not credentials and must not grant access to command results. Result lookup requires fresh authorization, scope checks, and appropriate audit.
-
-Required tests include concurrent same-key/same-payload requests, same key with different payload, key collision across command namespaces, tenant/principal scope isolation, retry while original is processing, outcome retrieval after response loss, retention/archival boundaries, and provider ambiguity after dispatch.
-
 ### 2.1 Transition classes
 
 - **Ordinary transition:** allowed under current state, permission, and business guards.
@@ -73,6 +56,23 @@ Required tests include concurrent same-key/same-payload requests, same key with 
 - Replaying an event as a new business command.
 - Granting a permission or professional credential because a user has a particular job title.
 - Treating establishment evidence, individual professional credentials, account identity, and platform entitlement as interchangeable.
+
+### 2.3 Command idempotency identity, payload binding, and result recovery
+
+Idempotency is an enforced database/API contract, not merely a client convention or a test label.
+
+- **Scope:** each key is unique within a documented command namespace and authenticated tenant (or explicit platform/system scope), with the aggregate/resource scope included where appropriate. The operation namespace must prevent a key used for one command type from accidentally suppressing a different command. Anonymous/global keys are not permitted for tenant business commands.
+- **Identity:** clients generate a stable key for one intended command and reuse it unchanged for retries of that command. The server binds the key to the authenticated principal/scope, operation identifier, target aggregate, and canonical request-payload fingerprint. The server must not trust a client-supplied tenant, actor, or fingerprint as authoritative.
+- **Payload conflict:** reuse of the same scoped key with a different operation, aggregate, or payload is a conflict, not a retry. Return a stable conflict response; do not execute either a second effect or silently return the earlier result as though it matched.
+- **Atomic registration:** key/fingerprint registration, authoritative transition, stored command outcome, and outbox writes must share the transaction when all are internal database effects. Enforce uniqueness with database constraints so concurrent duplicate requests cannot both execute. If a provider side effect is outside the transaction, persist the durable attempt identity before dispatch and reconcile uncertain provider outcomes using that identity.
+- **Concurrent retries:** a retry racing the original command must either wait for/resolve the original durable result or receive a defined in-progress/unknown response with a retrieval path. It must not start another execution.
+- **Outcome retrieval:** a client can query a scoped command-result endpoint using the original key/command reference. Retrieval rechecks caller access to the result; the response is bounded and does not expose sensitive payloads or records outside the current authorization scope.
+- **Retention:** idempotency records and provider attempt references must survive for at least the maximum retry, reconciliation, dispute, and recovery horizon defined for the command class. Expiry must not allow a still-reconcilable external effect to be repeated. The horizon is a policy/configuration decision recorded per command class, not a universal short TTL.
+- **Key reuse after retention:** if records are eligible for archival/expiry, an operation-specific policy must ensure that old references cannot cause a duplicate effect after the active idempotency record is removed. Financial/provider-facing commands require a durable reference or other uniqueness guard beyond a transient cache.
+- **Response consistency:** return the original durable outcome (or its current safely disclosed status) for a matching retry. Do not generate a new receipt number, stock movement, payment attempt, refund, approval, or external request merely because the response is being replayed.
+- **Security:** keys are not credentials and must not grant access to command results. Result lookup requires fresh authorization, scope checks, and appropriate audit.
+
+Required tests include concurrent same-key/same-payload requests, same key with different payload, key collision across command namespaces, tenant/principal scope isolation, retry while original is processing, outcome retrieval after response loss, retention/archival boundaries, and provider ambiguity after dispatch.
 
 ### 2.4 Durable-record lifecycle, dependencies, and deletion
 
