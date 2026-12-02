@@ -244,4 +244,22 @@ Cross-module orchestration must not overwrite actor attribution when invoking an
 
 A correction, reversal, replay, migration, or recovery operation creates new linked provenance. It never edits the original audit event or changes the original actor, branch, effective time, or source fact. A replay that re-delivers an existing committed event must not create a second success audit outcome for the same source transition; any replay attempt or operator intervention is separately attributable.
 
+
+### 15.1 Cross-module audit and ownership acceptance tests
+
+The following tests apply to every enabled cross-module command, regardless of domain:
+
+1. **Single write authority:** an orchestrator cannot mutate another module's authoritative persistence directly; the owning module accepts or rejects the command through its declared interface, and the decision is attributable to the initiating request.
+2. **Atomic local evidence:** when authoritative state, idempotency result, audit success record, and outbox intent share one database boundary, forced rollback leaves none committed; a successful commit leaves all required records linked.
+3. **No best-effort audit:** if required audit persistence or its proven durable handoff is unavailable, a high-impact transition does not report success or commit without its required evidence.
+4. **Unknown client outcome:** a timeout after commit is resolved by the original command identity and returns the original result and provenance without creating a second business fact, success audit outcome, or event.
+5. **Actor lineage preservation:** internal orchestration and worker execution retain the initiating actor, effective service identity, approval/delegation references, tenant/branch scope, and correlation/causation chain; no worker inherits human grants.
+6. **Append-only correction:** correction, reversal, migration, replay, and recovery append linked evidence; none edits the original audit fact or changes its original actor, scope, or recorded time.
+7. **Replay idempotency:** re-delivery of a committed event does not create another success audit outcome or repeat a consumer side effect; replay-attempt evidence remains separately attributable.
+8. **Audit access accountability:** attempts to read, search, or export audit evidence are independently authorized, scoped, minimized, and recorded; ordinary application and tenant roles cannot alter audit evidence.
+9. **Recovery integrity:** restore preserves audit identity and source links, detects missing sequence ranges or integrity failures, and does not resume affected high-impact workflows while evidence completeness is uncertain.
+10. **Cross-tenant negative case:** a valid command, audit reference, event ID, or correlation ID from one tenant cannot be used to discover or retrieve another tenant's business or audit records.
+
+Each operation's traceability row must point to the applicable test IDs and identify any test that is not applicable with a reason. A generic shared test suite does not replace operation-specific proof of ownership, scope, atomicity, and actor lineage.
+
 Before a workflow is enabled, its transaction map and operation contract must identify the audit event type, mandatory provenance fields, success/denial behavior, local atomicity mechanism, retention classification, authorized readers, and tests for rollback, timeout, retry, correction, and restore. If the implementation cannot guarantee complete provenance for a high-impact transition, that transition is not release-ready.
