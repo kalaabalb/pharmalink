@@ -817,6 +817,26 @@ Before the first production schema is approved, attach or link:
 
 This evidence gate is a prerequisite to schema lock and production migration design. It does not require choosing a database vendor prematurely, and it does not approve any unresolved first-release workflow or accounting/legal policy.
 
+
+### 5.8.1 Schema-lock registry completeness and negative tests
+
+The schema-lock evidence package must include a machine-reviewable registry export, not only narrative descriptions or an ER diagram. The export must be versioned and reconciled against migrations, ORM/model metadata, object-storage metadata definitions, event schemas, queue/job payload schemas, API operation inventory, export manifests, and the privacy data inventory. The reconciliation process must report both missing registry rows and stale/orphaned registry rows.
+
+The following checks are blocking:
+
+1. **Physical object coverage:** every persistent table, view/materialized view, object metadata type, durable queue record, event/inbox/outbox record, idempotency record, export dataset, and audit record is mapped to an owner, source status, classification, scope and lifecycle. Ephemeral in-memory values may be excluded only when their non-persistence is evidenced.
+2. **Single write owner:** each authoritative record family has exactly one accountable write-owning module. Read models, caches, exports and replicas identify their source owner and cannot become independent write authorities.
+3. **Scope enforcement:** each tenant- or branch-owned record identifies its authoritative scope key and concrete enforcement point. Composite foreign keys, uniqueness constraints, row policies or equivalent controls are tested; a client-supplied tenant/branch value is never accepted as authority.
+4. **Purpose and classification coverage:** each personal, confidential, security-restricted or public record has an approved purpose/classification, authorized reader set, retention class and export rule. Missing classification is a blocker, not an implicit internal/public default.
+5. **Lifecycle completeness:** every durable authoritative record family has creation, activation, terminal-state, correction, retention, deletion/restriction, legal-hold and restore semantics, or an explicit disabled/exception state where policy remains unresolved.
+6. **Derived-data lineage:** each projection, cache, index, search document, analytics extract and stored artifact identifies its source, tenant/branch scope, freshness/rebuild behavior, deletion/restriction propagation and restore treatment.
+7. **Migration and recovery parity:** schema migrations, backup manifests and restore inventories preserve registry IDs and versions. A restore or migration that introduces an unmapped physical object cannot be promoted to service.
+8. **Evidence freshness:** each registry row links to current enforcement and test evidence for the deployed schema version. Evidence from an older schema, policy version or test fixture cannot silently satisfy the current gate.
+
+The schema-lock review must execute a negative-diff report after each schema-affecting change. New or altered physical objects without matching registry updates fail CI and block migration approval. Removal of a physical object requires proof that dependent records, retention obligations, export compatibility, recovery manifests and historical references have been handled.
+
+These checks validate platform-wide data ownership and privacy engineering. They do not authorize implementation of a capability whose separate product, legal, safety or first-release approval remains unresolved.
+
 ## 6. Transactional outbox, event delivery, and realtime
 
 - The domain transaction writes its authoritative facts and outbox rows atomically.
