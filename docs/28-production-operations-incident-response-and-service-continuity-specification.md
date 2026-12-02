@@ -227,3 +227,19 @@ Use this runbook for tenant continuity exports, branch exports, accounting/recor
 10. Close the runbook only when every required source, delivery, destination and reconciliation work item has a verified terminal outcome or a documented lawful exception with owner and review date.
 
 Abort or hold the affected dataset if authority is disputed, recipient identity cannot be verified, checksums or counts mismatch, the snapshot boundary is unprovable, schema mapping changes materially, cross-tenant/branch references appear, or a required legal/privacy decision is missing. Preserve evidence and the existing access boundary; do not resolve a failed transfer through direct database reparenting or manual file delivery.
+
+
+## 21. Personal-data location and cross-border transfer runbook
+
+Before enabling a hosting region, provider, support tool, analytics destination, messaging integration, backup tier, disaster-recovery site or export staging location that may store or process locally collected/obtained personal data:
+
+1. Identify the data classes, purposes, data subjects, controller/processor roles and source collection location.
+2. Identify every storage and processing location, including primary/replica/object/backup/log/index/support/telemetry/export/temporary copies, provider subprocessors, key custody and remote access.
+3. Apply the Article 22(1) Ethiopia storage requirement to locally collected/obtained personal data. Do not approve a foreign storage location on the basis of a local primary database alone.
+4. Assess any third-party jurisdiction processing/transfer under Articles 18–21, including applicable transfer route, protection level, safeguards, onward transfer and Authority conditions.
+5. If sensitive personal data would be transferred cross-border, verify prior Authority approval required by Article 22(3) before enabling the path.
+6. Record the legal/privacy review, exact source clauses, Authority decision/approval where required, provider contract, region configuration, technical evidence, effective date, expiry/review date and accountable approver.
+7. Test failover, backup restore, support access, retry, telemetry and export paths to ensure they cannot route the data through an unapproved location.
+8. Monitor provider/subprocessor or region changes. A provider's silent region change, new subprocessor or backup relocation triggers review and may require immediate suspension of the affected data flow.
+
+If location, transfer basis, provider custody or required approval cannot be established, block the affected personal-data flow and keep the relevant integration/capability disabled. Do not block unrelated local private management that does not depend on that flow. Preserve evidence and escalate to the privacy/legal owner; do not make an unsupported compliance claim.
