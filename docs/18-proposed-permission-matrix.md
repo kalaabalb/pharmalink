@@ -123,7 +123,7 @@ A person may hold multiple roles. The effective permission set is the union of e
 | support.case.create | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Case-scoped |
 | support.tenant_data.access | No default | No | No | No | No | No | No | No | No default | No standing grant; independently approved, case/incident-bound, exact tenant/resource/action scope, read-only by default, re-authenticated, short-lived, audited and automatically revoked; requester cannot approve own access |
 | platform.organization.restrict | No | No | No | No | No | No | No | No | Designated platform policy admin | Restrict/suspend a defined organization capability with reason and review path |
-| platform.entitlement.manage | No | No | No | No | No | No | No | No | Designated platform entitlement admin | Manage software entitlement only; not legal authorization |
+| platform.entitlement.manage | No | No | No | No | No | No | No | No | Designated platform entitlement admin | Manage versioned software agreement/entitlement only; cannot decide professional/establishment evidence, customer ownership, tenant-data access, or legal restrictions |
 | platform.security.admin | No | No | No | No | No | No | No | No | Designated security admin | Separate privileged platform role |
 | platform.break_glass.activate | No | No | No | No | No | No | No | No | Designated incident commander under security policy | Active incident only; separate from support grant; exact incident/tenant/resource/action scope, shortest expiry, immediate alert, immutable operator identity, independent post-use review; no ownership transfer or policy bypass |
 
