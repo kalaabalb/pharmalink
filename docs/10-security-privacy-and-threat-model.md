@@ -91,6 +91,7 @@ Collect only fields necessary for an approved purpose. Patient/customer health r
 - Separate production, staging, and development credentials and datasets.
 - Do not use real customer or patient data in development or test environments unless a specific lawful and approved process exists.
 - Apply least privilege to service identities and integration credentials.
+- Apply the service-identity inventory, environment separation, short-lived credential preference, rotation/revocation procedure, redaction tests, and production release gate in Specification 28 §24. Each non-human principal must have an accountable owner, exact workload/environment scope, documented credential lifecycle, and tested revocation path.
 - Maintain dependency and vulnerability review.
 
 ## 8. Audit and monitoring
