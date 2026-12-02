@@ -324,3 +324,16 @@ No payment provider, tax treatment, regulated dispensing workflow, or public com
 ## 15. Cross-module transition alignment
 
 The shared sale, payment, return, refund, cash-session, and recovery transition contract is defined in [Specification 30](30-workflow-state-transition-and-recovery-contract.md). The sale and payment state machines remain separate. Method-specific payment ordering is not approved until the open decisions in this document are resolved.
+
+## 16. POS transaction versus regulated dispensing
+
+The POS lifecycle is a commercial/financial record and must not be treated as a universal dispensing workflow. Article 36 of Proclamation 1112/2019 establishes a separate professional dispensing boundary, prescription/OTC conditions and patient-information duties.
+
+- Cashier identity and POS permission do not prove professional dispensing authority.
+- Sale commit, payment confirmation, stock allocation, dispensing, counselling and physical handover remain distinct facts.
+- A sale may not emit a dispensing-completed event or professional attestation unless the separately approved dispensing workflow has been executed by an eligible actor under current policy.
+- Prescription capture and patient-linked information remain disabled until legal and privacy approval, including applicable Article 36 and Personal Data Protection Proclamation requirements.
+- Product category, establishment class, jurisdiction, professional scope and appointment/delegation must be evaluated for the exact regulated act.
+- Unknown product classification or missing/expired/revoked evidence blocks the regulated act, not ordinary POS functions independently approved for release.
+
+The first-release POS product-category allowlist and separate dispensing action policy are release gates. See Specification 09 §6.3 and Specification 25 §10.
