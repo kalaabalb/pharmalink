@@ -123,7 +123,7 @@ A commercial entitlement is not a data-ownership boundary. Subscription changes 
 - **Consumer inbox/deduplication record:** processed event identity and outcome.
 - **Audit record:** actor/system identity, action, scope, target, time, outcome, reason, and relevant before/after references.
 
-Domain events and audit records serve different purposes. Events communicate state changes; audit records provide a controlled accountability trail. Do not assume an event bus is a permanent audit archive.
+Domain events and audit records serve different purposes. Events communicate state changes; audit records provide a controlled accountability trail. Do not assume an event bus is a permanent audit archive. Before schema lock, their separate physical records and the related outbox, delivery, inbox, attachment, export, and recovery artifacts must be covered by [Specification 29 §5.6.4](29-application-architecture-api-database-and-deployment-contract.md).
 
 ## 10. Data ownership and access
 
