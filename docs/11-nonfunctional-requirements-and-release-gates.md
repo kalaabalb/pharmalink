@@ -117,6 +117,8 @@ The operating model, ownership register, alerting, severity model, support-acces
 
 ## 12. Numeric targets still open
 
+The cross-cutting ownership and closure status for service objectives, capacity assumptions, and recovery targets is tracked as DQ-006 in [Specification 04 §9](04-risks-and-open-questions.md). This section remains authoritative for the measurement and approval evidence; the register does not supply or imply numeric targets.
+
 Do not invent service-level objectives. Establish targets after user research, representative device/network measurements, architecture evaluation, and cost analysis. At minimum, set:
 - p50/p95/p99 latency for critical journeys;
 - event delivery and replay objectives;
