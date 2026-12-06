@@ -156,6 +156,8 @@ Developers may propose options and document trade-offs, but must not invent comm
 
 ## 9. Definition of first-release readiness
 
+Material product, commercial, operational, privacy, and legal decisions must follow the status, evidence, ownership, and change-control lifecycle in [Specification 03 §4.1](03-principles-and-decisions.md). A proposed default or developer recommendation is not an approved release decision. The release record must identify which decisions are approved and which capabilities remain deferred behind enforceable exclusions.
+
 The release candidate is ready for implementation only when:
 - its scope is approved and every excluded feature is explicitly disabled;
 - each included journey has complete, cross-consistent specifications;
