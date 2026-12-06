@@ -695,16 +695,19 @@ For each physical table, durable object metadata type, projection, queue payload
 | Registry ID and physical name | Stable design ID and exact table/object/topic/dataset name |
 | Record family and owner | Family from §5.6.1; one accountable write-owning module |
 | Scope key | Person, tenant, branch, platform, public, or explicitly composite scope; identify authoritative key columns/relationship |
-| Classification and purpose | Internal/confidential/personal/sensitive/security-restricted plus approved processing purpose |
+| Classification and purpose | Internal/confidential/personal/sensitive/security-restricted classification plus approved processing purpose and policy reference |
+| Accountability allocation | Controller/processor or other applicable accountable-party role for this processing purpose, responsible owner, approval/evidence reference, and any provider/subprocessor boundary; do not infer legal roles from technical ownership |
 | Source status | Authoritative, append-only evidence, projection, cache, archive, or temporary artifact |
 | Aggregate/version | Aggregate root, version strategy, idempotency and concurrency identity where relevant |
 | Write/read contract | Sole write command/interface, permitted readers, service roles, and prohibited direct writes |
 | Integrity constraints | Foreign keys, composite tenant/branch constraints, uniqueness, check constraints, indexes, and enforcement test IDs |
-| Lifecycle | Retention class, legal hold, deletion/anonymization, export eligibility, backup/restore behavior |
-| Events and projections | Emitted event, schema version, consumers, cursor/rebuild/reconciliation rule |
-| Verification evidence | Positive/negative test IDs, migration evidence, reviewer, decision date, unresolved issue and owner |
+| Retention schedule binding | Retention class plus approved schedule ID/version, computable trigger, unresolved/approved state, and applicable hold authority; do not invent a duration |
+| Copy lineage and location | Stable copy/object identity, source registry ID/version, derived/replicated status, provider/subprocessor where applicable, physical storage location and access/transfer policy reference |
+| Lifecycle and end-of-life | Legal-hold scope/status, deletion or anonymization method, export eligibility, processor confirmation requirement, backup-expiry tier, restore tombstone/reconciliation rule, and completion evidence |
+| Events and projections | Emitted event, schema version, consumers, cursor/rebuild/reconciliation rule, source lineage and privacy-control version |
+| Verification evidence | Positive/negative test IDs, migration and restore evidence, reviewer, decision date, unresolved issue and accountable owner |
 
-A registry row is not complete if it says only “tenant scoped”, “secure”, “audited”, or “validated by application”. It must name the actual scope key/relationship and the concrete enforcement point. Every physical foreign-key relationship between tenant-owned records must prove tenant consistency; every branch relationship must prove branch-to-tenant consistency. Every projection and artifact must preserve source scope and classification. A table without an owner, an object without an access policy, or an event/job without a tenant-scope rule blocks schema lock.
+A registry row is not complete if it says only “tenant scoped”, “secure”, “audited”, or “validated by application”. It must name the actual scope key/relationship and the concrete enforcement point. Every physical foreign-key relationship between tenant-owned records must prove tenant consistency; every branch relationship must prove branch-to-tenant consistency. Every projection and artifact must preserve source scope and classification. A table without an owner, an object without an access policy, or an event/job without a tenant-scope rule blocks schema lock. A record or copy is also incomplete if its retention schedule ID/version, accountable controller/processor allocation, source-copy lineage, applicable location/transfer policy, or restore/deletion treatment is absent. Where a schedule or legal role is unresolved, record that state and the accountable reviewer explicitly; the unresolved item blocks only the affected schema or data path, which must remain disabled or isolated until approved. A provider-held or recipient-held copy must identify the party controlling it and the available confirmation/exception path; do not represent an unavailable deletion API as verified deletion.
 
 ### 5.6.3 Durable-record lifecycle and dependency registry
 
@@ -722,7 +725,7 @@ For each authoritative aggregate and independently retained child record, the li
 | Correction path | Supported edit-before-commit rules; after-commit correction, cancellation, void, reversal, replacement, supersession, or compensation command; reason/evidence and original-record linkage |
 | Dependencies | Parent/child and peer relationships, cardinality, required/optional status, lifecycle preconditions, and behavior when either side is restricted, closed, reversed, or retained |
 | Deletion behavior | Whether physical deletion is permitted at all; logical deactivation, anonymization, unlinking, tombstone, or legal-hold behavior; prohibited cascade effects |
-| Retention and archive | Retention class and trigger, legal-hold owner, archive eligibility, minimum/maximum period after review, purge authorization, and evidence of completion |
+| Retention and archive | Retention class, approved schedule ID/version, computable trigger, legal-hold owner/scope, archive eligibility, minimum/maximum period only after review, purge authorization, processor/recipient confirmation where applicable, backup expiry tier, restore tombstone/reconciliation rule, and evidence of completion |
 | Projection and artifact behavior | Projection invalidation/rebuild, search/cache removal, attachment/export handling, and whether historical snapshots remain reproducible |
 | Tenant/branch closure | What new work is blocked, what in-flight work must resolve, what history remains readable/exportable, and who may access it |
 | Migration and restore | Stable identity mapping, source-version compatibility, tombstone/revocation reconciliation, dependency validation, and safe replay boundary |
@@ -834,6 +837,8 @@ The following checks are blocking:
 6. **Derived-data lineage:** each projection, cache, index, search document, analytics extract and stored artifact identifies its source, tenant/branch scope, freshness/rebuild behavior, deletion/restriction propagation and restore treatment.
 7. **Migration and recovery parity:** schema migrations, backup manifests and restore inventories preserve registry IDs and versions. A restore or migration that introduces an unmapped physical object cannot be promoted to service.
 8. **Evidence freshness:** each registry row links to current enforcement and test evidence for the deployed schema version. Evidence from an older schema, policy version or test fixture cannot silently satisfy the current gate.
+9. **Retention and accountability referential integrity:** every retained physical record and materially different copy resolves to an approved retention schedule ID/version and a purpose-specific controller/processor/accountability record, or is explicitly marked unresolved with the affected capability fenced. A class label without a schedule reference does not pass.
+10. **Copy, location, and recovery completeness:** every replica, provider-held copy, export artifact, cache/index generation, and backup object has source lineage, scope/classification, location/transfer policy where personal data is involved, lifecycle owner, expiry/deletion treatment, and restore reconciliation evidence. A source-record deletion result cannot be reported as complete while a required copy path remains unknown.
 
 The schema-lock review must execute a negative-diff report after each schema-affecting change. New or altered physical objects without matching registry updates fail CI and block migration approval. Removal of a physical object requires proof that dependent records, retention obligations, export compatibility, recovery manifests and historical references have been handled.
 
