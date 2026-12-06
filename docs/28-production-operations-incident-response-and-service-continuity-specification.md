@@ -310,7 +310,7 @@ Maintain runbooks for urgent account/session/device revocation, tenant membershi
 Monitor invalidation backlog, oldest unprocessed revocation, stale authorization-version rejection, active sessions beyond objective, stale workers, queued commands denied after revocation, and any protected operation attempted with an obsolete version. A missed objective or operation completed after effective revocation is a security incident requiring evidence preservation, scope assessment and corrective action. Restore procedures must apply post-backup revocations and verify them before reopening access or workers.
 
 
-## 20. Customer data portability and business-transfer runbook
+## 20A. Customer data portability and business-transfer runbook
 
 Use this runbook for tenant continuity exports, branch exports, accounting/records packages, personal-data responses, and migration/business-transfer packages. These are distinct profiles and must not be substituted for one another.
 
