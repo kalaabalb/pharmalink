@@ -79,7 +79,7 @@ A decision must record context, options, rationale, consequences, evidence and r
 
 ## 4.1 Decision status, approval, and change control
 
-Every decision that can change product scope, user rights, data handling, architecture, operational commitments, or release eligibility must have an explicit lifecycle. A statement in this document is not an approved implementation instruction merely because it is written here.
+Every decision that can change product scope, user rights, data handling, architecture, operational commitments, or release eligibility must have an explicit lifecycle. A statement in this document is not an approved implementation instruction merely because it is written here. The cross-cutting open-decision inventory and closure conditions are tracked in [Specification 04 §9](04-risks-and-open-questions.md); that register supplements, but does not replace, the individual decision records required here.
 
 Use these statuses consistently:
 
