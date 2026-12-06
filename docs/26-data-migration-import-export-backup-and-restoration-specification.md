@@ -164,10 +164,6 @@ A personal data access response uses the privacy-case workflow in Specification 
 
 Snapshot and reconciliation requirements are profile-specific. The manifest identifies the exact source cutoff/watermark, inclusion/exclusion rules, source-to-package counts, destination import outcomes where applicable, unresolved dependencies, and whether the result is a complete package for that declared profile. “Complete tenant export,” “complete branch export,” “personal data response,” and “migration completed” are not interchangeable claims.
 
-### 7.3 Source authority, destination acceptance, and transfer execution
-
-### 7.4 Personal-data portability request profile — Proclamation Article 32
-
 ## 8. Backup architecture and policy
 
 The production design must specify:
