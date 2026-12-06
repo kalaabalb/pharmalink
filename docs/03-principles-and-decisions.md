@@ -77,6 +77,38 @@ Select these from requirements and evidence, not habit or preference.
 
 A decision must record context, options, rationale, consequences, evidence and revisit conditions. If evidence is missing, label the item a hypothesis or open question.
 
+## 4.1 Decision status, approval, and change control
+
+Every decision that can change product scope, user rights, data handling, architecture, operational commitments, or release eligibility must have an explicit lifecycle. A statement in this document is not an approved implementation instruction merely because it is written here.
+
+Use these statuses consistently:
+
+- **Proposed:** an option or recommendation for review; it creates no implementation authority.
+- **Evidence pending:** the decision owner has identified the evidence or consultation required, but the evidence is incomplete.
+- **Approved:** the accountable decision owner has accepted the decision and its recorded consequences for the stated scope and effective version.
+- **Rejected:** the proposal was considered and is not to be implemented; retain the rationale to prevent it being reintroduced as an unresolved assumption.
+- **Superseded:** a later approved decision replaces it; preserve the prior decision and its effective interval for historical traceability.
+- **Deferred:** no decision is made yet; record the dependency, safe interim rule, owner, and condition for reconsideration.
+
+Each material decision record must identify:
+
+1. A stable decision ID and concise title.
+2. The problem, context, scope, and affected user or operational outcomes.
+3. The decision owner and the role authorized to approve it; these must not be inferred from the document author.
+4. Options considered, including the safe no-change/defer option where relevant.
+5. The selected outcome or explicit statement that no outcome has been selected.
+6. Evidence considered, its source and date, limitations, and any required specialist review.
+7. Consequences, trade-offs, risks, exclusions, and the safe interim behavior.
+8. Affected specifications, requirements, workflows, data classes, permissions, APIs, and release gates.
+9. Effective date/version, review trigger or date, and conditions that would invalidate or reopen the decision.
+10. Approval/rejection rationale and a link to the durable review record where one exists.
+
+An approval is bounded by the exact scope and evidence recorded. It does not automatically approve adjacent jurisdictions, user categories, data purposes, integrations, capabilities, or later policy versions. Legal, regulatory, privacy, accounting, security, and commercial decisions require the appropriately qualified or accountable reviewer; a developer's implementation choice cannot substitute for that approval.
+
+When an approved decision changes, create a new version or superseding decision rather than silently rewriting history. Update every affected specification and its acceptance criteria in the same review cycle. If the documents disagree, the affected capability remains blocked or follows its explicitly documented safe interim rule until the conflict is resolved.
+
+Before implementation readiness is declared, every decision that materially affects the selected release must be either approved with traceable evidence or explicitly deferred with an enforceable exclusion and accountable owner. A large list of proposed decisions is not equivalent to an approved product baseline.
+
 ## 5. Clarifying product decisions
 
 **P-16 — Platform access is not professional authorization.** Account registration and ordinary platform-management use do not require an individual professional licence. Professional verification is applied only to workflows, approvals, or claims that require it under the applicable rules.
