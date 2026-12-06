@@ -1035,7 +1035,7 @@ No technology below is approved solely by appearing in this document.
 | Hosting/region | Qualified providers and regions | Data protection, residency/transfer review, availability, latency, support, recovery and cost |
 | Client architecture | Responsive web/PWA; native/cross-platform mobile | Device constraints, offline needs, notifications, accessibility and support burden |
 
-A decision record must include context, options, evidence, trade-offs, decision owner, date, consequences, reversibility, and review trigger. Legal/data-location questions require qualified Ethiopian review; vendor marketing claims are not sufficient evidence.
+A decision record must include context, options, evidence, trade-offs, decision owner, date, consequences, reversibility, and review trigger. Apply the decision lifecycle and approval-status rules in [Specification 03 §4.1](03-principles-and-decisions.md); technology selection is not approved until the accountable owner records the required evidence and bounded approval. Legal/data-location questions require qualified Ethiopian review; vendor marketing claims are not sufficient evidence.
 
 ## 14. Implementation sequence after specification approval
 
