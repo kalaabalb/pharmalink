@@ -763,6 +763,40 @@ The following minimum transaction map is required for the first-release workflow
 
 If the chosen workflow is not included in the approved first release, its row is a future design constraint, not permission to implement it. If an operation cannot meet its stated atomic boundary in the selected architecture, the architecture or workflow must be redesigned before implementation; do not weaken the invariant by silently splitting authoritative writes.
 
+
+### 5.6.4 Mandatory coverage for shared infrastructure records and artifacts
+
+The physical registry must not represent the following materially different records as one generic “event”, “file”, “export”, or “backup” row. Create separate registry entries wherever authority, scope, classification, access, retention, provider boundary, or lifecycle differs. This is a coverage contract, not a presumption that every capability is enabled in the first release.
+
+| Record family | Minimum separate registry entries | Required ownership and lifecycle distinctions |
+|---|---|---|
+| Event delivery | Domain event envelope; outbox intent; delivery attempt; consumer inbox/deduplication outcome; dead-letter or quarantine record where implemented | Domain owner versus delivery infrastructure owner; source aggregate/version and tenant/branch scope; schema version; destination and consumer identity; idempotency key; retry/expiry policy; payload minimization; replay authorization; retention and terminal handling. An event bus or outbox is not automatically the audit archive. |
+| Audit and security evidence | Business audit fact; authentication/security event; privileged-access or break-glass evidence; audit search/export job and artifact where implemented | Platform-owned versus tenant-context evidence; immutable source authority; actor and effective service identity; target/scope; outcome/reason; correlation/causation; append-only correction; separately authorized readers; integrity verification; retention and access audit. Business events cannot substitute for audit evidence. |
+| Attachments and object storage | File/object metadata; object version; access grant/download token; thumbnail/preview/derived object; quarantine/scan result where implemented | Owning record/job and exact scope; metadata authority versus binary storage provider; object version and checksum; classification; upload/scan/availability state; access-grant expiry/revocation; source lineage; provider location; deletion and backup expiry; restore tombstone. Object keys and signed URLs are not authorization. |
+| Import/export | Import request/job; source upload; validation/rejection report; export request/job; immutable export manifest; generated artifact; download grant and delivery evidence | Requester/approver and recipient; exact tenant/branch/resource scope; purpose and format; source snapshot/version; inclusion/exclusion rules; artifact checksum/counts; expiry; revocation; partial/failure state; recipient/provider copies; audit; retention and deletion. A completed job is not proof of successful delivery or recipient deletion. |
+| Backup and recovery | Backup manifest; backup object/set; encryption/key reference; restore request/job; restored environment; reconciliation checkpoint/report; recovery exception | Operations/recovery ownership separate from tenant data ownership; source registry and release versions; recovery point and consistency boundary; location and access boundary; encryption/key custody; retention/expiry; integrity/freshness verification; restore isolation; post-restore privacy/access reconciliation; promotion approval and evidence. A successful backup job is not proof of a verified restore. |
+
+For every applicable row, the physical registry must identify:
+1. Stable registry ID, exact physical name/type, owner, scope key, source-of-truth status, and all parent/source references.
+2. Command or service allowed to create/change it, authorized readers, service identities, and database/storage/queue enforcement point.
+3. Data minimization, classification, processing purpose, accountability allocation, location, provider/subprocessor, and transfer-policy references where relevant.
+4. Retention schedule ID/version, trigger, hold behavior, expiry, deletion/recipient-confirmation boundary, and restore/tombstone treatment.
+5. Event/schema version, idempotency and concurrency identity, retry/replay policy, terminal/quarantine behavior, and observability evidence where applicable.
+6. Positive and negative tests for cross-tenant/branch access, stale grants, duplicate delivery, partial failure, revocation, deletion, and restore/replay; mark genuinely inapplicable tests with a reason.
+7. Dependencies and closure behavior so tenant closure, account closure, provider termination, or capability disablement cannot silently orphan artifacts or erase required evidence.
+
+**Hard coverage rule:** no schema lock for an enabled capability while any required physical record, object, payload, queue/dead-letter record, export dataset, audit evidence type, or backup/recovery artifact is absent from the registry. If a capability is deferred, record it as disabled and do not create production data paths for it. If a provider-held or recipient-held copy cannot be enumerated or verified, record the limitation and keep any claim of complete deletion or portability completion blocked.
+
+**Required acceptance tests:**
+1. Every deployed persistent table, object metadata type, event/queue payload, export dataset, and backup/recovery artifact maps to exactly one current registry ID and owner.
+2. Domain event, outbox, delivery attempt, inbox/deduplication and audit records cannot be collapsed into a single row when their authority, retention or access differs.
+3. A replayed event cannot repeat a consumer effect; a dead-letter replay requires current authorization, current scope and a recorded replay decision.
+4. An attachment or derived object cannot be read using a guessed object key or stale download grant, including after tenant/branch membership revocation.
+5. An export manifest cannot include records or attachments outside its immutable approved scope; download rechecks current grant, expiry and authorization.
+6. Backup/restore evidence identifies the exact source registry snapshot and release/migration versions; unknown object lineage prevents promotion.
+7. A restore cannot re-enable expired export grants, revoked credentials, deleted/restricted projections or stale access tokens.
+8. Tenant closure and capability disablement preserve required audit/recovery evidence while tracking outstanding artifact, provider-copy and expiry work as owned obligations.
+
 ### 5.7 Database constraint and concurrency checklist
 
 For each physical aggregate and relationship, schema review must identify the concrete database enforcement mechanism for the following applicable invariants:
