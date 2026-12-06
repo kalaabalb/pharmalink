@@ -81,6 +81,19 @@ Do not lock the architecture or regulated workflows until:
 5. The offline action matrix is approved.
 6. A first-release workflow set is selected and validated with real pharmacy operators.
 
+## 8. Cross-cutting access and continuity risks
+
+| Risk | Consequence | Required treatment |
+|---|---|---|
+| Establishment verification is incorrectly used as a universal platform gate | Legitimate management-only users are blocked; product policy is contradicted | Separate account, membership, management entitlement, establishment evidence, professional credential, and public-participation states |
+| A professional credential is required for ordinary staff accounts | Owners, cashiers, inventory staff, accountants, and other non-professional users cannot perform permitted work | Gate only the specific regulated action or claim that requires the credential |
+| A pending public review blocks private operations | A public-listing dispute or missing document interrupts pharmacy management | Separate public publication lifecycle from management-service lifecycle |
+| Disabling a listing deletes or hides operational source records | Loss of business history or inability to reconcile past activity | Public projections are reversible views; preserve authoritative private records and audit history |
+| Platform verification is presented as legal authorization | Users or the public misunderstand what Pharmalink has verified | Name the exact subject, evidence type, issuer, method, scope, and date of every verification claim |
+| Subscription or service suspension destroys access to records | Business continuity, export, and retention failures | Define proportionate restrictions; preserve lawful read/export, audit, support, and exit paths |
+
+**Open design question:** Which management operations, if any, must be restricted for a specific establishment category when required establishment evidence is absent, expired, or suspended? Resolve this per operation and applicable law; do not turn it into a blanket rule for all accounts or all management functions.
+
 ## 9. Decision and evidence closure register
 
 This register consolidates cross-cutting decisions that must be closed before the corresponding architecture is locked or capability is enabled. It does not approve a product, legal, security, privacy, accounting, or technology decision. Use the status lifecycle and required decision-record fields in [Specification 03 §4.1](03-principles-and-decisions.md). An entry marked **Evidence pending** or **Deferred** remains unresolved even if a candidate option appears elsewhere in the specifications.
@@ -107,16 +120,3 @@ This register consolidates cross-cutting decisions that must be closed before th
 5. When a decision changes, update this register, Specification 03's decision record, affected specifications, and their acceptance tests in the same review cycle. Preserve superseded decisions and effective intervals.
 6. A row is closed only when its approval authority, evidence, decision status, affected-document updates, and verification are recorded. Moving an item to another document does not close it.
 7. The documentation maturity review must report the count of open, evidence-pending, deferred, approved, rejected and superseded entries, while distinguishing documentation completeness from decisions that properly require future field evidence or qualified review.
-
-## 8. Cross-cutting access and continuity risks
-
-| Risk | Consequence | Required treatment |
-|---|---|---|
-| Establishment verification is incorrectly used as a universal platform gate | Legitimate management-only users are blocked; product policy is contradicted | Separate account, membership, management entitlement, establishment evidence, professional credential, and public-participation states |
-| A professional credential is required for ordinary staff accounts | Owners, cashiers, inventory staff, accountants, and other non-professional users cannot perform permitted work | Gate only the specific regulated action or claim that requires the credential |
-| A pending public review blocks private operations | A public-listing dispute or missing document interrupts pharmacy management | Separate public publication lifecycle from management-service lifecycle |
-| Disabling a listing deletes or hides operational source records | Loss of business history or inability to reconcile past activity | Public projections are reversible views; preserve authoritative private records and audit history |
-| Platform verification is presented as legal authorization | Users or the public misunderstand what Pharmalink has verified | Name the exact subject, evidence type, issuer, method, scope, and date of every verification claim |
-| Subscription or service suspension destroys access to records | Business continuity, export, and retention failures | Define proportionate restrictions; preserve lawful read/export, audit, support, and exit paths |
-
-**Open design question:** Which management operations, if any, must be restricted for a specific establishment category when required establishment evidence is absent, expired, or suspended? Resolve this per operation and applicable law; do not turn it into a blanket rule for all accounts or all management functions.
