@@ -10,7 +10,7 @@
 
 This register is the machine-reviewable bridge between conceptual ownership, physical persistence, lifecycle, and recovery evidence. It is separate from the conceptual domain model and from the eventual database schema.
 
-This first version covers shared platform infrastructure only: identity/access control, tenant boundaries, event delivery, audit evidence, storage metadata, portability jobs, recovery metadata, privacy-control evidence, support access, projections, and operational telemetry.
+This first version covers shared platform infrastructure and adjacent organization/control-plane records: identity/access control, tenant and branch boundaries, platform entitlements and subscription billing evidence, platform policy versions, event delivery, audit evidence, storage metadata, portability jobs, recovery metadata, privacy-control evidence, support access, projections, and operational telemetry. Subscription billing here means the SaaS service relationship only; it does not describe tenant business payments or regulated product workflows.
 
 It does not define or authorize product-domain workflows, regulated operational capabilities, data collection, or production deployment. No physical table, column, queue, object key, retention duration, provider location, or legal accountability role is asserted here.
 
@@ -35,26 +35,30 @@ These are conceptual families only, not proposed SQL tables. One family may map 
 
 | Conceptual ID | Conceptual family | Accountable owner domain | Expected scope class | Required lifecycle ID | Current mapping status |
 |---|---|---|---|---|---|
-| CRF-ID-001 | Person account and authentication references | Identity | Person/platform | LIF-ID-001 | UNMAPPED |
-| CRF-ORG-001 | Tenant/workspace and organization lifecycle | Organization | Tenant | LIF-ORG-001 | UNMAPPED |
-| CRF-ACC-001 | Membership, invitation, role grant, and branch assignment | Identity/Access | Tenant + person relationship; explicit branch scope where applicable | LIF-ACC-001 | UNMAPPED |
-| CRF-DEV-001 | Device registration, trust, and revocation | Identity/Access | Device with explicit tenant/optional branch binding | LIF-DEV-001 | UNMAPPED |
-| CRF-EVT-001 | Committed domain-event record | Producing module / event boundary | Inherits source fact scope; platform events separately scoped | LIF-EVT-001 | UNMAPPED |
-| CRF-OUT-001 | Transactional outbox publication intent | Producing module | Same scope and aggregate as source fact | LIF-OUT-001 | UNMAPPED |
-| CRF-DLV-001 | Event delivery attempt and destination outcome | Event delivery boundary | Source scope plus destination identity | LIF-DLV-001 | UNMAPPED |
-| CRF-INB-001 | Consumer inbox and deduplication receipt | Consuming module | Consumer plus source-event scope | LIF-INB-001 | UNMAPPED |
-| CRF-DLQ-001 | Dead-letter, quarantine, and replay decision evidence | Event operations | Source scope plus operational incident | LIF-DLQ-001 | UNMAPPED |
-| CRF-AUD-001 | Append-only audit and security evidence | Audit/Security | Platform or inherited tenant/branch scope | LIF-AUD-001 | UNMAPPED |
-| CRF-FIL-001 | Attachment/object metadata and access grants | Owning module + Storage boundary | Inherits exact owner-record/job scope and classification | LIF-FIL-001 | UNMAPPED |
-| CRF-IMP-001 | Import job, source manifest, validation report, and temporary artifact | Data Portability | One tenant and immutable approved scope; platform jobs separately scoped | LIF-IMP-001 | UNMAPPED |
-| CRF-EXP-001 | Export job, manifest, archive, and download grant | Data Portability | One tenant and immutable approved scope | LIF-EXP-001 | UNMAPPED |
-| CRF-BKP-001 | Backup catalogue, recovery point, and backup artifact metadata | Operations/Data Recovery | Environment/recovery scope; source boundaries preserved | LIF-BKP-001 | UNMAPPED |
-| CRF-RST-001 | Restore job, recovery manifest, validation result, and recovery epoch | Operations/Data Recovery | Environment/recovery scope | LIF-RST-001 | UNMAPPED |
-| CRF-PRV-001 | Privacy-control version, request work item, hold/release and execution evidence | Privacy | Person/platform case with explicitly scoped target references | LIF-PRV-001 | UNMAPPED |
-| CRF-SUP-001 | Support case, privileged-access grant, and access-session evidence | Platform Operations | Platform-owned case with narrowly scoped tenant/person references | LIF-SUP-001 | UNMAPPED |
-| CRF-PRJ-001 | Search/index/cache/read-model generation and rebuild checkpoint | Owning read-model service | Preserves source tenant/branch scope or approved aggregate scope | LIF-PRJ-001 | UNMAPPED |
-| CRF-OBS-001 | Operational telemetry, alert, and incident correlation metadata | Platform Operations | Platform/environment; tenant-specific diagnostics separately scoped | LIF-OBS-001 | UNMAPPED |
-| CRF-INT-001 | External callback ingress, delivery, reconciliation, and processor-confirmation evidence | Integration boundary | Provider/environment plus source scope reference | LIF-INT-001 | UNMAPPED |
+| CRF-ID-001 | Person account and authentication references | Identity | Person/platform | LIF-TBD-001 | UNMAPPED |
+| CRF-ORG-001 | Tenant/workspace and organization lifecycle | Organization | Tenant | LIF-TBD-002 | UNMAPPED |
+| CRF-ACC-001 | Membership, invitation, role grant, and branch assignment | Identity/Access | Tenant + person relationship; explicit branch scope where applicable | LIF-TBD-003 | UNMAPPED |
+| CRF-DEV-001 | Device registration, trust, and revocation | Identity/Access | Device with explicit tenant/optional branch binding | LIF-TBD-004 | UNMAPPED |
+| CRF-EVT-001 | Committed domain-event record | Producing module / event boundary | Inherits source fact scope; platform events separately scoped | LIF-TBD-005 | UNMAPPED |
+| CRF-OUT-001 | Transactional outbox publication intent | Producing module | Same scope and aggregate as source fact | LIF-TBD-006 | UNMAPPED |
+| CRF-DLV-001 | Event delivery attempt and destination outcome | Event delivery boundary | Source scope plus destination identity | LIF-TBD-007 | UNMAPPED |
+| CRF-INB-001 | Consumer inbox and deduplication receipt | Consuming module | Consumer plus source-event scope | LIF-TBD-008 | UNMAPPED |
+| CRF-DLQ-001 | Dead-letter, quarantine, and replay decision evidence | Event operations | Source scope plus operational incident | LIF-TBD-009 | UNMAPPED |
+| CRF-AUD-001 | Append-only audit and security evidence | Audit/Security | Platform or inherited tenant/branch scope | LIF-TBD-010 | UNMAPPED |
+| CRF-FIL-001 | Attachment/object metadata and access grants | Owning module + Storage boundary | Inherits exact owner-record/job scope and classification | LIF-TBD-011 | UNMAPPED |
+| CRF-IMP-001 | Import job, source manifest, validation report, and temporary artifact | Data Portability | One tenant and immutable approved scope; platform jobs separately scoped | LIF-TBD-012 | UNMAPPED |
+| CRF-EXP-001 | Export job, manifest, archive, and download grant | Data Portability | One tenant and immutable approved scope | LIF-TBD-013 | UNMAPPED |
+| CRF-BKP-001 | Backup catalogue, recovery point, and backup artifact metadata | Operations/Data Recovery | Environment/recovery scope; source boundaries preserved | LIF-TBD-014 | UNMAPPED |
+| CRF-RST-001 | Restore job, recovery manifest, validation result, and recovery epoch | Operations/Data Recovery | Environment/recovery scope | LIF-TBD-015 | UNMAPPED |
+| CRF-PRV-001 | Privacy-control version, request work item, hold/release and execution evidence | Privacy | Person/platform case with explicitly scoped target references | LIF-TBD-016 | UNMAPPED |
+| CRF-SUP-001 | Support case, privileged-access grant, and access-session evidence | Platform Operations | Platform-owned case with narrowly scoped tenant/person references | LIF-TBD-017 | UNMAPPED |
+| CRF-PRJ-001 | Search/index/cache/read-model generation and rebuild checkpoint | Owning read-model service | Preserves source tenant/branch scope or approved aggregate scope | LIF-TBD-018 | UNMAPPED |
+| CRF-OBS-001 | Operational telemetry, alert, and incident correlation metadata | Platform Operations | Platform/environment; tenant-specific diagnostics separately scoped | LIF-TBD-019 | UNMAPPED |
+| CRF-INT-001 | External callback ingress, delivery, reconciliation, and processor-confirmation evidence | Integration boundary | Provider/environment plus source scope reference | LIF-TBD-020 | UNMAPPED |
+| CRF-BRN-001 | Branch/workspace location identity and lifecycle | Organization | Tenant-owned branch with immutable tenant parent | LIF-TBD-021 | UNMAPPED |
+| CRF-ENT-001 | Platform service entitlement, restriction, and suspension decision | Platform Operations | Platform-owned with tenant reference | LIF-TBD-022 | UNMAPPED |
+| CRF-BIL-001 | SaaS subscription, plan version, invoice, and subscription-payment evidence | Platform Commercial Operations | Platform commercial account with tenant reference; provider payment references minimized | LIF-TBD-023 | UNMAPPED |
+| CRF-POL-001 | Platform policy definition, version, effective interval, and approval evidence | Platform Governance | Platform-wide policy with explicit jurisdiction/environment applicability | LIF-TBD-024 | UNMAPPED |
 
 ## 4. Physical mapping register
 
@@ -62,32 +66,36 @@ Create one row for each physical representation, not merely one row per conceptu
 
 | Physical ID | Conceptual ID | Exact physical name/type | Schema/definition version | Owner | Scope key and enforcement point | Source status | Classification/purpose | Retention schedule ID/version | Copy source ID/version and location | Lifecycle ID | Migration/restore mapping | Constraint/test evidence | Reviewer/status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PHY-TBD-001 | CRF-ID-001 | Not yet designed | — | Identity | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-ID-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-002 | CRF-ORG-001 | Not yet designed | — | Organization | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-ORG-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-003 | CRF-ACC-001 | Not yet designed | — | Identity/Access | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-ACC-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-004 | CRF-DEV-001 | Not yet designed | — | Identity/Access | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-DEV-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-005 | CRF-EVT-001 | Not yet designed | — | Event boundary | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-EVT-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-006 | CRF-OUT-001 | Not yet designed | — | Producing module | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-OUT-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-007 | CRF-DLV-001 | Not yet designed | — | Event delivery | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-DLV-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-008 | CRF-INB-001 | Not yet designed | — | Consuming module | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-INB-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-009 | CRF-DLQ-001 | Not yet designed | — | Event operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-DLQ-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-010 | CRF-AUD-001 | Not yet designed | — | Audit/Security | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-AUD-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-011 | CRF-FIL-001 | Not yet designed | — | Owning module/Storage | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-FIL-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-012 | CRF-IMP-001 | Not yet designed | — | Data Portability | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-IMP-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-013 | CRF-EXP-001 | Not yet designed | — | Data Portability | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-EXP-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-014 | CRF-BKP-001 | Not yet designed | — | Operations/Data Recovery | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-BKP-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-015 | CRF-RST-001 | Not yet designed | — | Operations/Data Recovery | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-RST-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-016 | CRF-PRV-001 | Not yet designed | — | Privacy | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-PRV-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-017 | CRF-SUP-001 | Not yet designed | — | Platform Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-SUP-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-018 | CRF-PRJ-001 | Not yet designed | — | Read-model owner | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-PRJ-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-019 | CRF-OBS-001 | Not yet designed | — | Platform Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-OBS-001 | Not evidenced | Not evidenced | UNMAPPED |
-| PHY-TBD-020 | CRF-INT-001 | Not yet designed | — | Integration boundary | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-INT-001 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-001 | CRF-ID-001 | Not yet designed | — | Identity | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-001 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-002 | CRF-ORG-001 | Not yet designed | — | Organization | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-002 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-003 | CRF-ACC-001 | Not yet designed | — | Identity/Access | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-003 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-004 | CRF-DEV-001 | Not yet designed | — | Identity/Access | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-004 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-005 | CRF-EVT-001 | Not yet designed | — | Event boundary | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-005 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-006 | CRF-OUT-001 | Not yet designed | — | Producing module | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-006 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-007 | CRF-DLV-001 | Not yet designed | — | Event delivery | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-007 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-008 | CRF-INB-001 | Not yet designed | — | Consuming module | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-008 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-009 | CRF-DLQ-001 | Not yet designed | — | Event operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-009 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-010 | CRF-AUD-001 | Not yet designed | — | Audit/Security | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-010 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-011 | CRF-FIL-001 | Not yet designed | — | Owning module/Storage | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-011 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-012 | CRF-IMP-001 | Not yet designed | — | Data Portability | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-012 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-013 | CRF-EXP-001 | Not yet designed | — | Data Portability | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-013 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-014 | CRF-BKP-001 | Not yet designed | — | Operations/Data Recovery | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-014 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-015 | CRF-RST-001 | Not yet designed | — | Operations/Data Recovery | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-015 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-016 | CRF-PRV-001 | Not yet designed | — | Privacy | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-016 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-017 | CRF-SUP-001 | Not yet designed | — | Platform Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-017 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-018 | CRF-PRJ-001 | Not yet designed | — | Read-model owner | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-018 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-019 | CRF-OBS-001 | Not yet designed | — | Platform Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-019 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-020 | CRF-INT-001 | Not yet designed | — | Integration boundary | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-020 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-021 | CRF-BRN-001 | Not yet designed | — | Organization | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-021 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-022 | CRF-ENT-001 | Not yet designed | — | Platform Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-022 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-023 | CRF-BIL-001 | Not yet designed | — | Platform Commercial Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-023 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-024 | CRF-POL-001 | Not yet designed | — | Platform Governance | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-024 | Not evidenced | Not evidenced | UNMAPPED |
 
 PHY-TBD identifiers are placeholders, not physical object names. Replace them only after inspecting actual schema candidates and storage/provider inventories. Do not mark a placeholder VERIFIED.
 
 ## 5. Lifecycle and dependency register
 
-Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. The 20 rows below are deliberately separated by conceptual family as a conservative starting point. They are not approved lifecycle designs: every state, authority, retention, dependency, and recovery cell remains unresolved until reviewed against the actual architecture and policy evidence.
+Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. The 24 rows below are deliberately separated by conceptual family as a conservative starting point. They are not approved lifecycle designs: every state, authority, retention, dependency, and recovery cell remains unresolved until reviewed against the actual architecture and policy evidence.
 
 Do not merge lifecycle rows merely because records share a technical table, service, queue, or owner. A merge requires documented evidence that creation, state transitions, authority, immutable facts, correction, dependencies, retention/hold/deletion, tenant/branch closure, and recovery semantics are equivalent. Split a row whenever any of those dimensions differ. A physical child record may reference a lifecycle row only after this equivalence review.
 
@@ -113,6 +121,10 @@ Do not merge lifecycle rows merely because records share a technical table, serv
 | LIF-TBD-018 | CRF-PRJ-001 | Read-model owner | Projection generation, source watermark, rebuild/cutover and retirement. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 | LIF-TBD-019 | CRF-OBS-001 | Platform Operations | Telemetry/alert/incident correlation lifecycle and bounded retention. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 | LIF-TBD-020 | CRF-INT-001 | Integration boundary | Callback ingress, validation, reconciliation, provider confirmation and credential lifecycle evidence. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-021 | CRF-BRN-001 | Organization | Branch creation, tenant-parent integrity, status changes, closure and historical association preservation. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-022 | CRF-ENT-001 | Platform Operations | Capability grant, restriction, suspension, expiry, reinstatement and tenant-exit interaction. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-023 | CRF-BIL-001 | Platform Commercial Operations | Subscription versioning, billing-cycle evidence, invoice issue/correction, provider payment outcome and dispute/refund references. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-024 | CRF-POL-001 | Platform Governance | Policy drafting, approval, effective interval, supersession, rollback and evidence retention. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 
 Lifecycle IDs are provisional placeholders, not approved lifecycle definitions. Replace them only through a reviewed register change; never mark a row VERIFIED while required lifecycle evidence is missing.
 
@@ -169,16 +181,19 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-013 | No NOT_APPLICABLE status exists without reason, reviewer, date, and affected dimension | Unsupported exclusion |
 | PRR-014 | Registry evidence matches exact schema, policy, and test revisions | Stale evidence |
 | PRR-015 | A lifecycle row combining multiple conceptual families has a recorded equivalence review for every lifecycle dimension | Unjustified lifecycle merge |
+| PRR-016 | Every in-scope shared platform/control-plane family identified by the conceptual ownership baseline is either registered here or explicitly excluded with an owner and reason | Missing conceptual family |
+| PRR-017 | Every conceptual family, physical placeholder, and lifecycle row references the same stable crosswalk IDs | Broken registry cross-reference |
+| PRR-015 | A lifecycle row combining multiple conceptual families has a recorded equivalence review for every lifecycle dimension | Unjustified lifecycle merge |
 
 ## 9. Current reconciliation result
 
 | Measure | Current result |
 |---|---:|
-| Conceptual infrastructure families listed | 20 |
-| Physical mapping placeholders | 20 |
-| Provisional lifecycle rows | 20 |
+| Conceptual infrastructure/control-plane families listed | 24 |
+| Physical mapping placeholders | 24 |
+| Provisional lifecycle rows | 24 |
 | Verified physical mappings | 0 |
-| Unmapped conceptual families | 20 |
+| Unmapped conceptual families | 24 |
 | Verified lifecycle rows | 0 |
 | Reconciled deployed/schema-candidate objects | Not available |
 | Reconciled object-store/provider copies | Not available |
