@@ -797,6 +797,28 @@ For every applicable row, the physical registry must identify:
 7. A restore cannot re-enable expired export grants, revoked credentials, deleted/restricted projections or stale access tokens.
 8. Tenant closure and capability disablement preserve required audit/recovery evidence while tracking outstanding artifact, provider-copy and expiry work as owned obligations.
 
+### 5.6.5 Bidirectional conceptual-to-physical reconciliation register
+
+The versioned working register is maintained in [Physical Record Reconciliation Register](physical-record-reconciliation-register.md). It is a separate design artifact, not a database schema and not evidence that physical mappings have been verified.
+
+The register establishes stable conceptual family IDs, physical mapping rows, lifecycle IDs, status vocabulary, bidirectional reconciliation steps, completeness invariants, and automated check IDs. Its first version is deliberately limited to shared platform infrastructure and control-plane records. Domain-specific inventories remain the responsibility of their data-owning specifications and require their own approval; this register does not authorize or expand any product-domain capability.
+
+**Current evidence state:** the register template exists, but its 20 listed infrastructure families are still marked UNMAPPED; its 20 physical mapping rows and 14 lifecycle groups are placeholders. No schema candidate, migration set, ORM metadata export, deployed database inventory, object-store inventory, or provider-copy inventory has been reconciled. Therefore, this addition closes the documentation-artifact gap only. It does not close DQ-011, pass schema lock, or authorize production data paths.
+
+For every schema candidate and persistence-affecting release, the reconciliation package must:
+1. Freeze and hash the exact source inventories and version identifiers.
+2. Map every conceptual durable family to one or more physical representations.
+3. Map every physical persistent object back to exactly one conceptual owner and one write authority.
+4. Link every physical representation to a lifecycle entry.
+5. Register each materially distinct copy, projection, queue payload, export, provider-held copy, archive, and backup with source lineage, scope, classification, location/transfer posture where applicable, and retention/deletion/restore treatment.
+6. Produce explicit unmapped, orphaned, missing-lifecycle, and incomplete-copy reports.
+7. Bind enforcement and test evidence to the exact schema, policy, and migration revisions.
+8. Keep affected capabilities disabled or isolated until gaps are resolved and reviewed.
+
+NOT_APPLICABLE is valid only for a specific mapping dimension and requires a reason, reviewer, date, and evidence. It cannot be used to suppress an unmapped family or unexplained physical object. A zero-difference report is necessary but not sufficient unless source-inventory extraction is itself complete, reproducible, and reviewed.
+
+The register's PRR-001 through PRR-014 checks supplement—not replace—the schema-lock checks in §5.8.1, lifecycle requirements in §5.6.3, and migration/restore evidence in Specification 26. The register version and source-inventory digests must be attached to the schema/release manifest.
+
 ### 5.7 Database constraint and concurrency checklist
 
 For each physical aggregate and relationship, schema review must identify the concrete database enforcement mechanism for the following applicable invariants:
