@@ -183,8 +183,6 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-015 | A lifecycle row combining multiple conceptual families has a recorded equivalence review for every lifecycle dimension | Unjustified lifecycle merge |
 | PRR-016 | Every in-scope shared platform/control-plane family identified by the conceptual ownership baseline is either registered here or explicitly excluded with an owner and reason | Missing conceptual family |
 | PRR-017 | Every conceptual family, physical placeholder, and lifecycle row references the same stable crosswalk IDs | Broken registry cross-reference |
-| PRR-015 | A lifecycle row combining multiple conceptual families has a recorded equivalence review for every lifecycle dimension | Unjustified lifecycle merge |
-
 ## 9. Current reconciliation result
 
 | Measure | Current result |
