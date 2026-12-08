@@ -724,6 +724,7 @@ For each authoritative aggregate and independently retained child record, the li
 | Lifecycle field | Required content |
 |---|---|
 | Lifecycle ID and owner | Stable aggregate/record-family ID, owning module, accountable product/operations owner |
+| Lifecycle definition status | Separate placeholder/draft/review/approval/verification status; mapping status alone is not evidence that lifecycle states, authority, retention, or recovery are defined |
 | Creation and activation | Command/event that creates the record; whether it begins as draft, pending, active, or immediately finalized; prerequisites for operational use |
 | State model | Stable machine state IDs, meanings, allowed transitions, forbidden transitions, terminal states, and whether terminal states are reversible only by a new linked workflow |
 | Transition authority | Command IDs, permissions, scope, approval/separation rules, evidence/credential policy reference, expected version, and transaction boundary |
@@ -750,7 +751,7 @@ The following cross-record rules apply unless an approved domain-specific rule i
 9. **Restore cannot resurrect a superseded lifecycle state.** Reconcile post-backup closure, revocation, deletion, anonymization, legal hold, and export-grant changes before exposing restored data or replaying events. If current control evidence is unavailable, remain isolated.
 10. **No orphaned retained evidence.** If a source record is restricted, anonymized, or purged, retain the minimum stable reference/tombstone needed to explain dependent records and enforce uniqueness, unless qualified legal review requires a different treatment.
 
-A lifecycle row is schema-lock blocking when its terminal states, correction path, required dependencies, deletion semantics, retention class, or restore behavior are unknown. Product/accounting/legal policy may remain unresolved during discovery, but the affected transition must then be disabled or held in an explicit exception state; it must not receive an invented default.
+A lifecycle row is schema-lock blocking when its terminal states, correction path, required dependencies, deletion semantics, retention class, or restore behavior are unknown. The lifecycle registry must expose definition/review/approval/verification status independently from physical mapping status; a stable ID crosswalk or a mapped table does not satisfy this gate. Product/accounting/legal policy may remain unresolved during discovery, but the affected transition must then be disabled or held in an explicit exception state; it must not receive an invented default.
 
 The following minimum transaction map is required for the first-release workflow set. It identifies the minimum atomic boundary; provider/bank actions remain external and cannot be made atomic with the local database.
 
