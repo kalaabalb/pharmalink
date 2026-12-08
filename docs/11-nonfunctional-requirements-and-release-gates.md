@@ -160,9 +160,67 @@ Before production approval, run at least one alert-routing exercise for each cri
 Specification 28 §6 owns operational alert thresholds and runbooks; this section owns the evidence and approval record required for the release gate. Both records must reference the same objective IDs and versions.
 
 
-## 13. Approval record
+## 13. Canonical release-gate evidence record
 
-Every release gate should record scope, evidence links, test results, known limitations, unresolved risks, approver, date, and any time-bounded exception. Exceptions must not silently become permanent requirements.
+Every gate decision must be recorded in one durable, versioned release-gate record. A checklist, deployment log, chat approval, ticket status, or capability flag is supporting evidence; none is a substitute for this record. The record is the authoritative decision for one exact gate, environment, release candidate, and scope. It references the source evidence and governance decisions rather than copying them into a competing approval register.
+
+### 13.1 Required record fields
+
+Each record must contain:
+
+- **Identity:** immutable gate-record ID and version; gate type; decision status; created/decided timestamps; effective time; supersedes/superseded-by references; and durable location.
+- **Exact subject:** product/release identifier; source commit; immutable build/artifact digest; application version; schema and migration-set version/digest; configuration and infrastructure revision; schema/lifecycle registry version and digest where applicable; target environment; and deployment region/account identity where relevant.
+- **Scope:** included capability IDs and versions; excluded/deferred/paused capability IDs; tenant/cohort and geography boundaries where applicable; explicitly excluded workflows; and the exact change being authorized.
+- **Gate evidence:** requirement/gate IDs; evidence artifact references and immutable digests; test-run IDs, suite/version, environment, result and timestamp; security/review findings and disposition; migration/recovery/operational evidence references; known limitations; unresolved risks; and evidence freshness or expiry boundary.
+- **Governance linkage:** applicable Specification 03 decision IDs, versions and statuses; approved scope decision; applicable privacy/retention schedule IDs and versions; recovery evidence/checkpoint and approval package; and incident decision references where incident-triggered. Use a reasoned `not applicable` entry only where the reference is genuinely unnecessary.
+- **Accountability:** gate owner, accountable approving authority, evidence verifier, deployment/release actor, and specialist reviewers where applicable. Record each person's assigned role and decision timestamp. The author/implementer must not silently stand in for an independent verifier or required approver.
+- **Decision:** Pass, Blocked, or Exception-approved; rationale; conditions; residual risk owner; follow-up actions; review date; and signatures/identity evidence sufficient to attribute the decision.
+- **Change control:** source versions and evidence versions checked; invalidation triggers; linked change request; and the rule for re-evaluation if any bound artifact or decision is superseded.
+
+A record is incomplete if it relies on a mutable branch name, unversioned screenshot, undocumented verbal approval, unlinked test summary, or a general statement such as “security passed.” Evidence must identify the exact artifact and result that can be independently retrieved and checked.
+
+### 13.2 Distinct gates; no implied promotion
+
+The following gates are separate decisions and must not be collapsed into a single “ready” flag:
+
+1. **Schema-lock gate:** authorizes a specific schema/migration baseline for implementation or controlled migration work only after the applicable ownership, physical mapping, lifecycle, constraints, security/privacy, and recovery evidence is complete. It does not authorize staging or production deployment.
+2. **Staging-verification gate:** authorizes deployment of an exact candidate to an isolated staging environment and records the test-data boundary. It does not authorize production data, production traffic, or customer use.
+3. **Production-release gate:** authorizes deployment of the exact approved artifact/configuration/migration combination to the named production environment and declared cohort, after all production-blocking evidence is current and passed. A successful deployment or health check alone is not approval.
+4. **Capability-activation gate:** authorizes only the listed capability IDs and versions within the approved tenant/cohort, jurisdiction, environment, and effective interval. It requires its own evidence and decision when the capability has additional legal, privacy, security, provider, operational, or user-acceptance prerequisites. A production release does not automatically activate every implemented capability.
+
+A later gate must reference the exact upstream gate-record IDs and versions it relies on. Passing an earlier gate is necessary where specified, but never sufficient for a later gate. The backend/deployment control plane must enforce the resulting scope; documentation, UI hiding, or a manual reminder alone is not an enforcement mechanism.
+
+### 13.3 Freshness, supersession, and invalidation
+
+A gate decision applies only to its exact bound artifacts, scope, environment, and effective interval. Re-evaluation is mandatory before promotion or continued activation when any material bound item changes, including:
+
+- source commit, build digest, dependency lock, application artifact, migration set, schema/lifecycle registry, infrastructure or configuration revision;
+- capability scope, permission/policy version, provider contract/configuration, deployment region, tenant cohort, or jurisdiction;
+- an upstream decision being rejected, deferred, expired, withdrawn, disputed, or superseded;
+- a material security/privacy finding, incident, failed recovery exercise, changed service dependency, or evidence freshness boundary being reached.
+
+The affected gate and dependent capability must return to Blocked/Paused or another explicitly safe state until the new evidence is reviewed. Do not carry a prior Pass forward by changing a label, copying a release record, or retaining an old capability flag. Preserve the historical record and create a new version/decision with explicit supersession links.
+
+### 13.4 Exceptions and separation of duties
+
+An exception must identify the exact requirement, artifact, environment, capability and tenant/cohort scope; why compliance is temporarily unavailable; risk owner; accountable approver; compensating controls; enforcement/fencing mechanism; effective date; expiry and review date; monitoring; remediation owner and due date; and closure or supersession evidence. An exception is not a general waiver and cannot authorize scope expansion.
+
+No exception may waive a known tenant-isolation or privacy safeguard, bypass a required legal authority decision, permit unverified production data location, or turn missing evidence into a Pass. Where a mandatory safeguard cannot be demonstrated, the affected gate remains Blocked and the capability stays disabled or isolated. Expired, ownerless, unreviewed, or unenforced exceptions automatically cease to authorize the affected activity.
+
+The gate owner coordinates evidence; the approving authority accepts the decision within delegated authority; the verifier independently checks evidence; and the release actor performs only the authorized deployment/activation. Record unavoidable role overlap and independent post-action review. A developer or deployment actor cannot create approval merely by executing the release.
+
+### 13.5 Acceptance tests
+
+1. A staging approval cannot be reused as a production approval, and a production approval cannot activate an unlisted capability.
+2. A release record with a missing or mismatched build, migration, configuration, environment, scope, or evidence digest is rejected.
+3. Superseding an upstream decision or changing a bound artifact invalidates dependent approvals and pauses affected activation until re-review.
+4. An expired, ownerless, or un-enforced exception cannot authorize deployment or capability activation.
+5. A Pass cannot be recorded when a blocking test is failed, unknown, stale, or absent; unknown is not equivalent to passed.
+6. The release actor cannot approve their own gate where independent approval or verification is required.
+7. A capability outside the approved cohort, jurisdiction, environment, version, or effective interval remains unavailable even when the containing application release is approved.
+8. Historical gate records remain attributable and immutable; corrections create linked versions rather than rewriting prior decisions.
+
+The evidence and approval requirements in this section supplement the technical controls in Specifications 12, 25, 26, 28 and 29. Specification 03 §4.1 remains authoritative for substantive decision status and approval scope; this section defines how a release gate binds those decisions to an exact release candidate.
 
 ## 14. Production product means deployable and operational—not a demo
 
