@@ -841,7 +841,7 @@ For every schema candidate and persistence-affecting release, the reconciliation
 
 NOT_APPLICABLE is valid only for a specific mapping dimension and requires a reason, reviewer, date, and evidence. It cannot be used to suppress an unmapped family or unexplained physical object. A zero-difference report is necessary but not sufficient unless source-inventory extraction is itself complete, reproducible, and reviewed.
 
-The register's PRR-001 through PRR-018 checks supplement—not replace—the schema-lock checks in §5.8.1, lifecycle requirements in §5.6.3, and migration/restore evidence in Specification 26. The register version and source-inventory digests must be attached to the schema/release manifest.
+The register's PRR-001 through PRR-029 checks supplement—not replace—the schema-lock checks in §5.8.1, lifecycle requirements in §5.6.3, and migration/restore evidence in Specification 26. The register version and source-inventory digests must be attached to the schema/release manifest.
 
 ### 5.7 Database constraint and concurrency checklist
 
