@@ -231,6 +231,9 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-022 | Every production alert maps to an approved objective/risk control and versioned signal, route, suppression, owner, deployment and rollback record | Unowned, silently weakened, stale or detached alert configuration |
 | PRR-023 | Notification preferences and delivery evidence are separate, purpose-scoped records; current preference is checked before dispatch and retries cannot duplicate sends | Unauthorized, misdirected, duplicated or preference-violating notification |
 | PRR-024 | Notification intent, provider attempts, delivery/unknown outcomes, idempotency and retention are traceable without retaining unnecessary message content | Untraceable delivery, duplicate message or excess content retention |
+| PRR-025 | A queued notification binds its purpose/channel preference version and rechecks authoritative preference at the dispatch boundary; a prior withdrawal suppresses dispatch, while a later change does not falsely claim recall; retries preserve intent identity and revalidate current preference | Stale-preference dispatch, false recall claim or duplicate retry |
+| PRR-026 | Every provider attempt records the exact approved integration contract/configuration version; rollback affects new dispatches only and cannot rewrite an in-flight or ambiguous attempt | Untraceable provider behavior or configuration-version substitution |
+| PRR-027 | Every emergency alert override records prior approved version, scope, actor, reason and expiry; expiry restores and verifies approved deployed state or raises an owned critical fault | Silent permanent suppression or false compliant/healthy status |
 ## 9. Current reconciliation result
 
 | Measure | Current result |
