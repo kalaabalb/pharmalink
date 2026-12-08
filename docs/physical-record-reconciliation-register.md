@@ -87,26 +87,34 @@ PHY-TBD identifiers are placeholders, not physical object names. Replace them on
 
 ## 5. Lifecycle and dependency register
 
-Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. Reuse a lifecycle row only where owner, state model, transition authority, retention trigger, deletion behavior, and recovery semantics genuinely match.
+Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. The 20 rows below are deliberately separated by conceptual family as a conservative starting point. They are not approved lifecycle designs: every state, authority, retention, dependency, and recovery cell remains unresolved until reviewed against the actual architecture and policy evidence.
 
-| Lifecycle ID | Conceptual ID(s) | Owner | Creation/activation | State and terminal rules | Transition authority | Immutable facts/correction path | Dependencies/closure | Retention/hold/deletion | Tenant/branch closure | Migration/restore behavior | Test/evidence | Status |
+Do not merge lifecycle rows merely because records share a technical table, service, queue, or owner. A merge requires documented evidence that creation, state transitions, authority, immutable facts, correction, dependencies, retention/hold/deletion, tenant/branch closure, and recovery semantics are equivalent. Split a row whenever any of those dimensions differ. A physical child record may reference a lifecycle row only after this equivalence review.
+
+| Lifecycle ID | Conceptual ID | Owner | Lifecycle distinction to resolve | State and terminal rules | Transition authority | Immutable facts/correction path | Dependencies/closure | Retention/hold/deletion | Tenant/branch closure | Migration/restore behavior | Test/evidence | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| LIF-TBD-001 | CRF-ID-001 | Identity | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-002 | CRF-ORG-001 | Organization | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-003 | CRF-ACC-001, CRF-DEV-001 | Identity/Access | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-004 | CRF-EVT-001, CRF-OUT-001 | Event/source owner | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-005 | CRF-DLV-001, CRF-INB-001, CRF-DLQ-001 | Event delivery/consumer | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-006 | CRF-AUD-001 | Audit/Security | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-007 | CRF-FIL-001 | Owning module/Storage | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-008 | CRF-IMP-001, CRF-EXP-001 | Data Portability | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-009 | CRF-BKP-001, CRF-RST-001 | Operations/Data Recovery | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-010 | CRF-PRV-001 | Privacy | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-011 | CRF-SUP-001 | Platform Operations | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-012 | CRF-PRJ-001 | Read-model owner | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-013 | CRF-OBS-001 | Platform Operations | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
-| LIF-TBD-014 | CRF-INT-001 | Integration boundary | Not specified | Not specified | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-001 | CRF-ID-001 | Identity | Person account lifecycle; authentication references and credential/session revocation are distinct evidence concerns. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-002 | CRF-ORG-001 | Organization | Tenant/workspace creation, suspension, closure, and retained ownership references. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-003 | CRF-ACC-001 | Identity/Access | Membership, invitation, role grant, and branch-assignment lifecycle with authority and revocation. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-004 | CRF-DEV-001 | Identity/Access | Device trust, binding, rotation, and revocation lifecycle. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-005 | CRF-EVT-001 | Event/source owner | Committed event identity, aggregate ordering, immutability, correction, and retention. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-006 | CRF-OUT-001 | Producing module | Publication intent, claim/lease, retry, completion, and source-transaction atomicity. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-007 | CRF-DLV-001 | Event delivery | Destination-specific delivery attempts, acknowledgements, retry and terminal failure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-008 | CRF-INB-001 | Consuming module | Consumer deduplication receipt, processing outcome, and replay boundary. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-009 | CRF-DLQ-001 | Event operations | Quarantine, operator decision, replay authorization, and closure evidence. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-010 | CRF-AUD-001 | Audit/Security | Append-only security/audit evidence, integrity verification, access, and retention. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-011 | CRF-FIL-001 | Owning module/Storage | Attachment metadata, object versions, grants, revocation, deletion and copy expiry. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-012 | CRF-IMP-001 | Data Portability | Import job, source manifest, validation/quarantine, acceptance and artifact disposal. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-013 | CRF-EXP-001 | Data Portability | Export authorization, snapshot, package generation, delivery grant, expiry and deletion. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-014 | CRF-BKP-001 | Operations/Data Recovery | Backup catalogue, recovery-point integrity, retention, and expiry. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-015 | CRF-RST-001 | Operations/Data Recovery | Restore execution, isolation, reconciliation checkpoints, validation and release decision. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-016 | CRF-PRV-001 | Privacy | Privacy-control version and request/hold/release execution evidence. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-017 | CRF-SUP-001 | Platform Operations | Support case, time-bounded privileged grant, session evidence and closure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-018 | CRF-PRJ-001 | Read-model owner | Projection generation, source watermark, rebuild/cutover and retirement. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-019 | CRF-OBS-001 | Platform Operations | Telemetry/alert/incident correlation lifecycle and bounded retention. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-020 | CRF-INT-001 | Integration boundary | Callback ingress, validation, reconciliation, provider confirmation and credential lifecycle evidence. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 
-Lifecycle grouping is provisional. Split rows whenever inspection shows materially different transition, retention, hold, deletion, or recovery semantics. Replace LIF-TBD identifiers with approved stable IDs before verification.
+Lifecycle IDs are provisional placeholders, not approved lifecycle definitions. Replace them only through a reviewed register change; never mark a row VERIFIED while required lifecycle evidence is missing.
 
 ## 6. Bidirectional reconciliation protocol
 
@@ -160,6 +168,7 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-012 | Every retired physical object has dependency, retention, export, and recovery disposition evidence | Unsafe removal |
 | PRR-013 | No NOT_APPLICABLE status exists without reason, reviewer, date, and affected dimension | Unsupported exclusion |
 | PRR-014 | Registry evidence matches exact schema, policy, and test revisions | Stale evidence |
+| PRR-015 | A lifecycle row combining multiple conceptual families has a recorded equivalence review for every lifecycle dimension | Unjustified lifecycle merge |
 
 ## 9. Current reconciliation result
 
@@ -167,7 +176,7 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 |---|---:|
 | Conceptual infrastructure families listed | 20 |
 | Physical mapping placeholders | 20 |
-| Lifecycle placeholder groups | 14 |
+| Provisional lifecycle rows | 20 |
 | Verified physical mappings | 0 |
 | Unmapped conceptual families | 20 |
 | Verified lifecycle rows | 0 |
