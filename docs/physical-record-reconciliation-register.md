@@ -242,6 +242,7 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-027 | Every emergency alert override records prior approved version, scope, actor, reason and expiry; expiry restores and verifies approved deployed state or raises an owned critical fault | Silent permanent suppression or false compliant/healthy status |
 | PRR-028 | Status semantics distinguish physical mapping from lifecycle-definition approval; a stable lifecycle ID crosswalk cannot be treated as a defined, reviewed or verified lifecycle | Placeholder mistaken for approved lifecycle evidence or false schema-lock completion |
 | PRR-029 | Every lifecycle row distinguishes conceptual owner, definition author, authorized approver, operational transition authority, evidence verifier, and applicable specialist reviewers; required independence is enforced and exceptions are scoped, approved, time-bounded, and evidenced | Self-approved lifecycle, ambiguous transition authority, implementer-only verification, or ungoverned exception |
+| PRR-030 | Each applicable lifecycle approval links to the authoritative versioned decision, retention schedule, recovery-control evidence, or incident workstream record; stale, superseded, missing, or unverifiable references block the affected gate | Parallel approval truth, copied approval text, or a local status that outlives its authoritative decision |
 ## 9. Current reconciliation result
 
 | Measure | Current result |
