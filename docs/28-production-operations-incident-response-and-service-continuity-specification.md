@@ -371,7 +371,7 @@ When a source is unavailable, contradictory, untranslated, superseded or not con
 
 ## 24. Service identities, credential lifecycle, and rotation assurance
 
-This section governs non-human identities used by application services, background workers, scheduled jobs, deployment automation, database access, storage, observability, and external-provider adapters. It complements Specification 10 §§7–8 and Specification 29 §§2, 10.3, and 11. A service identity is a security principal, not a shared password or an implicit extension of the human who initiated a task.
+This section governs non-human identities used by application services, background workers, scheduled jobs, deployment automation, database access, storage, observability, and external-provider adapters. It complements Specification 10 §§7–8 and Specification 29 §§2, 10.3, and 11. A service identity is a security principal, not a shared password or an implicit extension of the human who initiated a task. Its inventory and lifecycle evidence must map to CRF-SVC-001 in the [Physical Record Reconciliation Register](physical-record-reconciliation-register.md); key, certificate, issuer-trust and independent recovery trust-anchor metadata must map separately to CRF-KEY-001. The register stores references and evidence only, never secret or private-key material.
 
 ### 24.1 Identity inventory and ownership
 
