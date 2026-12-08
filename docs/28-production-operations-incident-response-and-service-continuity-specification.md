@@ -65,6 +65,8 @@ Threshold changes, query changes, routing changes, suppression changes and owner
 
 Missing, delayed, malformed or inaccessible telemetry must produce an explicit unknown/telemetry-fault state and a separately routed signal where the missing source protects a critical objective. It must never be interpreted as zero errors, zero latency, healthy capacity or successful recovery. Suppression may reduce duplicate notifications but must not hide the underlying incident, erase its evidence, or suppress independent security/privacy escalation.
 
+An emergency override is a temporary deviation from the approved desired configuration, not a replacement for it. Store the prior approved version, exact changed fields, actor, reason, scope, start time, expiry/review deadline, and compensating control. At expiry, automatically restore the approved version or raise a separately routed critical operational fault and keep the affected alert in an explicit non-compliant/unknown state; never silently treat an expired override as approved. Verify deployed state after both override activation and restoration, and preserve runtime alert occurrences and incident evidence independently of configuration rollback.
+
 For every enabled external provider integration, register operational signals for the provider/environment scope, authentication or callback validation failures, event backlog and age where applicable, quota/rate-limit exhaustion, ambiguous external outcomes, and reconciliation lag. The provider contract remains authoritative for external state and retry semantics; alerts detect and route conditions but cannot mark an internal workflow complete or authorize a retry. Specification 21 §15A defines the provider-to-alert-registry linkage. If provider telemetry is unavailable, report the affected signal as unknown and preserve the integration's documented safe-degradation behavior.
 
 **Required acceptance tests:**
@@ -77,6 +79,7 @@ For every enabled external provider integration, register operational signals fo
 6. An emergency suppression without scope, actor, reason and expiry/review deadline is rejected; expiry restores the approved configuration or raises an actionable failure.
 7. A synthetic alert-routing exercise proves the configured signal reaches the expected owner, opens the correct runbook and records acknowledgement and resolution evidence.
 8. A dashboard cannot display an alert as healthy solely because its rule is disabled, muted, detached from its data source or absent from the deployed configuration.
+11. An expired emergency override either restores the exact approved configuration and verifies deployed state, or raises an owned critical fault; it cannot remain silently active or be recorded as compliant.
 9. Every enabled provider integration has registered signals for its relevant failure and reconciliation boundaries, linked to the provider contract, an accountable owner, escalation route and runbook.
 10. A provider alert, HTTP success, delivery receipt or dashboard status cannot independently complete an internal workflow, authorize a retry, or override the authoritative provider-reconciliation contract; missing provider telemetry is shown as unknown.
 
