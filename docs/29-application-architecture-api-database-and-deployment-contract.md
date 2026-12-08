@@ -723,8 +723,14 @@ For each authoritative aggregate and independently retained child record, the li
 
 | Lifecycle field | Required content |
 |---|---|
-| Lifecycle ID and owner | Stable aggregate/record-family ID, owning module, accountable product/operations owner |
+| Lifecycle ID and conceptual owner | Stable aggregate/record-family ID, owning module, accountable product/operations owner; this is ownership of the underlying record family, not automatic approval authority |
 | Lifecycle definition status | Separate placeholder/draft/review/approval/verification status; mapping status alone is not evidence that lifecycle states, authority, retention, or recovery are defined |
+| Lifecycle-definition author | Named accountable role/person responsible for drafting and maintaining the exact lifecycle definition version; record author identity and versioned change history |
+| Lifecycle approver | Role authorized to approve the lifecycle contract for its stated scope and version; identify decision basis and approval evidence; where independence is required, the approver must not be the author |
+| Operational transition authority | Role/permission boundary authorized to execute each registered transition; specify command, scope, preconditions, and whether maker-checker or other separation applies; not the lifecycle-document approver by default |
+| Evidence verifier | Role responsible for checking required tests, controls, and evidence against exact lifecycle/schema/policy versions; independent of author and implementer where risk or policy requires independent verification |
+| Required specialist reviewers | Security, privacy, operations, architecture, data-owner, legal, or other qualified reviewers only where data, control, operational impact, or legal obligations make review applicable; record applicability and rationale |
+| Exception and waiver record | Exact requirement and scope, rationale, risk owner, accountable approver, compensating controls, capability fence, effective date, expiry/review date, evidence, and closure/supersession outcome; no exception may waive a known tenant-isolation or privacy safeguard |
 | Creation and activation | Command/event that creates the record; whether it begins as draft, pending, active, or immediately finalized; prerequisites for operational use |
 | State model | Stable machine state IDs, meanings, allowed transitions, forbidden transitions, terminal states, and whether terminal states are reversible only by a new linked workflow |
 | Transition authority | Command IDs, permissions, scope, approval/separation rules, evidence/credential policy reference, expected version, and transaction boundary |
@@ -752,6 +758,8 @@ The following cross-record rules apply unless an approved domain-specific rule i
 10. **No orphaned retained evidence.** If a source record is restricted, anonymized, or purged, retain the minimum stable reference/tombstone needed to explain dependent records and enforce uniqueness, unless qualified legal review requires a different treatment.
 
 A lifecycle row is schema-lock blocking when its terminal states, correction path, required dependencies, deletion semantics, retention class, or restore behavior are unknown. The lifecycle registry must expose definition/review/approval/verification status independently from physical mapping status; a stable ID crosswalk or a mapped table does not satisfy this gate. Product/accounting/legal policy may remain unresolved during discovery, but the affected transition must then be disabled or held in an explicit exception state; it must not receive an invented default.
+
+**Accountability and separation of duties.** For every lifecycle row, record the conceptual owner, lifecycle-definition author, lifecycle approver, operational transition authority, evidence verifier, and applicable specialist reviewers as distinct fields. A single role may hold more than one responsibility only where a documented risk assessment permits it and no applicable policy, legal obligation, or control objective requires separation. The author cannot self-approve a lifecycle definition where independent approval is required. The person or service that implements a control cannot be the sole verifier of its own evidence where independent verification is required. Transition authority is granted through runtime authorization and must never be inferred from document authorship or approval. Record explicit `not applicable` decisions with rationale rather than leaving reviewer roles ambiguous. This is a governance contract; it does not imply that any current provisional lifecycle row has been assigned or approved.
 
 The following minimum transaction map is required for the first-release workflow set. It identifies the minimum atomic boundary; provider/bank actions remain external and cannot be made atomic with the local database.
 
@@ -941,6 +949,7 @@ Required acceptance tests:
 5. A migration that changes a foreign-key or uniqueness boundary without updating its enforcement tests is blocked.
 6. An emergency exception without an accountable approver, capability fence, expiry/review date, and evidence reference is rejected.
 7. A restore from a release manifest can identify the exact registry, migration, and application versions needed to interpret the restored data.
+8. A lifecycle row missing its author, authorized approver, transition-authority definition, evidence verifier, or applicability decision for required specialist review cannot pass lifecycle/schema-lock review; author self-approval or implementer-only verification fails where separation is required.
 
 ## 6. Transactional outbox, event delivery, and realtime
 
