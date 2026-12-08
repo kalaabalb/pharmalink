@@ -59,6 +59,9 @@ These are conceptual families only, not proposed SQL tables. One family may map 
 | CRF-ENT-001 | Platform service entitlement, restriction, and suspension decision | Platform Operations | Platform-owned with tenant reference | LIF-TBD-022 | UNMAPPED |
 | CRF-BIL-001 | SaaS subscription, plan version, invoice, and subscription-payment evidence | Platform Commercial Operations | Platform commercial account with tenant reference; provider payment references minimized | LIF-TBD-023 | UNMAPPED |
 | CRF-POL-001 | Platform policy definition, version, effective interval, and approval evidence | Platform Governance | Platform-wide policy with explicit jurisdiction/environment applicability | LIF-TBD-024 | UNMAPPED |
+| CRF-TRF-001 | Workspace ownership-transfer and recovery case/decision evidence | Organization Governance + Identity/Access | Tenant with claimant/successor person references | LIF-TBD-025 | UNMAPPED |
+| CRF-BRK-001 | Platform break-glass activation, privileged session, and independent review evidence | Platform Security/Operations | Platform incident with exact tenant/resource scope | LIF-TBD-026 | UNMAPPED |
+| CRF-RET-001 | Retention schedule, schedule version, expiry decision, and deletion execution evidence | Privacy Governance | Platform policy with explicit tenant/jurisdiction/record-class references | LIF-TBD-027 | UNMAPPED |
 
 ## 4. Physical mapping register
 
@@ -90,12 +93,15 @@ Create one row for each physical representation, not merely one row per conceptu
 | PHY-TBD-022 | CRF-ENT-001 | Not yet designed | — | Platform Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-022 | Not evidenced | Not evidenced | UNMAPPED |
 | PHY-TBD-023 | CRF-BIL-001 | Not yet designed | — | Platform Commercial Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-023 | Not evidenced | Not evidenced | UNMAPPED |
 | PHY-TBD-024 | CRF-POL-001 | Not yet designed | — | Platform Governance | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-024 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-025 | CRF-TRF-001 | Not yet designed | — | Organization Governance/Identity | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-025 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-026 | CRF-BRK-001 | Not yet designed | — | Platform Security/Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-026 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-027 | CRF-RET-001 | Not yet designed | — | Privacy Governance | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-027 | Not evidenced | Not evidenced | UNMAPPED |
 
 PHY-TBD identifiers are placeholders, not physical object names. Replace them only after inspecting actual schema candidates and storage/provider inventories. Do not mark a placeholder VERIFIED.
 
 ## 5. Lifecycle and dependency register
 
-Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. The 24 rows below are deliberately separated by conceptual family as a conservative starting point. They are not approved lifecycle designs: every state, authority, retention, dependency, and recovery cell remains unresolved until reviewed against the actual architecture and policy evidence.
+Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. The 27 rows below are deliberately separated by conceptual family as a conservative starting point. They are not approved lifecycle designs: every state, authority, retention, dependency, and recovery cell remains unresolved until reviewed against the actual architecture and policy evidence.
 
 Do not merge lifecycle rows merely because records share a technical table, service, queue, or owner. A merge requires documented evidence that creation, state transitions, authority, immutable facts, correction, dependencies, retention/hold/deletion, tenant/branch closure, and recovery semantics are equivalent. Split a row whenever any of those dimensions differ. A physical child record may reference a lifecycle row only after this equivalence review.
 
@@ -125,6 +131,9 @@ Do not merge lifecycle rows merely because records share a technical table, serv
 | LIF-TBD-022 | CRF-ENT-001 | Platform Operations | Capability grant, restriction, suspension, expiry, reinstatement and tenant-exit interaction. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 | LIF-TBD-023 | CRF-BIL-001 | Platform Commercial Operations | Subscription versioning, billing-cycle evidence, invoice issue/correction, provider payment outcome and dispute/refund references. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 | LIF-TBD-024 | CRF-POL-001 | Platform Governance | Policy drafting, approval, effective interval, supersession, rollback and evidence retention. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-025 | CRF-TRF-001 | Organization Governance/Identity | Transfer request, claimant/successor evidence, decision, acceptance, grant/revocation and recovery closure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-026 | CRF-BRK-001 | Platform Security/Operations | Emergency activation, narrow grant, session use, alerting, expiry, independent review and incident closure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-027 | CRF-RET-001 | Privacy Governance | Schedule drafting, source review, approval, effective version, expiry evaluation, execution instruction and evidence closure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 
 Lifecycle IDs are provisional placeholders, not approved lifecycle definitions. Replace them only through a reviewed register change; never mark a row VERIFIED while required lifecycle evidence is missing.
 
@@ -183,15 +192,16 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-015 | A lifecycle row combining multiple conceptual families has a recorded equivalence review for every lifecycle dimension | Unjustified lifecycle merge |
 | PRR-016 | Every in-scope shared platform/control-plane family identified by the conceptual ownership baseline is either registered here or explicitly excluded with an owner and reason | Missing conceptual family |
 | PRR-017 | Every conceptual family, physical placeholder, and lifecycle row references the same stable crosswalk IDs | Broken registry cross-reference |
+| PRR-018 | Workspace transfer/recovery, break-glass access, and retention-schedule evidence each have distinct owner, lifecycle, and access boundaries | Conflated privileged or governance evidence |
 ## 9. Current reconciliation result
 
 | Measure | Current result |
 |---|---:|
-| Conceptual infrastructure/control-plane families listed | 24 |
-| Physical mapping placeholders | 24 |
-| Provisional lifecycle rows | 24 |
+| Conceptual infrastructure/control-plane families listed | 27 |
+| Physical mapping placeholders | 27 |
+| Provisional lifecycle rows | 27 |
 | Verified physical mappings | 0 |
-| Unmapped conceptual families | 24 |
+| Unmapped conceptual families | 27 |
 | Verified lifecycle rows | 0 |
 | Reconciled deployed/schema-candidate objects | Not available |
 | Reconciled object-store/provider copies | Not available |
