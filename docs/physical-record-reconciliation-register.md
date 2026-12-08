@@ -1,9 +1,9 @@
 # Pharmalink — Physical Record Reconciliation Register
 
 **Status:** Draft template; not a completed physical inventory  
-**Version:** 0.1  
+**Version:** 0.2  
 **Scope:** Shared platform infrastructure and control-plane records only  
-**Authority:** Specification 29 §§5.6.1–5.8.2; Specifications 07, 22, 24, 26 and 30  
+**Authority:** Specification 29 §§5.6.1–5.8.2; Specifications 07, 22, 24, 26, 28 and 30  
 **Schema status:** No production schema or deployed database has been reconciled by this document.
 
 ## 1. Purpose and limits
@@ -13,6 +13,20 @@ This register is the machine-reviewable bridge between conceptual ownership, phy
 This first version covers shared platform infrastructure and adjacent organization/control-plane records: identity/access control, tenant and branch boundaries, platform entitlements and subscription billing evidence, platform policy versions, event delivery, audit evidence, storage metadata, portability jobs, recovery metadata, privacy-control evidence, support access, projections, and operational telemetry. Subscription billing here means the SaaS service relationship only; it does not describe tenant business payments or regulated product workflows.
 
 It does not define or authorize product-domain workflows, regulated operational capabilities, data collection, or production deployment. No physical table, column, queue, object key, retention duration, provider location, or legal accountability role is asserted here.
+
+### 1.1 Explicit scope boundary and exclusions
+
+This register is an infrastructure/control-plane crosswalk, not the master inventory for the whole product. Its inclusion rule is shared platform responsibility or cross-cutting infrastructure with a distinct owner, access boundary, lifecycle, or recovery contract. Each excluded domain must maintain its own authoritative ownership and physical-record inventory; exclusion here never means the records are unmapped, unnecessary, approved, or outside privacy/security controls.
+
+| Explicitly excluded record family | Owning inventory/specification boundary | Treatment in this register |
+|---|---|---|
+| Tenant business and operational aggregates, including sales, purchasing, inventory, finance, and customer/accounting records | Their respective domain specifications and the domain ownership baseline in Specification 29 §5.6.1 | Excluded from this infrastructure register; reconcile in the owning domain inventory |
+| Product/catalogue and regulated-domain records or workflows | Their respective domain specifications and qualified governance/release gates | Excluded; no capability or workflow is authorized by this register |
+| Public discovery, customer-facing cases, and publication records | Public Discovery and relevant customer-experience specifications | Excluded except shared platform identity, audit, storage, and infrastructure evidence |
+| Tenant business-payment/provider settlement facts | Payments/Finance and the relevant integration owner | Excluded; SaaS subscription billing remains in scope as a platform-commercial record family |
+| Domain-specific external-provider business facts | The source domain that owns the accepted business fact | Excluded; shared callback ingress, workload identity, and delivery infrastructure remain in scope |
+
+A domain owner must not use an exclusion in this table as evidence that its own inventory is complete. Cross-cutting technical records may be referenced by a domain inventory, but retain one authoritative write owner and the infrastructure crosswalk ID where applicable.
 
 Every row below is currently **UNMAPPED** because no candidate physical schema, ORM metadata, migrations, object-store inventory, or deployed database export has been supplied for reconciliation. Conceptual family IDs are stable placeholders for this review; physical IDs must be assigned only after the actual design artifacts exist.
 
@@ -62,6 +76,8 @@ These are conceptual families only, not proposed SQL tables. One family may map 
 | CRF-TRF-001 | Workspace ownership-transfer and recovery case/decision evidence | Organization Governance + Identity/Access | Tenant with claimant/successor person references | LIF-TBD-025 | UNMAPPED |
 | CRF-BRK-001 | Platform break-glass activation, privileged session, and independent review evidence | Platform Security/Operations | Platform incident with exact tenant/resource scope | LIF-TBD-026 | UNMAPPED |
 | CRF-RET-001 | Retention schedule, schedule version, expiry decision, and deletion execution evidence | Privacy Governance | Platform policy with explicit tenant/jurisdiction/record-class references | LIF-TBD-027 | UNMAPPED |
+| CRF-SVC-001 | Non-human service identity, workload credential reference, consumer inventory, and rotation/revocation evidence | Platform Security/Operations | Platform/environment with exact workload and optional tenant/resource scope | LIF-TBD-028 | UNMAPPED |
+| CRF-KEY-001 | Cryptographic key, certificate, issuer-trust, and recovery trust-anchor lifecycle metadata | Platform Security/Operations | Platform/environment and cryptographic purpose; no secret or private-key material in this register | LIF-TBD-029 | UNMAPPED |
 
 ## 4. Physical mapping register
 
@@ -96,12 +112,14 @@ Create one row for each physical representation, not merely one row per conceptu
 | PHY-TBD-025 | CRF-TRF-001 | Not yet designed | — | Organization Governance/Identity | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-025 | Not evidenced | Not evidenced | UNMAPPED |
 | PHY-TBD-026 | CRF-BRK-001 | Not yet designed | — | Platform Security/Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-026 | Not evidenced | Not evidenced | UNMAPPED |
 | PHY-TBD-027 | CRF-RET-001 | Not yet designed | — | Privacy Governance | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-027 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-028 | CRF-SVC-001 | Not yet designed | — | Platform Security/Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-028 | Not evidenced | Not evidenced | UNMAPPED |
+| PHY-TBD-029 | CRF-KEY-001 | Not yet designed | — | Platform Security/Operations | Not evidenced | — | Not approved | Unresolved | Not evidenced | LIF-TBD-029 | Not evidenced | Not evidenced | UNMAPPED |
 
 PHY-TBD identifiers are placeholders, not physical object names. Replace them only after inspecting actual schema candidates and storage/provider inventories. Do not mark a placeholder VERIFIED.
 
 ## 5. Lifecycle and dependency register
 
-Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. The 27 rows below are deliberately separated by conceptual family as a conservative starting point. They are not approved lifecycle designs: every state, authority, retention, dependency, and recovery cell remains unresolved until reviewed against the actual architecture and policy evidence.
+Create a separate lifecycle row for every authoritative aggregate and independently retained child/evidence family. The 29 rows below are deliberately separated by conceptual family as a conservative starting point. They are not approved lifecycle designs: every state, authority, retention, dependency, and recovery cell remains unresolved until reviewed against the actual architecture and policy evidence.
 
 Do not merge lifecycle rows merely because records share a technical table, service, queue, or owner. A merge requires documented evidence that creation, state transitions, authority, immutable facts, correction, dependencies, retention/hold/deletion, tenant/branch closure, and recovery semantics are equivalent. Split a row whenever any of those dimensions differ. A physical child record may reference a lifecycle row only after this equivalence review.
 
@@ -134,6 +152,8 @@ Do not merge lifecycle rows merely because records share a technical table, serv
 | LIF-TBD-025 | CRF-TRF-001 | Organization Governance/Identity | Transfer request, claimant/successor evidence, decision, acceptance, grant/revocation and recovery closure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 | LIF-TBD-026 | CRF-BRK-001 | Platform Security/Operations | Emergency activation, narrow grant, session use, alerting, expiry, independent review and incident closure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 | LIF-TBD-027 | CRF-RET-001 | Privacy Governance | Schedule drafting, source review, approval, effective version, expiry evaluation, execution instruction and evidence closure. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-028 | CRF-SVC-001 | Platform Security/Operations | Workload identity registration, owner/resource scope, credential or federation reference, consumer/dependency inventory, rotation, emergency revocation, retirement and recovery re-establishment. Secret values are never stored in this registry. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
+| LIF-TBD-029 | CRF-KEY-001 | Platform Security/Operations | Key/certificate/trust-anchor creation or issuance, purpose binding, activation, version/rotation, revocation, expiry, compromise response, recovery and retirement. Key material is held only by the approved cryptographic/secret facility. | Not specified | Not specified | Not specified | Unresolved | Not specified | Not specified | Not evidenced | UNMAPPED |
 
 Lifecycle IDs are provisional placeholders, not approved lifecycle definitions. Replace them only through a reviewed register change; never mark a row VERIFIED while required lifecycle evidence is missing.
 
@@ -193,21 +213,23 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-016 | Every in-scope shared platform/control-plane family identified by the conceptual ownership baseline is either registered here or explicitly excluded with an owner and reason | Missing conceptual family |
 | PRR-017 | Every conceptual family, physical placeholder, and lifecycle row references the same stable crosswalk IDs | Broken registry cross-reference |
 | PRR-018 | Workspace transfer/recovery, break-glass access, and retention-schedule evidence each have distinct owner, lifecycle, and access boundaries | Conflated privileged or governance evidence |
+| PRR-019 | Every non-human workload identity has an owner, environment/resource scope, credential reference, consumer inventory, rotation/revocation evidence, and recovery disposition | Ownerless, shared, over-scoped, stale, or unrecoverable workload credential |
+| PRR-020 | Every key, certificate, issuer-trust reference, and independent recovery trust anchor has a distinct purpose, version, owner, rotation/revocation status, and restore treatment; secret/private-key material is absent from the registry | Untracked trust material, invalid recovery trust, or secret disclosure |
 ## 9. Current reconciliation result
 
 | Measure | Current result |
 |---|---:|
-| Conceptual infrastructure/control-plane families listed | 27 |
-| Physical mapping placeholders | 27 |
-| Provisional lifecycle rows | 27 |
+| Conceptual infrastructure/control-plane families listed | 29 |
+| Physical mapping placeholders | 29 |
+| Provisional lifecycle rows | 29 |
 | Verified physical mappings | 0 |
-| Unmapped conceptual families | 27 |
+| Unmapped conceptual families | 29 |
 | Verified lifecycle rows | 0 |
 | Reconciled deployed/schema-candidate objects | Not available |
 | Reconciled object-store/provider copies | Not available |
 | Reconciled migrations and restore manifests | Not available |
 
-These counts describe this document only. They do not prove that the whole platform has exactly 20 infrastructure families or that the conceptual inventory is exhaustive. The physical schema, provider inventory, and deployed environment have not been inspected. Recalculate counts from machine-extracted inventories when those artifacts exist.
+These counts describe this document only. They do not prove that the whole platform has exactly 29 infrastructure families or that the conceptual inventory is exhaustive. Explicit exclusions remain the responsibility of their owning domain inventories. The physical schema, provider inventory, and deployed environment have not been inspected. Recalculate counts from machine-extracted inventories when those artifacts exist.
 
 ## 10. Exit criteria
 
