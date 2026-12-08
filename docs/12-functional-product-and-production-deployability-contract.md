@@ -144,7 +144,7 @@ Define separate development, test/CI, staging, and production environments. Each
 - health/readiness checks;
 - monitoring and alerting appropriate to its purpose.
 
-Production deployment must not require undocumented manual steps. A deployment must identify the application version, migration version, configuration version, and release evidence. Rollback must account for schema compatibility and irreversible data changes; database rollback must not be assumed safe.
+Production deployment must not require undocumented manual steps. A deployment must identify the application version, migration version, configuration version, and release evidence. Rollback must account for schema compatibility and irreversible data changes; database rollback must not be assumed safe. Bind deployment authorization to the canonical, versioned release-gate evidence record in [Specification 11 §13](11-nonfunctional-requirements-and-release-gates.md), including the exact artifact, migration, configuration, environment, scope, and upstream gate-record versions. Schema lock, staging verification, production approval, and capability activation are distinct gates; none implies another. Any material change to a bound artifact, scope, or upstream decision requires re-evaluation before promotion or continued activation.
 
 ## 10. Security, privacy, and legal release gates
 
