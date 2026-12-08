@@ -803,7 +803,7 @@ The versioned working register is maintained in [Physical Record Reconciliation 
 
 The register establishes stable conceptual family IDs, physical mapping rows, lifecycle IDs, status vocabulary, bidirectional reconciliation steps, completeness invariants, and automated check IDs. Its first version is deliberately limited to shared platform infrastructure and control-plane records. Domain-specific inventories remain the responsibility of their data-owning specifications and require their own approval; this register does not authorize or expand any product-domain capability.
 
-**Current evidence state:** the register template exists, but its 20 listed infrastructure families are still marked UNMAPPED; its 20 physical mapping rows and 20 deliberately separate provisional lifecycle rows are placeholders. Lifecycle rows must not be merged unless a recorded equivalence review proves that transition authority, immutable facts, correction, dependencies, retention/hold/deletion, closure, and recovery semantics match; a shared technical table or owner is not sufficient. No schema candidate, migration set, ORM metadata export, deployed database inventory, object-store inventory, or provider-copy inventory has been reconciled. Therefore, this addition closes the documentation-artifact gap only. It does not close DQ-011, pass schema lock, or authorize production data paths.
+**Current evidence state:** the register template exists, but its 24 listed shared platform/control-plane families are still marked UNMAPPED; its 24 physical mapping rows and 24 deliberately separate provisional lifecycle rows are placeholders. Lifecycle rows must not be merged unless a recorded equivalence review proves that transition authority, immutable facts, correction, dependencies, retention/hold/deletion, closure, and recovery semantics match; a shared technical table or owner is not sufficient. No schema candidate, migration set, ORM metadata export, deployed database inventory, object-store inventory, or provider-copy inventory has been reconciled. Therefore, this addition closes the documentation-artifact gap only. It does not close DQ-011, pass schema lock, or authorize production data paths.
 
 For every schema candidate and persistence-affecting release, the reconciliation package must:
 1. Freeze and hash the exact source inventories and version identifiers.
@@ -817,7 +817,7 @@ For every schema candidate and persistence-affecting release, the reconciliation
 
 NOT_APPLICABLE is valid only for a specific mapping dimension and requires a reason, reviewer, date, and evidence. It cannot be used to suppress an unmapped family or unexplained physical object. A zero-difference report is necessary but not sufficient unless source-inventory extraction is itself complete, reproducible, and reviewed.
 
-The register's PRR-001 through PRR-015 checks supplement—not replace—the schema-lock checks in §5.8.1, lifecycle requirements in §5.6.3, and migration/restore evidence in Specification 26. The register version and source-inventory digests must be attached to the schema/release manifest.
+The register's PRR-001 through PRR-017 checks supplement—not replace—the schema-lock checks in §5.8.1, lifecycle requirements in §5.6.3, and migration/restore evidence in Specification 26. The register version and source-inventory digests must be attached to the schema/release manifest.
 
 ### 5.7 Database constraint and concurrency checklist
 
