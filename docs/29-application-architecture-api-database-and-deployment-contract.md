@@ -799,6 +799,8 @@ For every applicable row, the physical registry must identify:
 6. Backup/restore evidence identifies the exact source registry snapshot and release/migration versions; unknown object lineage prevents promotion.
 7. A restore cannot re-enable expired export grants, revoked credentials, deleted/restricted projections or stale access tokens.
 8. Tenant closure and capability disablement preserve required audit/recovery evidence while tracking outstanding artifact, provider-copy and expiry work as owned obligations.
+9. Every deployed non-human workload identity maps to an owner, exact environment/resource scope, credential or federation reference, consumer/dependency inventory, rotation/revocation evidence, and recovery disposition; secret values never appear in the registry or audit evidence.
+10. Every key, certificate, issuer-trust reference, and independent recovery trust anchor has a purpose-bound version and owner; rotation, revocation, compromise response, and restore verification are evidenced before dependent workloads resume.
 
 ### 5.6.5 Bidirectional conceptual-to-physical reconciliation register
 
