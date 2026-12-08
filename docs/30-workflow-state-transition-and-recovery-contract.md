@@ -343,6 +343,30 @@ Specification 29 defines the API operation inventory. Before an operation is imp
 | Failure/recovery | Stable error, pending/unknown outcome, retry, reconciliation, compensation and operator action |
 | Tests | Allowed, denied, stale version, duplicate, concurrency, timeout, replay, cross-tenant and recovery |
 
+A row in this matrix is the minimum operation-level traceability record, not a substitute for requirement-level traceability. Each implemented operation must also be linked to its source requirement IDs and versions, accountable requirement owner, acceptance-test IDs, verification method, evidence artifact/run IDs, result, and current status. A test name without a stable test ID and recorded execution result is not verification evidence.
+
+### 5.0.1 Requirement-to-verification traceability
+
+Before implementation begins for a requirement, maintain a traceability entry with these fields:
+
+| Field | Required content |
+|---|---|
+| Requirement identity | Stable requirement ID, version, source specification/section, and exact requirement statement or controlled reference |
+| Accountability | Named requirement owner and implementing module/service owner; approval authority where the requirement requires a decision |
+| Applicability | In-scope, conditional, deferred, or not applicable; rationale and the exact capability/environment/scope affected |
+| Design linkage | Workflow/action, API operation ID, permission/guard, authoritative data owner, state transition, event and deployment/release gate references as applicable |
+| Acceptance criteria | Observable pass/fail outcomes, including negative and boundary conditions; no criterion may depend only on subjective wording such as “works correctly” |
+| Verification method | Unit, property, integration, contract, security, accessibility, performance, recovery, operational, or user-acceptance method, as applicable |
+| Verification evidence | Stable test-case ID, suite/version, execution ID, environment/build digest, timestamp, result, artifact/log reference and verifier |
+| Disposition | Pass, fail, blocked, not run, or accepted exception; unresolved failures remain visible and cannot be counted as passed |
+| Change linkage | Requirement version and affected test/design versions; a changed requirement invalidates stale verification until impact review and re-execution are recorded |
+
+Every in-scope normative requirement must have at least one acceptance criterion and a verification method before its dependent capability can pass a release gate. High-impact requirements must include negative, boundary, failure, and recovery cases where relevant. Conditional requirements must identify the condition that activates them. Deferred requirements remain visible in the traceability register and must map to an explicit disabled/excluded capability or a safe interim restriction. A not-applicable classification requires a rationale and reviewer; it must not be used to hide an unresolved requirement.
+
+Coverage is measured by requirement IDs and versions, not by the number of tests or the percentage of lines covered. Report separately: total requirements; applicable/in-scope; deferred; conditional; not applicable; verified passed; failed; blocked; and not run. A requirement with no test, no recorded run, stale evidence, or an unresolved failed result is not verified. Test execution does not itself approve a product, legal interpretation, risk exception, or release gate.
+
+When a requirement changes, the traceability review must identify affected workflows, permissions, data ownership, APIs, events, physical records, migration/recovery behavior, documentation and tests. Preserve prior versions and results; do not rewrite historical test outcomes as if they verified the new requirement.
+
 ### 5.1 Event names are not state transitions
 
 Events describe committed facts, not requested intentions. For example:
