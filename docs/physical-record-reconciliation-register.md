@@ -173,6 +173,8 @@ Lifecycle IDs are provisional placeholders, not approved lifecycle definitions. 
 
 For lifecycle status, the reviewer must separately record whether the row is only a placeholder, has a complete draft, has passed owner/security/privacy/operations review as applicable, and has exact-version verification evidence. Until the lifecycle contract is approved and its required tests are evidenced, the §5 status remains `UNMAPPED` even when its stable ID crosswalk is correct.
 
+**Lifecycle accountability fields are currently unresolved for all 33 rows.** The eventual lifecycle registry must separately identify (1) conceptual record-family owner, (2) lifecycle-definition author, (3) lifecycle approver, (4) operational transition authority, (5) evidence verifier, and (6) specialist reviewers with an applicability decision. These are not interchangeable labels. Author/approver and implementer/verifier separation is required wherever the risk assessment, law, or control objective requires independence; any permitted role combination must have a recorded rationale. Do not infer transition permission from document ownership or approval. Exceptions must identify exact scope, rationale, risk owner, approver, compensating controls, capability fence, expiry/review date, and closure evidence. No current row is assigned or approved by this statement.
+
 ## 6. Bidirectional reconciliation protocol
 
 Run this process for every schema candidate and every release that changes persistence, queues, object storage, projections, integrations, or recovery artifacts.
@@ -239,6 +241,7 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-026 | Every provider attempt records the exact approved integration contract/configuration version; rollback affects new dispatches only and cannot rewrite an in-flight or ambiguous attempt | Untraceable provider behavior or configuration-version substitution |
 | PRR-027 | Every emergency alert override records prior approved version, scope, actor, reason and expiry; expiry restores and verifies approved deployed state or raises an owned critical fault | Silent permanent suppression or false compliant/healthy status |
 | PRR-028 | Status semantics distinguish physical mapping from lifecycle-definition approval; a stable lifecycle ID crosswalk cannot be treated as a defined, reviewed or verified lifecycle | Placeholder mistaken for approved lifecycle evidence or false schema-lock completion |
+| PRR-029 | Every lifecycle row distinguishes conceptual owner, definition author, authorized approver, operational transition authority, evidence verifier, and applicable specialist reviewers; required independence is enforced and exceptions are scoped, approved, time-bounded, and evidenced | Self-approved lifecycle, ambiguous transition authority, implementer-only verification, or ungoverned exception |
 ## 9. Current reconciliation result
 
 | Measure | Current result |
