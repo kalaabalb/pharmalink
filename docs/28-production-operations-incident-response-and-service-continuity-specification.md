@@ -50,7 +50,7 @@ Each production objective must use the versioned decision record and reproducibl
 
 ### 6.1 Alert configuration provenance and drift control
 
-The alerting configuration is a production control, not an informal dashboard setting. Maintain a versioned alert registry whose entries are traceable to the approved service-objective record in Specification 11 §12.1. Each alert entry must identify:
+The alerting configuration is a production control, not an informal dashboard setting. Maintain a versioned alert registry whose entries are traceable to the approved service-objective record in Specification 11 §12.1 and mapped to CRF-ALR-001 in the [Physical Record Reconciliation Register](physical-record-reconciliation-register.md). Keep desired alert configuration, deployed configuration, runtime alert occurrences, and incident records distinct. Each alert entry must identify:
 
 - stable alert ID and configuration version;
 - objective ID/version and the exact SLI or operational signal it evaluates;
