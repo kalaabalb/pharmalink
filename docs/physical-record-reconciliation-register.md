@@ -43,6 +43,8 @@ Every row below is currently **UNMAPPED** because no candidate physical schema, 
 
 A row cannot be marked VERIFIED merely because a table name or ORM model exists. Evidence must refer to the exact schema, migration, object definition, policy version, and test run being reviewed.
 
+**Status is dimension-specific.** In §3, `UNMAPPED` means the conceptual family has no verified physical representation. In §4, it means the physical placeholder has not been matched to an actual object. In §5, it means the lifecycle ID is cross-referenced but its lifecycle contract has not yet been specified, reviewed, and approved. A stable conceptual-to-lifecycle ID link is not lifecycle-definition evidence. Do not interpret a §5 `UNMAPPED` value as a missing ID crosswalk, and do not promote it to `VERIFIED` merely because the ID matches.
+
 ## 3. Conceptual infrastructure family register
 
 These are conceptual families only, not proposed SQL tables. One family may map to several physical records; families must remain separate where owner, scope, purpose, access, lifecycle, or recovery behavior differs.
@@ -169,6 +171,8 @@ Do not merge lifecycle rows merely because records share a technical table, serv
 
 Lifecycle IDs are provisional placeholders, not approved lifecycle definitions. Replace them only through a reviewed register change; never mark a row VERIFIED while required lifecycle evidence is missing.
 
+For lifecycle status, the reviewer must separately record whether the row is only a placeholder, has a complete draft, has passed owner/security/privacy/operations review as applicable, and has exact-version verification evidence. Until the lifecycle contract is approved and its required tests are evidenced, the §5 status remains `UNMAPPED` even when its stable ID crosswalk is correct.
+
 ## 6. Bidirectional reconciliation protocol
 
 Run this process for every schema candidate and every release that changes persistence, queues, object storage, projections, integrations, or recovery artifacts.
@@ -234,6 +238,7 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-025 | A queued notification binds its purpose/channel preference version and rechecks authoritative preference at the dispatch boundary; a prior withdrawal suppresses dispatch, while a later change does not falsely claim recall; retries preserve intent identity and revalidate current preference | Stale-preference dispatch, false recall claim or duplicate retry |
 | PRR-026 | Every provider attempt records the exact approved integration contract/configuration version; rollback affects new dispatches only and cannot rewrite an in-flight or ambiguous attempt | Untraceable provider behavior or configuration-version substitution |
 | PRR-027 | Every emergency alert override records prior approved version, scope, actor, reason and expiry; expiry restores and verifies approved deployed state or raises an owned critical fault | Silent permanent suppression or false compliant/healthy status |
+| PRR-028 | Status semantics distinguish physical mapping from lifecycle-definition approval; a stable lifecycle ID crosswalk cannot be treated as a defined, reviewed or verified lifecycle | Placeholder mistaken for approved lifecycle evidence or false schema-lock completion |
 ## 9. Current reconciliation result
 
 | Measure | Current result |
