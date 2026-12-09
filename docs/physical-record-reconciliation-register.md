@@ -2030,13 +2030,14 @@ A document update, proposed design, repository commit, meeting note, or role lab
 
 Use the following sequence to avoid approving downstream work without its prerequisites:
 
-1. **Establish authority:** complete applicable GOV-01–GOV-11 appointments under §8.20, including independent reviewers and backups. Resolve DQ-013 for the release scope before relying on approvals or privileged operations.
-2. **Bound the scope:** resolve DQ-001 with an explicit safe first-release boundary. Any unapproved or restricted product-domain capability remains excluded and disabled; the generic infrastructure review cannot authorize it.
-3. **Set the architecture envelope:** evaluate and approve DQ-002, DQ-004 and DQ-005 together where their dependencies overlap. A technology choice cannot bypass tenant-isolation or event-security requirements.
-4. **Approve data and service constraints:** resolve DQ-003, DQ-006, DQ-007, DQ-008 and DQ-009 with the relevant qualified reviews and evidence.
-5. **Reconcile physical implementation artifacts:** only after an authorized bounded design exists, address DQ-011 and the applicable DQ-012 queue items against actual schema/provider/copy inventories.
-6. **Verify operational readiness:** execute the DQ-014 recovery evidence plan and DQ-015 acceptance suites against exact versions, with independent review where required.
-7. **Make a separate release decision:** the authorized release owner records the exact scope, build, environment, residual risks, evidence references, exclusions and rollback/disable conditions. Closing a DQ item does not itself authorize release.
+1. **Establish the minimum decision authority:** evidence the accepted GOV-01 product decision-owner appointment (and any reviewer required to validate that delegation) so DQ-001 can be decided without self-appointment or inferred authority. Do not treat this bootstrap appointment as closure of DQ-013.
+2. **Bound the scope:** resolve DQ-001 with an explicit, safe first-release boundary and identify which governance functions are applicable to that scope. Any unapproved or restricted capability remains excluded; this generic infrastructure review does not authorize product-domain capabilities.
+3. **Complete scope-applicable appointments:** resolve the applicable parts of DQ-013, including technical, security, privacy, operations, quality, independent-verification and specialist roles, with accepted appointments and backups before relying on their decisions, privileged actions or production coverage. Record any role deemed not applicable with a scope-based rationale and authorized review.
+4. **Set the architecture envelope:** evaluate DQ-002, DQ-004 and DQ-005 together where dependencies overlap. A technology choice cannot bypass tenant-isolation or event-security requirements.
+5. **Approve data and service constraints:** resolve DQ-003, DQ-006, DQ-007, DQ-008 and DQ-009 with the relevant qualified reviews and evidence.
+6. **Reconcile physical implementation artifacts:** only after an authorized bounded design exists, address DQ-011 and applicable DQ-012 queue items against actual schema/provider/copy inventories.
+7. **Verify operational readiness:** execute the DQ-014 recovery evidence plan and DQ-015 acceptance suites against exact versions, with independent review where required.
+8. **Make a separate release decision:** the authorized release owner records the exact scope, build, environment, residual risks, evidence references, exclusions and rollback/disable conditions. Closing a DQ item does not itself authorize release.
 
 Dependencies may be prepared in parallel where safe, but a downstream gate must not be marked complete until its prerequisites are met. If an upstream decision is deferred, record the affected downstream items and preserve their disabled/blocked status.
 
@@ -2091,3 +2092,51 @@ The repository's latest inspected state still does not establish named role appo
 | Declare production release readiness | BLOCKED |
 
 This is a repository-bounded governance review, not legal advice, an organizational approval, an independent technical assessment, or a production authorization. Documentation maturity and overall project progress estimates are unchanged by this section.
+
+
+## 8.22 Documentation dependency and contradiction closure audit
+
+**Review date:** 2026-12-10  
+**Status:** Bounded documentation audit; no decision approval, DQ closure, test pass or implementation authority is created.  
+**Scope:** Generic governance, cross-cutting decision status, specification index and readiness reporting. Domain-operational and regulated workflows were not reviewed or authorized.
+
+### 8.22.1 Cross-document status reconciliation
+
+The following records were compared on the inspected `main` revision: Specification 03 decision-status definitions; Specification 04 §9 and its dated review summaries; the specification index; and this register §§8.18–8.21.
+
+| Check | Finding |
+|---|---|
+| DQ inventory | DQ-001–DQ-015 are present in the decision map and risk register. |
+| Status counts | 12 Evidence pending and 3 Deferred; Deferred IDs are DQ-002, DQ-004 and DQ-005. |
+| DQ-013 appointments | The appointment register reports no evidenced named primary, accepted appointment or named backup for GOV-01–GOV-11; DQ-013 remains Evidence pending. |
+| DQ-014 recovery | The recovery crosswalk is an evidence framework; lifecycle rows remain unassessed and no restore exercise is evidenced. |
+| DQ-015 acceptance | Traceability references and proposed tests are not execution results; no passing execution evidence is recorded. |
+| Specification status | The index lists all 30 numbered specifications as Draft. |
+| Readiness estimates | The 95% documentation figure remains provisional; overall project progress remains 15%; neither is an approval or measured completion score. |
+| Gate language | Schema lock, production data processing, privileged access and production release remain blocked pending their applicable evidence and approvals. |
+
+No conflicting DQ status or count was found in the reviewed summary records. This is a bounded cross-reference check, not a full content certification of all 30 specifications.
+
+### 8.22.2 Dependency-order defect and correction
+
+The prior §8.21.3 sequence placed completion of all scope-applicable GOV-01–GOV-11 appointments before DQ-001 scope approval, while also defining appointment applicability by the approved release scope. That ordering could be read as circular: the scope determines which appointments are applicable, but the scope decision itself requires an authorized product decision owner.
+
+The sequence is corrected to require a narrowly bounded GOV-01 appointment first, then DQ-001 scope definition, followed by the remaining scope-applicable appointments and independent reviewers before their decisions, privileged actions or production coverage are relied upon. The initial GOV-01 appointment does not close DQ-013; DQ-013 remains open until all applicable appointment evidence and any justified non-applicability decisions are recorded.
+
+This correction clarifies dependency order only. It does not appoint anyone, reduce independence requirements, change a DQ status, or authorize implementation.
+
+### 8.22.3 Editorial and scope limitations
+
+The risk-register DQ rows are not numerically ordered at the end (DQ-015, DQ-014, DQ-013). This is an editorial ordering issue only; the IDs, meanings and statuses reconcile with the closure map. It is not changed here because reordering the rows would create unrelated churn and no ambiguity in identity.
+
+The audit did not inspect external appointment records, legal opinions, provider contracts/location evidence, application code, deployed infrastructure, physical schemas, test runs or recovery artifacts. “Not evidenced” means not available in the inspected repository materials; it does not assert nonexistence elsewhere.
+
+### 8.22.4 Result
+
+- Confirmed status contradictions in reviewed records: **0**.
+- Dependency-order ambiguity corrected: **1**.
+- Editorial DQ row-order issue recorded: **1**.
+- DQ items closed by this audit: **0**.
+- Specification documents promoted to Approved: **0**.
+
+All prior DQ statuses and readiness restrictions remain unchanged. Continue only bounded documentation and evidence preparation; do not infer technical, legal, organizational or production approval from this audit.
