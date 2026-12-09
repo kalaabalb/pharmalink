@@ -1593,3 +1593,69 @@ Each result must bind test ID, requirement/version, provider and policy configur
 - **Decision status:** this audit closes no DQ item and authorizes no application implementation, schema lock, production credential issuance, privileged access or production release.
 
 This is a generic platform security-governance assessment only. It does not add or enable domain-operational capabilities.
+
+
+## 8.16 Cross-specification consistency and contradiction review — generic platform foundations
+
+**Assessment date:** 2026-12-10  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Review boundary:** Generic platform foundations only: document authority/status, scope governance, identity and authorization, tenant boundaries, event delivery, offline security, privacy lifecycle, API/transaction contracts, deployment, operations, migration and recovery. Domain-specific medicine, inventory, dispensing, sales, purchasing, payment and clinical workflows were not reviewed or expanded in this audit.  
+**Documents inspected:** Specifications 01–05, 08, 10–12, 18, 20, 22–26, 28–30, `docs/README.md`, and this register. Inspection was limited to generic platform clauses and relevant cross-references; it is not a line-by-line legal or domain-module certification.
+
+### 8.16.1 Executive result
+
+No confirmed direct contradiction was identified among the inspected generic platform requirements. The central authority model in Specification 03, cross-module contract in Specification 24, architecture contract in Specification 29 and transition/recovery contract in Specification 30 is broadly compatible: owner specifications control their domain facts; cross-cutting specifications impose shared constraints; unresolved conflicts block affected capability; and no later document automatically wins.
+
+The review did identify **four status/dependency ambiguities** that should be made explicit before implementation, plus **three areas that remain unverified because they depend on approved decisions or runtime evidence**. These are not grounds to infer approval. All 30 numbered specifications remain Draft in `docs/README.md`; several individual decisions and constraints have different statuses, which Specification 03 §4.2 correctly says must not be conflated.
+
+### 8.16.2 Consistency matrix
+
+| Cross-cutting concern | Documents compared | Result | Required interpretation |
+|---|---|---|---|
+| Specification authority and conflict resolution | Spec03 §§4.1–4.2; Spec24 §1; Spec29 §1; Spec30 §1 | Consistent | Law and bounded approved decisions govern; owner specifications control domain details; cross-cutting contracts control assigned shared concerns; conflicts block the affected capability. |
+| Document status versus decision status | `docs/README.md`; Spec03 §4.2; individual specification headers | Consistent rule, easy to misread | A Draft document can contain a separately approved bounded decision, but the document as a whole remains Draft. A commit, audit section or passing test does not approve a document. |
+| Modular architecture and technology choice | Spec03 D-003 and §3; Spec29 §§1, 10, 13–16 | Status ambiguity | Modular monolith is a proposed direction, not a selected implementation baseline. Database, framework, broker, hosting, realtime transport and other listed technology choices remain deferred/provisional. |
+| Event subscriptions and polling | Spec03 D-004; Spec08 §§1–4; Spec24 §8; Spec23 §10; Spec29 §§6 and 18 | Compatible requirement, status ambiguity | The product requirement against routine short-interval polling is stated in draft specifications; the concrete transport/topology remains unselected. Do not interpret the preference as a completed WebSocket/SSE/provider decision. |
+| Offline and online authority | Spec08 §§6–8; Spec23 §10; Spec24 §9; Spec29 §7; Spec30 WFC-001/002 | Consistent | Offline drafts are not committed facts; operation eligibility is capability-specific; the server revalidates authority and state at synchronization; unknown operations remain online-only. |
+| Tenant isolation and authorization | Spec10; Spec18; Spec20 §§12–13; Spec24; Spec29; Spec30 | Consistent requirements, approval dependency | Server-side scope enforcement and revalidation are required. Spec18 remains Draft, and DQ-004 remains Deferred; permission identifiers and proposed grants cannot be treated as a production-approved policy baseline. |
+| Privacy, retention and recovery | Spec22 §§9 and 9.2; Spec26 §§8–9 and 16; Spec28 recovery clauses; Spec30 WFC-003 | Consistent | Retention schedule, processor copies, backup expiry, post-restore overlays and active access revocation are distinct controls. Restore cannot restart retention or resurrect withdrawn/restricted data. |
+| Transaction, event and idempotency boundaries | Spec08; Spec24 §§8–10; Spec29 §§5–7 and 18; Spec30 WFC-001/002 | Consistent at contract level | Authoritative writes and outbox records share a transaction where applicable; delivery is at-least-once; consumers deduplicate; replay does not repeat a business effect. Physical implementation remains unverified. |
+| Production deployment and release readiness | Spec11; Spec12; Spec25; Spec28 §§10 and 24; Spec29 §§10–16 | Consistent | Functional completeness, architecture approval, measurable objectives, migration/recovery, security evidence and release authorization are separate gates. A proposed first-release candidate is not approved scope. |
+| Identity closure, privacy requests and retained records | Spec20; Spec22; Spec26; Spec28; Spec30 WFC-003; register §8.14 | Consistent with known orchestration gap | Account, membership, privacy case, retention/hold, tenant exit and audit attribution remain distinct; the cross-lifecycle orchestration contract and execution evidence remain open. |
+| Audit, workload identity and recovery trust | Spec10; Spec18; Spec28 §§2–6, 10 and 24; Spec29; register §§8.13 and 8.15 | Consistent with evidence gaps | Append-only evidence, named accountability, separate machine identities, credential revocation and recovery fencing are requirements, not verified runtime controls. |
+
+### 8.16.3 Status and dependency ambiguities to resolve
+
+1. **D-003 versus the architecture contract:** D-003 is explicitly Proposed, while Specification 29 describes a modular architecture posture. Keep the modular-monolith language as a candidate design principle until DQ-002 technology/architecture evaluation is approved. No implementation team should treat it as a final stack or deployment decision.
+2. **D-004 versus event/offline specifications:** D-004 is Proposed and transport selection is deferred, while Specifications 08, 23 and 24 state a strong requirement against routine frequent polling. Preserve the distinction: subscription-oriented behavior is a draft product constraint; the transport, broker, topology, reconnect strategy implementation and provider choice are not selected. The product owner must approve the requirement baseline and architecture owner must approve the implementation design.
+3. **Spec30 permission dependency:** WFC-001 requires canonical permission identifiers from Specification 18, whose document and role-grant baseline remain Draft. Before implementation, freeze a versioned permission registry and approved scope semantics, or explicitly mark dependent transitions blocked. Do not infer that identifiers in a proposed matrix are approved grants.
+4. **API operation inventory versus release scope:** Specification 29 §4.7 lists logical candidate operations and correctly warns they are not final routes or authorization to launch. Specification 25 remains Draft and DQ-001 is Evidence pending. Keep the operation inventory non-executable and do not use it as a first-release implementation backlog until scope approval.
+
+### 8.16.4 Unverified matters that are not document contradictions
+
+- **Technology and deployment:** DQ-002 remains Deferred and DQ-003 Evidence pending. No provider, database, hosting region, event transport, local encryption implementation or deployment topology is approved by this review.
+- **Tenant isolation:** DQ-004 remains Deferred. Textual agreement across specifications does not prove database constraints, API guards, cache/realtime partitioning, object access or adversarial tenant-isolation tests.
+- **Operational objectives and recovery:** DQ-006, DQ-010 and DQ-014 retain their existing open statuses. Requirements do not prove named on-call ownership, measured RTO/RPO, restore integrity, credential fencing or operational drills.
+- **Privacy and retention:** DQ-007 and DQ-012 remain Evidence pending. No approved schedule, processor-copy inventory, jurisdiction-specific advice or deletion/restore evidence was supplied.
+- **Acceptance and traceability:** DQ-015 remains Evidence pending. Referenced tests and scenarios are not execution results; no test suite/build/environment evidence was produced in this review.
+
+### 8.16.5 Required closure actions
+
+| Action ID | Required action | Owner/approval dependency | Closure evidence |
+|---|---|---|---|
+| XCR-01 | Reconcile D-003 status with the final architecture evaluation | Authorized architecture decision owner; DQ-002 | Versioned decision, options/evidence, approval, affected-spec updates |
+| XCR-02 | Separate event product requirement from transport/topology selection | Product owner and architecture decision owner | Approved requirement baseline plus separately approved transport/topology record |
+| XCR-03 | Freeze canonical permission identifiers and grant-scope semantics before transition implementation | Security/identity owner; DQ-004 | Versioned permission registry, role-grant approval, tenant/branch scope tests |
+| XCR-04 | Keep the API operation inventory explicitly non-authoritative until first-release scope is approved | Product owner; DQ-001 | Approved release capability matrix mapped to enabled operations and acceptance tests |
+| XCR-05 | Complete generic platform evidence for isolation, privacy, recovery, operations and acceptance | Named owners and independent verifiers; relevant DQ items | Exact-version physical mappings, executed tests, provider/configuration evidence and review records |
+
+### 8.16.6 Readiness disposition
+
+- **Direct contradictions confirmed in reviewed generic platform clauses:** 0.
+- **Status/dependency ambiguities recorded:** 4.
+- **Implementation, runtime or external-provider claims verified by this audit:** 0.
+- **Numbered specification documents promoted to Approved:** 0.
+- **DQ decisions closed by this audit:** 0.
+- **Implementation/schema-lock/production authorization granted:** none.
+
+The audit is limited to generic platform foundations. It does not certify the entire product specification set, establish legal compliance, approve domain workflows, or enable any deferred capability. Domain-specific operational specifications require qualified review and a separate safe scope decision before they can be assessed for implementation.
