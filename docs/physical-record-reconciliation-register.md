@@ -1192,3 +1192,110 @@ A role name, permission row, signed-in account, job title or software capability
 - **Decision status:** this audit closes no DQ item and authorizes no implementation, production schema lock, tenant-data processing or production release.
 
 This section records a generic platform governance matrix only. It does not approve a named authority, legal interpretation, business workflow, state transition, or operational capability.
+
+
+## 8.12 Session revocation and authorization-version consistency audit
+
+**Assessment date:** 2026-12-10  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Sources compared:** Specification 10 §§4, 18.1–18.5; Specification 18 §13; Specification 20 §18; Specification 22 §§9.2 and 16.1–16.7; and register §§8.9–8.11.  
+**Scope:** Generic platform account/session/device and tenant authorization freshness only. This audit does not define or enable domain-specific business permissions or operational workflows.
+
+### 8.12.1 Executive finding
+
+The specifications consistently require current authorization, revocation across synchronous and asynchronous channels, revalidation at consequential commit boundaries, and preservation of committed historical attribution. They also prohibit treating token expiry or cache TTL as sufficient revocation.
+
+They do not yet establish one approved, implementable consistency contract. The principal gap is the absence of an agreed mapping from each authoritative state change to its version/epoch, invalidation scope, propagation objective, stale-read behavior and independently verified evidence. The existing language is a requirement baseline, not proof that sessions or queued work can actually be revoked within a defined time.
+
+### 8.12.2 Cross-specification consistency matrix
+
+| Concern | Specification 10 | Specification 18 | Specification 20 | Specification 22 | Audit finding |
+|---|---|---|---|---|---|
+| Authoritative dependencies | §18.1 lists account/session, membership, grant, branch/resource, policy, evidence, support and entitlement dependencies | §13 requires current dependency versions | §18 requires relevant membership/grant/security version advance | §16.1 requires global closure to resolve sessions/devices and memberships/grants | Broadly aligned; no canonical dependency registry or owner |
+| Version/epoch behavior | Monotonic versions or equivalent invalidation signals | Requires authoritative version/epoch or equivalent | Relevant version advances atomically | No version algorithm | Required property exists; version domains and concurrency contract undefined |
+| Cache and active contexts | Full-scope keys; TTL insufficient | Complete actor/tenant/branch/resource/action/policy scope | Durable invalidation/audit intent | No cache contract | Requirement aligned; no measured invalidation behavior |
+| API requests and protected reads | Separate propagation objective | Included in revocation scope | New API requests covered | Not separately detailed | Objective and read-consistency guarantee unapproved |
+| Sessions and refresh tokens | Revocation mechanism with consistency/propagation bound | Explicitly included | Explicitly included | Prompt credential revocation required at closure | Token/session lifecycle and refresh-token reuse handling incomplete |
+| Realtime subscriptions and replay | Reconnect and each replay page re-check scope | Both included | Both included | Not separately detailed | Cursor fencing, in-flight delivery and reconnect evidence unspecified |
+| Offline commands and queued work | Reauthorize at receipt and execution | Retries and dead-letter redrive included | Scoped worker identities and revalidation | Not separately detailed | Accepted/unaccepted command semantics and restore behavior need one contract |
+| Pending approvals | Revalidate requester/approver and policy | Included | Revalidation required | Not separately detailed | Invalidation outcome and fresh-approval policy remain open |
+| External side effects | Reconcile dispatched operations | Same | Same | Not separately detailed | Aligned; provider-specific behavior remains outside this audit |
+| Failure behavior | Fail closed for protected mutations if freshness unavailable | Same | Revalidation required | Not separately detailed | Consistent for protected mutations; safe read/draft behavior needs classification |
+| Restore/recovery | Recovery epoch and restore tests | Restore/replay tests | Restore after post-backup revocation | Current deletion/restriction overlays | Requirement exists; revocation reconciliation and anti-rollback proof unspecified |
+| Objective measurement | Per-channel maximum objective required | Must be approved and measured | Explicit approval and measurement | No objective | No numeric objective or baseline evidence approved |
+
+### 8.12.3 Dependency-to-invalidation coverage
+
+| Authoritative dependency | State changes | Required invalidation scope | Unresolved contract |
+|---|---|---|---|
+| Global person account | Security lock, deactivation, closure, compromise recovery | All account sessions and refresh credentials; dependent authorization contexts; each membership/grant resolved under its own authority | Account-wide epoch ownership, closure ordering and global propagation bound |
+| One tenant membership | Activation, restriction, suspension, revocation, expiry | Only that membership's tenant-scoped sessions, grants, subscriptions, replay and pending work; preserve unrelated memberships | Membership version/epoch and multi-tenant session representation |
+| Role/permission grant | Grant, reduction, revocation, expiry, delegation change | Decisions and caches depending on affected grant/scope | Grant-set versioning, delegation lineage and atomic effective-permission recomputation |
+| Branch/resource scope | Assignment, removal, boundary change | Affected branch/resource contexts and subscriptions | Parent/child scope propagation and resource-version relationship |
+| Device credential | Registration, loss, compromise, revocation | Device-bound sessions, refresh credentials, realtime authorization and device-specific queued work | Device identity versus session identity; shared-device cleanup evidence |
+| Action-policy version | Policy activation, withdrawal, correction | Decisions and pending approvals relying on superseded policy | Activation ordering and approval re-review rule |
+| Support/recovery grant | Activation, reduction, expiry, revocation | Support sessions, cached access, file capabilities, subscriptions and queued support work | Grant epoch ownership and case-closure coupling |
+| Service entitlement | Capability change or suspension | Decisions for capabilities gated by that entitlement | Entitlement-to-permission dependency and effective-time semantics |
+| Recovery/security epoch | Account recovery, credential reset, compromise response, restore fencing | Credentials, commands or worker contexts invalidated by recovery | Canonical meaning, issuer, monotonicity and restore anti-rollback behavior |
+
+A single global counter is not assumed sufficient because it could over-invalidate unrelated tenant memberships. Independent counters are not assumed sufficient either: a decision depending on several scopes must detect a change in every relevant dependency. The selected design must prove both isolation and freshness.
+
+### 8.12.4 Consistency rules requiring approval
+
+1. **Canonical dependency registry:** enumerate each versioned dependency, authoritative owner, identifier/scope, incrementing events, persistence boundary, readers and recovery source. Define how a decision captures and compares every dependency it uses.
+2. **Monotonicity and concurrency:** define whether increments are transactionally coupled to the underlying state change. Concurrent updates must not lose increments, reuse a version, or expose new state with an old version.
+3. **Atomic commit boundary:** define the serialization rule for a protected mutation racing with revocation. Once revocation wins the authoritative boundary, the mutation cannot commit on stale authority. If the mutation commits first, preserve its historical actor and authorize later actions under current state.
+4. **Token and session semantics:** distinguish access-token expiry, refresh-token rotation, refresh-token reuse detection, server-side session revocation, device credential revocation and account recovery. A validly signed token must not override newer authoritative revocation state.
+5. **Tenant isolation:** one tenant membership change must not invalidate or disclose another tenant's unrelated membership. A global account event may invalidate all sessions while historical tenant memberships remain separately governed.
+6. **Cache and realtime fencing:** define maximum stale interval, invalidation acknowledgement, reconnect checks, subscription reauthorization, replay-page reauthorization, cursor invalidation and treatment of messages already in flight.
+7. **Asynchronous command fencing:** define command acceptance, commit boundary, initiating actor and authority reference, and checks repeated at execution. Worker identity remains distinct from the initiating human.
+8. **Pending approval behavior:** define whether changed requester/approver grant, policy or evidence causes rejection, expiry or return to review. No approval snapshot may silently survive a material authority change.
+9. **Failure classification:** enumerate which reads, writes, drafts, reconnects and background operations fail closed, pause or remain safely available when the authorization store, invalidation channel or version source is unavailable or stale.
+10. **Restore and rollback protection:** after restore, reconcile restored versions with durable revocation events and current account/membership/grant overlays before serving traffic. Restore must not lower a security version or resurrect a revoked credential, session, subscription, command or support grant.
+11. **Objective and evidence:** approve a maximum propagation objective per channel, measurement boundaries, sampling/alert thresholds, outage treatment, environment equivalence and independent verifier. Do not claim instant or zero-delay revocation without measured evidence.
+
+### 8.12.5 Required verification scenarios
+
+Consolidate the overlapping Specifications 10, 18 and 20 test lists into uniquely identified cases covering:
+
+- account-wide lock/closure with multiple tenant memberships;
+- revocation in one tenant while another membership remains usable;
+- concurrent membership/grant revocation versus protected mutation commit;
+- refresh-token rotation, replay/reuse detection, session and device revocation;
+- stale access token after authoritative revocation;
+- cache hit after grant reduction and invalidation delivery failure;
+- realtime subscription during revocation, reconnect after revocation, replay cursor reuse and in-flight event handling;
+- offline command before server acceptance, after acceptance but before commit, and during delayed retry;
+- pending approval after requester or approver authority changes;
+- worker retry, scheduled execution and dead-letter redrive after revocation;
+- support-grant expiry while session, file capability or queued task remains;
+- authorization-store unavailability and stale replica/read path;
+- restore from before revocation followed by current revocation-overlay reconciliation;
+- monotonic version behavior under concurrent updates and recovery;
+- measured revocation propagation for every approved channel.
+
+Each result must identify test case, requirement/specification version, environment/build digest, execution ID, outcome, artifact/log reference and independent verifier. A prose criterion or mocked unit test alone does not establish production-equivalent revocation.
+
+### 8.12.6 Open decisions and evidence gaps
+
+| Gap | Required decision/evidence | Current disposition |
+|---|---|---|
+| Canonical version domains and ownership | Approved dependency registry with named owners and authoritative stores | Not assessed / no appointment evidence |
+| Increment and transaction semantics | Concurrency design and database-backed race tests | Not assessed |
+| Access/refresh token and session lifecycle | Approved token/session contract, rotation/reuse and revocation tests | Not assessed |
+| Per-channel propagation objectives | Approved measurable maximums and monitoring thresholds | Evidence pending |
+| Cache/realtime invalidation | Invalidation/reconnect/replay contract and measured tests | Not assessed |
+| Accepted command and worker semantics | Stable command state/authority snapshot contract and retry tests | Partially specified; implementation evidence absent |
+| Restore anti-rollback | Recovery epoch and post-restore revocation reconciliation proof | Evidence pending |
+| Failure modes | Approved fail-closed and safe-draft behavior matrix | Not assessed |
+| Independent verification | Named security/quality verifier and evidence package | DQ-013/DQ-015 remain open |
+
+### 8.12.7 Readiness disposition
+
+- **Cross-specification comparison:** completed for the cited sections.
+- **Requirement alignment:** substantially aligned at principle level; no direct contradiction found in the inspected revocation clauses.
+- **Implementation contract:** incomplete. Version-domain ownership, concurrency semantics, token lifecycle, realtime fencing, failure behavior, restore anti-rollback and measurable objectives remain unresolved.
+- **Runtime evidence:** none inspected; no revocation latency, session termination, cache invalidation, event fencing, worker rejection or restore behavior is verified.
+- **Decision status:** this audit closes no DQ item and approves no database schema, authentication implementation, tenant-data path, production access path or release.
+
+This is a generic security-foundation audit only. It does not add or enable domain-specific business permissions or operational capabilities.
