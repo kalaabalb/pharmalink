@@ -57,6 +57,7 @@
 - Status: Proposed
 - Decision: Use server-pushed events where useful; choose WebSockets, SSE, push or another mechanism per interaction.
 - Qualification: Events do not replace initial loads, reconnect reconciliation, scheduled jobs or integrity checks.
+- **Clarification (2026-12-10):** D-004 establishes a preference for change-driven client updates, not a selected transport or event infrastructure. It does not choose WebSockets, server-sent events, mobile push, a broker, durable delivery semantics, replay storage, ordering guarantees, or deployment topology. Those remain subject to DQ-005 evidence and an authorized decision record; DQ-005 remains Deferred. Any future design must preserve server-side authorization, reconnect reconciliation, bounded delivery, and a durable source of truth.
 
 ### D-005 — Clean replacement
 - Status: Proposed
