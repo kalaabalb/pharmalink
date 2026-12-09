@@ -1725,7 +1725,7 @@ This review is limited to generic platform foundations and traceability. It does
 ## 8.18 Final documentation maturity and readiness assessment
 
 **Assessment date:** 2026-12-10  
-**Repository/ref inspected:** `kalaabalb/pharmalink`, `main` at `e854618f6f1e62b19d8744ea17ac74129cd8aa03`  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main` at `306467e184ce8c8f01f708cd0201aaa01428072a`  
 **Assessment type:** Repository-bounded documentation and governance assessment. It is not a legal opinion, product validation, domain-workflow certification, security certification, architecture approval, or implementation audit.  
 **Scope:** Document inventory, specification status, accumulated review evidence in §§8.1–8.17, open decisions in Specification 04, and implementation/release prerequisites. The assessment does not validate domain-specific medicine, inventory, dispensing, sales, purchasing, payment or clinical workflows.
 
