@@ -17,7 +17,7 @@ A feature is not complete because its happy path works. Every release must meet 
 - Time-sensitive assertions carry source and freshness metadata.
 - No unverified data is presented as verified.
 
-## 3. Performance and responsiveness
+## 3. Performance and responsiveness — `NFR-PERF-001`
 
 Define targets by user journey and device/network class rather than one global number. Measure:
 - initial app load and return-to-app time;
@@ -30,7 +30,7 @@ Define targets by user journey and device/network class rather than one global n
 
 Targets must be selected from field research and measured under representative Ethiopian connectivity and device conditions. Avoid expensive client-side refresh loops. Event subscriptions should update only affected views and must not cause unnecessary rendering or battery use.
 
-## 4. Reliability and resilience
+## 4. Reliability and resilience — `NFR-REL-001`
 
 - Define availability objectives for core operations and public discovery separately.
 - Define behavior during database, event transport, identity, payment, messaging, and map-provider outages.
@@ -40,7 +40,7 @@ Targets must be selected from field research and measured under representative E
 - Avoid a single provider failure causing silent corruption or false success.
 - Degraded mode must be explicit to the user and must not bypass authorization or transaction invariants.
 
-## 5. Accessibility and localization
+## 5. Accessibility and localization — `NFR-A11Y-001`
 
 - Support keyboard navigation and screen-reader semantics for primary workflows.
 - Use readable contrast, scalable text, clear focus states, and non-color-only status indicators.
@@ -50,7 +50,7 @@ Targets must be selected from field research and measured under representative E
 - Do not assume all users use the same calendar or date-entry convention.
 - Ensure errors and offline states are understandable and actionable.
 
-## 6. Backup, recovery, and continuity
+## 6. Backup, recovery, and continuity — `NFR-REC-001`
 
 Before launch:
 - define recovery time and recovery point objectives by service/data class;
@@ -77,7 +77,7 @@ When replacing an existing implementation:
 9. Remove obsolete code/contracts only after the new implementation is verified and required records are preserved.
 10. Do not retain compatibility layers merely to avoid making a clean transition.
 
-## 8. Test strategy
+## 8. Test strategy — `NFR-VERIFY-001`
 
 Required test layers:
 - unit tests for domain rules and state transitions;
@@ -277,3 +277,18 @@ The interaction, accessibility, responsive behavior, localization, date/time/num
 ## Architecture verification linkage
 
 The API, database, event-delivery, deployment, and architecture-fitness requirements are specified in [Specification 29](29-application-architecture-api-database-and-deployment-contract.md). Release evidence must show that the selected architecture meets the measurable non-functional targets defined here; merely selecting a technology or drawing a topology does not satisfy a release gate.
+
+
+## 17. Initial cross-cutting requirement traceability baseline
+
+The identifiers below establish stable references for the cross-cutting non-functional requirement groups in this specification. They do **not** mean that the requirements have been approved, implemented, or verified. The individual criteria remain the bullets in the referenced sections; changes to those criteria require impact review and a requirement-version update under [Specification 30 §5.0.1](30-workflow-state-transition-and-recovery-contract.md).
+
+| Requirement ID | Authoritative source | Accountable requirement owner | Implementing owner | Verification method | Test/evidence status |
+|---|---|---|---|---|---|
+| NFR-PERF-001 | §3 Performance and responsiveness | Product/technical owner — appointment pending | Client and platform engineering owners — assignment pending | Representative-device and constrained-network performance tests; journey-level measurement against approved targets | Test-case IDs, target values, execution environment and build evidence not yet assigned; not verified |
+| NFR-REL-001 | §4 Reliability and resilience | Technical owner — appointment pending | Platform engineering / operations — assignment pending | Failure-injection, retry/idempotency, degraded-mode, event-recovery and reconciliation tests | Test-case IDs and execution evidence not yet assigned; not verified |
+| NFR-A11Y-001 | §5 Accessibility and localization | Product/UX owner — appointment pending | Client engineering and accessibility reviewer — assignment pending | Keyboard and assistive-technology review, contrast/scaling checks, localization and representative-device acceptance | Test-case IDs, supported-device matrix and reviewer evidence not yet assigned; not verified |
+| NFR-REC-001 | §6 Backup, recovery, and continuity | Operations/data owner — appointment pending | Platform/data engineering and recovery operator — assignment pending | Isolated restore drill, integrity reconciliation, recovery timing and device/service-loss exercises | Test-case IDs, approved recovery objectives, execution record and artifact references not yet assigned; not verified |
+| NFR-VERIFY-001 | §8 Test strategy | Technical owner — appointment pending | Quality engineering and each module owner — assignment pending | Evidence review across unit, property, integration, contract, end-to-end, security, offline/reconnect, migration/restore, accessibility and performance test layers | Suite versions, stable test IDs, evidence retention location and verifier assignments not yet established; not verified |
+
+**Closure rule:** these rows are traceability seeds, not completed verification records. Before the dependent requirement can pass a release gate, appoint the accountable and implementing owners, approve measurable targets and applicability, assign stable test-case IDs, execute the applicable tests against a recorded build/environment, retain the evidence artifacts, and record the result. Missing ownership, test identifiers, or execution evidence remains an explicit readiness gap; it must not be counted as coverage or maturity.
