@@ -1722,6 +1722,83 @@ A requirement is not implementation-ready merely because a document contains a t
 This review is limited to generic platform foundations and traceability. It does not certify the complete specification set, establish legal compliance, approve domain-specific workflows, or enable deferred capabilities.
 
 
+
+## 8.19 Generic platform owner-decision package
+
+**Prepared:** 2026-12-10  
+**Repository/ref baseline:** `kalaabalb/pharmalink`, `main` at the revision containing §8.18  
+**Purpose:** Organize the remaining generic SaaS/platform decisions into bounded decision packets for the accountable owners and reviewers already identified by the specification set.  
+**Boundary:** This package covers generic identity, tenant security, architecture, event infrastructure, privacy/data governance, recovery and operations only. It does not define, prioritize, authorize or validate medicine, inventory, dispensing, purchasing, sales, clinical, payment or supply-chain capabilities.  
+**Status:** Prepared for owner review. It is not a decision, appointment, approval, legal opinion, architecture selection or implementation authorization.
+
+### 8.19.1 Decision-handling rules
+
+1. The accountable role in Specification 04 remains the decision owner unless a versioned governance record formally changes it. The author of this package is not the decision owner.
+2. A packet may be marked **ready for owner review** only when its required evidence is assembled and its required reviewers are identified. This package does not assert that any packet meets that condition.
+3. An owner must record one of: **Approved**, **Rejected**, **Evidence pending**, or **Deferred**, using Specification 03 §4.1. A candidate option, meeting note or verbal preference is not approval.
+4. Each approval must state the exact question, scope, exclusions, effective version/date, evidence considered, rejected alternatives, residual risks, required controls, accountable owner, approver, specialist reviews, independent verifier and reconsideration trigger.
+5. A decision must not be broadened by implication. Approval of a generic platform control does not approve any domain-specific workflow or data path.
+6. Where a required specialist review, physical inventory, test or named appointment is absent, preserve the existing open status and the existing safe interim restriction.
+7. No decision packet authorizes production personal-data processing, production schema lock, credential issuance, privileged access, release or activation of a deferred capability.
+
+### 8.19.2 Owner decision packets
+
+| Packet | Open decision(s) | Accountable decision role | Required contributors/reviewers | Decision question and evidence to bring | Safe interim disposition |
+|---|---|---|---|---|---|
+| ODP-01 Architecture baseline | DQ-002 (Deferred) | Technical owner / architecture approver | Product owner, security reviewer, operations owner, implementation maintainers | Compare candidate runtime, client/API structure and database options against approved generic requirements, team capability, security support, maintainability, testability, hosting constraints and total operating cost. Include a reproducible comparison and architecture fitness evidence. | Keep all technology candidates unselected. No application-code baseline or schema lock. |
+| ODP-02 Tenant isolation | DQ-004 (Deferred) | Technical owner with security approver | Data/architecture owner, independent security verifier, recovery/export reviewers | Compare enforcement approaches and failure modes across database constraints, service authorization, background work, exports, caches, subscriptions and restore. Include threat analysis, explicit trust boundaries and executable adversarial-test design. | No tenant-scoped production persistence or production tenant data path. |
+| ODP-03 Event and delivery architecture | DQ-005 (Deferred) | Technical owner / architecture approver | Platform operations owner, security reviewer, application maintainers | Compare durable event identity, delivery/replay, ordering, idempotency, reconnect reconciliation, authorization freshness, workload, operating burden and provider exit. Distinguish the product requirement from transport selection. | Keep transport, broker and topology unselected. Do not claim reliable delivery from a prototype or design preference. |
+| ODP-04 Hosting and data-location evidence | DQ-003 (Evidence pending) | Product owner with security/privacy and qualified legal review | Provider owner, operations owner, data owners, qualified privacy/legal reviewer | Assemble a verified location and custody register for every proposed generic platform store and service, including primary data, replicas, backups, object storage, logs, telemetry, support tooling and subprocessors. Record applicable transfer review and provider evidence. | Do not route personal data to an unverified location or provider. |
+| ODP-05 Privacy, retention and copy governance | DQ-007 and DQ-012 (Evidence pending) | Privacy/data owner with qualified legal review; retention decisions require the appropriate governance approver | Physical data owners, provider owner, security reviewer, recovery owner, qualified legal/privacy reviewer | For each generic platform record/copy family, establish purpose, controller/processor responsibility, source and destination, copy lineage, approved schedule reference, hold treatment, provider deletion limits and restore behavior. Do not invent periods or infer a lawful basis. | Keep unresolved data paths and copy families blocked or restricted as already required. No deletion or compliance claim without evidence. |
+| ODP-06 Service and recovery objectives | DQ-006 and DQ-014 (Evidence pending) | Product owner and operations/recovery owner | Technical owner, data owners, security/privacy reviewers, independent recovery verifier | Define measurable service indicators, measurement windows, service scope, alert thresholds and data-class recovery objectives. Supply representative workload assumptions, backup manifests, isolated restore results, reconciliation and post-restore security/privacy checks. | Objectives remain unapproved. Do not claim recoverability from backup-job success or infer RTO/RPO. |
+| ODP-07 Accountability and separation of duties | DQ-013 (Evidence pending) | Architecture/governance owner with each relevant record-family owner | Product owner, security/privacy/operations specialists, independent governance reviewer | Produce named appointments for owner, author, approver, executor, verifier and specialist reviewer where applicable. Record authority, scope, backup coverage, conflicts and independence controls. | Functional role labels remain proposals; no person receives authority by appearing in a matrix. |
+| ODP-08 Operational ownership and incident response | DQ-010 (Evidence pending) | Product owner / operations owner | Service/provider owners, security/privacy owners, support lead, independent exercise reviewer | Provide named primary and backup coverage, service/provider inventory, alert routes, escalation contacts, access boundaries, runbooks, incident simulation and evidence of corrective actions. | No production enablement without accountable coverage and tested escalation. |
+| ODP-09 Physical mapping and acceptance evidence | DQ-011 and DQ-015 (Evidence pending) | Architecture owner and quality owner, with each generic data/control owner | Security/privacy/recovery reviewers and independent test verifier | Reconcile conceptual records to actual physical stores and copies when implementation artifacts exist. Bind each acceptance test to a stable requirement, test/suite version, environment, build/configuration digest, execution ID, result, artifact and verifier. | Registry placeholders and proposed test scenarios are not physical mappings or passing tests. No schema lock or verification claim. |
+
+### 8.19.3 Decision packet submission template
+
+Use one record per decision. Do not combine unrelated decisions merely to obtain one approval.
+
+| Field | Required content |
+|---|---|
+| Decision ID and title | Existing DQ identifier and exact question |
+| Decision status | Proposed status under Specification 03 §4.1 |
+| Scope and exclusions | Exact platform boundary, environment, data classes and capabilities affected |
+| Decision owner / approver | Named person, role, authority source and accepted appointment |
+| Contributors and specialist reviewers | Named technical, security, privacy, legal, operations or other required reviewers |
+| Evidence register | Evidence identifier, source, version/date, integrity reference and limitation |
+| Options considered | Viable alternatives, comparative criteria, consequences and rejected options |
+| Security and privacy impact | Trust boundaries, access, data location, copy lifecycle, misuse and residual risks |
+| Operational impact | Ownership, support, observability, recovery, provider exit and cost |
+| Acceptance and verification | Observable conditions, positive/negative test IDs, execution evidence and independent verifier |
+| Interim controls | What remains disabled, restricted or unselected until implementation and verification |
+| Decision rationale | Why the selected outcome is proportionate to the evidence and stated scope |
+| Effective version and review trigger | Start date/version, expiry or reconsideration trigger, and change owner |
+| Approval record | Approver identity, approval date, linked record and any dissent or conditions |
+
+### 8.19.4 Recommended review sequence
+
+This is a dependency-aware agenda, not a claim that any decision is ready or approved.
+
+1. Confirm named governance and specialist decision authorities for the generic platform; preserve independence for security, privacy, recovery and verification.
+2. Assemble the evidence required for ODP-01 through ODP-03. Architecture and tenant isolation must be evaluated together, but their decisions remain separate.
+3. Assemble ODP-04 and ODP-05 evidence before enabling any personal-data location, provider or retention-dependent path.
+4. Define ODP-06 and ODP-08 objectives and ownership before production operational commitments.
+5. Prepare ODP-09 physical mapping and test execution only when a bounded, approved non-production implementation exists; do not substitute templates for execution evidence.
+6. Reconcile each resulting decision with its source specification, dependent requirements, risk register, test plan and release gate. Preserve the old version and record the effective version.
+
+### 8.19.5 Decision status at preparation
+
+- **Packets organized:** 9.
+- **Decision IDs represented:** DQ-002 through DQ-015, excluding DQ-001 because first-release product scope is outside this generic-foundation package.
+- **Decision approvals made by this package:** 0.
+- **Named appointments created:** 0.
+- **External specialist reviews completed:** 0.
+- **Evidence packages supplied or independently verified:** 0.
+- **Open decision statuses changed:** 0.
+- **Implementation, schema-lock, production-data, privileged-access or release authority granted:** none.
+
+This package makes the remaining generic decisions easier to route and evaluate. It does not remove any existing blocker.
 ## 8.18 Final documentation maturity and readiness assessment
 
 **Assessment date:** 2026-12-10  
