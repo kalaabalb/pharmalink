@@ -1876,6 +1876,81 @@ The documentation phase has produced a substantial reviewable draft, not a finis
 This conclusion is limited to the repository and documents inspected on `main`. It does not establish whether work exists elsewhere, and it does not certify domain-specific operational specifications or legal compliance.
 
 
+
+### 8.19.6 GOV-01 bootstrap and DQ-001 scope decision worksheet
+
+**Purpose:** Convert the first dependency in §8.21.3 into one bounded, fillable decision record. This worksheet is part of ODP-07 and DQ-001; it creates no additional workstream or standalone decision. It is intentionally not pre-filled with a person's identity, organization, authority, geography, customer cohort, research findings or product approval.
+
+#### A. GOV-01 appointment evidence — required before DQ-001 approval
+
+| Required field | Authorized organization to complete |
+|---|---|
+| Appointment record ID | [Assign controlled identifier] |
+| Appointing organization / legal entity | [Enter exact entity] |
+| Delegating authority | [Named person, role and evidence of authority to delegate] |
+| Appointee | [Full name; individual identity, not shared mailbox] |
+| Role | GOV-01 — Product decision owner |
+| Exact remit | Generic platform product scope, priorities, customer outcome trade-offs and DQ-001 decision record only |
+| Explicit exclusions | No authority to approve legal conclusions, privacy/security findings, technical architecture, independent verification or any excluded domain-operational capability |
+| Authority granted | [Propose / approve DQ-001 within documented delegation / execute / verify / advise — specify each separately] |
+| Scope and environment | [Systems, environment, geography and decision classes covered] |
+| Effective date / review date / expiry | [Complete] |
+| Delegation evidence reference | [Controlled record ID and location] |
+| Written acceptance reference | [Controlled record ID and location] |
+| Competence and conflict review | [Evidence reference and reviewer] |
+| Primary / backup coverage | [Named backup and separate acceptance, or explain why not yet required before non-production decision work] |
+| Independent review of delegation | [Reviewer, basis of independence, conclusion and evidence reference] |
+| Appointment status | UNASSIGNED until valid delegation and written acceptance are evidenced; do not mark ACTIVE from this worksheet alone |
+
+**Bootstrap acceptance test:** GOV-01 is usable for DQ-001 only when the delegating authority is evidenced, the appointee has accepted the exact remit, conflicts and role combinations are reviewed, and any required independent review has concluded. If any field is missing, record **OPEN — AUTHORITY MISSING** and do not infer authority from repository authorship, account ownership or participation in this project.
+
+#### B. DQ-001 first-release scope decision — complete only by the accepted GOV-01
+
+| Decision field | Required authorized entry |
+|---|---|
+| Decision ID / version | DQ-001 / [Version] |
+| Decision owner / appointment | [GOV-01 name and accepted appointment ID] |
+| Decision date / effective date | [Complete] |
+| Launch geography | [Specific country/region and rationale; do not infer from project name or developer location] |
+| Initial customer cohort | [Precisely bounded organization/customer type, size or eligibility criteria; evidence required] |
+| Research evidence | [Interview/observation summary, dates, sample and limitations; link controlled evidence, do not invent findings] |
+| Generic platform foundation included | [Select only explicitly approved shared capabilities, with exact boundaries and acceptance criteria] |
+| Conditional items | [Item, unmet prerequisite, owner and condition for reconsideration] |
+| Deferred / excluded items | [Explicit exclusions and confirmation they remain disabled/unavailable] |
+| Data and environment boundary | [Synthetic/non-production or approved data class; provider/location approval remains separately gated by DQ-003 and privacy decisions] |
+| Support and operating assumptions | [Evidence-backed coverage and hours; do not promise unsupported service levels] |
+| Risks and mitigations | [Risk IDs, controls, residual risks and acceptance authority] |
+| Required reviews | [Security, privacy, qualified legal, architecture or other review as applicable to the exact scope] |
+| Acceptance criteria | [Observable, testable conditions and evidence IDs; do not claim tests passed before execution] |
+| Decision outcome | [Approved / Rejected / Evidence pending / Deferred] |
+| Rationale and alternatives | [Evidence-based rationale, including defer/no-change] |
+| Reopen triggers | [Scope, geography, cohort, provider, data, security or operating change triggers] |
+| Approval record | [Named approver, authority basis, signature/record reference and version] |
+
+**Non-negotiable scope constraints for this worksheet:**
+
+1. This generic foundation worksheet does not define, approve or enable medicine, inventory, dispensing, purchasing, sales, clinical, payment or supply-chain operations.
+2. Do not interpret a broad label such as “pharmacy platform” or “management capabilities” as an approved capability list. Every included capability requires a precise boundary and explicit approval.
+3. A geography or cohort cannot be selected solely because it is convenient for development. Record the actual intended launch boundary and supporting evidence.
+4. DQ-003, DQ-004, DQ-007, DQ-013 and other applicable gates remain independent. DQ-001 approval cannot waive hosting, tenant isolation, privacy, appointment, security or verification requirements.
+5. If research, authority or required review is unavailable, the correct outcome is **Evidence pending** or **Deferred — disabled**, not a guessed decision.
+
+#### C. DQ-001 closure check
+
+DQ-001 may be presented for closure only when all are true:
+
+- [ ] GOV-01 appointment is accepted and its delegation evidence is verified.
+- [ ] Geography and initial cohort are exact and supported by dated evidence.
+- [ ] Included, conditional, deferred and excluded items are individually enumerated.
+- [ ] Every included item has a bounded description and observable acceptance criteria.
+- [ ] Required specialist reviews are recorded, with unresolved issues visible.
+- [ ] Data/environment boundaries and dependencies on other DQ gates are explicit.
+- [ ] The authorized owner records a versioned outcome, rationale, approver and reopen triggers.
+- [ ] The decision is reconciled into affected authoritative specifications and the risk register.
+
+**Current worksheet result:** NOT SUBMITTED. No person, delegation, cohort, geography, research evidence, capability list or approval was supplied by this document update. GOV-01 remains UNASSIGNED in repository evidence; DQ-001 remains Evidence pending. This worksheet reduces ambiguity and gives the authorized organization a single record to complete; it does not close either item.
+
+
 ## 8.20 Generic platform owner appointment and responsibility register
 
 **Review date:** 2026-12-10  
