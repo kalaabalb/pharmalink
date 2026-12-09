@@ -683,6 +683,109 @@ No stage is implied by completion of the previous stage. A changed source commit
 
 **Current disposition:** preparation/documentation work is permitted. A bounded application-code baseline is **BLOCKED** pending the approved technology and security/tenant-isolation decisions. Production schema lock, real-data processing, staging and production release remain separately gated. This boundary does not approve any domain-specific operational workflow.
 
+## 8.5 Technology and architecture evaluation protocol
+
+**Assessment date:** 2026-12-09  
+**Decision linkage:** DQ-002 (technology baseline), DQ-004 (tenant isolation), DQ-003 (hosting/data location), DQ-005 (event/realtime and queue architecture), DQ-006 (service/capacity/recovery objectives).  
+**Authority:** This is an evaluation method, not a technology decision, procurement approval, architecture approval, or implementation authorization. Specification 29 §13 remains the technology decision inventory; Specification 03 §4.1 remains the decision lifecycle authority.
+
+### 8.5.1 Evaluation rules
+
+1. Evaluate only against an explicitly versioned release scope and its approved requirements. An option cannot be scored against imagined future scope.
+2. Record evidence for each material claim. Vendor marketing, popularity, benchmark claims without reproducible conditions, and developer preference are not sufficient evidence.
+3. Separate hard eligibility gates from comparative scoring. A high aggregate score cannot compensate for a failed mandatory security, privacy, data-location, integrity, recovery, or operational gate.
+4. Score only after comparable evidence is available. Use **0 = no evidence / not evaluated**, **1 = materially inadequate**, **2 = weak with major gaps**, **3 = meets the stated requirement**, **4 = exceeds the requirement with evidence**, and **5 = strong evidence under representative conditions**. A zero is not a neutral score; it means the option is not yet comparable.
+5. Record confidence separately from score: **High** (direct, reproducible project evidence), **Medium** (credible evidence with limited project validation), or **Low** (assumption, vendor assertion, or indirect evidence). Low-confidence claims cannot close a hard gate.
+6. Do not compare unlike options using different workloads, versions, environments, cost horizons, or assumptions. Preserve test scripts, configuration, versions, result artifacts, and reviewer identity.
+7. Document trade-offs, rejected alternatives, switching cost, lock-in, failure modes, and the conditions that would trigger reconsideration.
+8. If a candidate fails a hard gate, mark it **Ineligible for this scope** regardless of weighted score. If evidence is missing, mark it **Not assessed**, not Pass.
+9. The proposed weights below are an initial evaluation aid only. The accountable decision owner and required reviewers must approve or revise the weights before scoring begins. No score or preferred option is currently recorded.
+
+### 8.5.2 Proposed cross-cutting scorecard
+
+| Criterion | Proposed weight | Evidence to collect |
+|---|---:|---|
+| Security and privacy engineering | 20 | Supported security lifecycle; secure defaults; authentication/session controls; authorization integration; vulnerability response; encryption/key integration; auditability; privacy/data minimization support; independent security findings |
+| Data integrity and transaction semantics | 15 | Transaction isolation and consistency behavior; constraints; uniqueness; concurrency control; idempotency; migration safety; backup/restore compatibility; failure-injection results |
+| Tenant-isolation enforceability | 15 | Clear trusted-context model; enforcement coverage across API, persistence, workers, exports, caches and events; negative cross-tenant tests; operational and restore implications |
+| Reliability and operational recoverability | 15 | Failure modes; observability; deploy/rollback behavior; backup and restore; incident tooling; queue/event recovery; support model; operational burden |
+| Maintainability and team capability | 10 | Existing team competence; learning and hiring burden; ecosystem quality; documentation; testing ergonomics; upgrade path; maintainership and support horizon |
+| Performance and constrained-device/network behavior | 10 | Reproducible measurements on representative devices, network conditions and workload; memory/CPU use; latency; reconnect behavior; client battery/rendering cost |
+| Total cost of ownership | 10 | Comparable 12/36-month cost model covering hosting, data transfer, storage, backups, observability, support, engineering time, licensing and growth assumptions |
+| Portability and exit capability | 5 | Exportability; standard interfaces; data portability; infrastructure-as-code; migration path; provider-specific coupling; tested exit/recovery procedure |
+| **Total** | **100** | Weights remain proposed pending approval |
+
+Weighted score, if approved, is calculated as the sum of (criterion score ÷ 5 × criterion weight). Report the raw score, confidence, hard-gate results, evidence gaps and dissenting review comments together. Do not publish a single winner without those qualifications.
+
+### 8.5.3 Mandatory eligibility gates
+
+Each candidate must be assessed against the gates relevant to its role. A failed or unassessed applicable gate prevents selection for the affected scope.
+
+| Gate | Required outcome | Evidence / owner role |
+|---|---|---|
+| G-TECH-01 Security support | Supported release with a credible vulnerability and patch process for the intended service lifetime | Version/support policy and security review; technical owner + security reviewer |
+| G-TECH-02 Privacy and data location | Intended data flows, storage, logs, backups, support access and subprocessors have known destinations and pass required review | Data-flow/location register and qualified review; privacy/data owner |
+| G-TECH-03 Authorization integration | The option supports server-enforced authorization and revocation at every relevant access path | Threat model, architecture proof and negative tests; security owner |
+| G-TECH-04 Tenant isolation | Selected design has explicit ownership enforcement and demonstrated negative isolation tests before tenant data paths are enabled | DQ-004 decision and test evidence; architecture + security owners |
+| G-TECH-05 Integrity and recovery | Transaction, migration, backup and restore semantics can satisfy the approved data-class requirements | Representative tests and recovery evidence; data + operations owners |
+| G-TECH-06 Operational viability | A named operating function can monitor, patch, recover and support the option within approved capacity/cost | Runbook exercise, staffing/coverage and cost evidence; operations owner |
+| G-TECH-07 Provider exit | Data and configuration can be recovered or migrated within approved continuity and legal constraints | Export/restore or exit rehearsal; architecture + data owners |
+| G-TECH-08 Scope fit | Candidate supports the approved release requirements without silently enabling excluded capabilities | Versioned scope-to-capability mapping; product owner |
+
+A gate may be marked **Not applicable** only with a written scope-specific rationale and approval by the accountable role. “Not assessed” is not equivalent to “Pass”.
+
+### 8.5.4 Decision-specific comparison worksheets
+
+Complete a separate comparison for each decision row in Specification 29 §13. Do not collapse all choices into one vendor or framework ranking.
+
+| Decision area | Minimum candidates to compare | Decision-specific evidence |
+|---|---|---|
+| Application architecture | Modular monolith; selectively separated services | Atomic transaction needs, module ownership, deployment/failure boundaries, team size, service-operation burden and measured scaling needs |
+| Backend runtime/framework | At least two viable supported options from the team's maintainable shortlist | Security support, dependency health, type/validation model, testability, performance under representative load, hiring/maintenance capacity |
+| Client architecture | Responsive web/PWA; native or cross-platform only if an evidenced requirement warrants it | Target device/browser coverage, offline boundary, accessibility, update distribution, constrained-network behavior and support burden |
+| API style | REST/JSON; typed RPC; hybrid only where justified | Client interoperability, contract tooling, authorization semantics, streaming/reconnect requirements, versioning and observability |
+| Database | PostgreSQL candidate and at least one credible relational alternative | Required constraints, isolation/concurrency, migration tooling, operational expertise, managed availability, backup/restore, regional availability and comparable cost |
+| Tenant isolation | Shared tables with tenant keys; schema per tenant; database per tenant | Threat model, enforcement coverage, cross-tenant negative tests, connection pooling, scale, restore/export, operational complexity and cost |
+| Realtime transport | WebSocket; server-sent events; managed realtime | Authorization freshness, reconnect, replay/gap recovery, browser/mobile constraints, network behavior, cost and provider exit |
+| Job/event transport | Database-backed outbox worker; managed queue/broker | Delivery guarantees, ordering, duplicate handling, retry/dead-letter behavior, throughput, recovery, monitoring and operational ownership |
+| Object storage | Self-managed only if justified; qualified managed/S3-compatible candidates | Data location, encryption, access controls, lifecycle/deletion, malware scanning integration, backup, egress and exit |
+| Hosting and region | Only providers/regions with verifiable location and contractual evidence | Primary/replica/backup/log/telemetry/support locations, transfer review, availability, latency, support, recovery and full cost |
+| Search and reporting | Database-native search initially; dedicated search only with measured need | Language relevance, query scale, freshness, privacy, indexing/rebuild, data-copy lifecycle and operating cost |
+| Monitoring and tracing | Viable managed and self-operated approaches | Sensitive-data redaction, access controls, retention, export, alert delivery, region, cost and operational ownership |
+
+The candidate list is a comparison floor, not a requirement to select a named vendor or deploy every component. A simpler option may be preferred when it meets the approved requirements with lower operational risk.
+
+### 8.5.5 Required decision package
+
+Before DQ-002 can move from Deferred to Approved for a bounded architecture scope, the durable decision package must include:
+
+- Decision ID, version, question, exact release scope, exclusions, and source requirement versions.
+- Named accountable decision owner, technical author, required security/privacy/operations reviewers, and independent verifier where required.
+- Candidate list and reasons for inclusion/exclusion.
+- Approved scorecard weights and scoring definitions.
+- Candidate-by-candidate scores, confidence, hard-gate results, evidence references, test conditions and results.
+- Architecture diagrams and data-flow/location maps appropriate to the selected scope.
+- Threat-model findings, tenant-isolation decision linkage, failure/recovery analysis and operational ownership.
+- Comparable 12/36-month cost model with assumptions and sensitivity analysis.
+- Rejected alternatives, trade-offs, portability/exit plan, reversibility and switching cost.
+- Decision, rationale, consequences, effective date/version, review trigger, expiry/reopen conditions and approval evidence.
+- Exact downstream specifications, registries, tests and release gates requiring updates.
+
+A framework selection alone does not close DQ-003, DQ-004, DQ-005, DQ-006, DQ-010, DQ-011, DQ-014 or DQ-015. Each remains governed by its own evidence and closure condition.
+
+### 8.5.6 Evaluation sequence
+
+1. Confirm the first-release scope and exclusions through DQ-001; do not score against an unapproved scope.
+2. Collect team capability, representative user/device/network assumptions, expected workload, operating constraints and cost inputs. Mark unsupported assumptions explicitly.
+3. Approve the scorecard weights and shortlist with the accountable decision owner.
+4. Run a paper evaluation to eliminate options that clearly fail hard gates; do not use paper review to claim a gate passed.
+5. Build only isolated, synthetic-data evaluation spikes when needed to answer a specific decision question. Do not connect them to production data or enable excluded business capabilities.
+6. Execute comparable tests, preserve evidence and independently review material security, data-location, integrity and recovery claims.
+7. Record the decision under Specification 03 §4.1, update DQ-002 and all affected specifications, and obtain bounded approval.
+8. Reassess when scope, workload, provider terms, security support, legal interpretation, team capability or operating cost materially changes.
+
+**Current disposition:** evaluation criteria and evidence protocol are now documented; no candidate has been scored, no weights have been approved, and no technology has been selected. DQ-002 remains Deferred. DQ-004 and all other linked gates retain their existing statuses. This section does not authorize application implementation, production schema lock, real-data processing, or capability activation.
+
 ## 9. Current reconciliation result
 
 | Measure | Current result |
