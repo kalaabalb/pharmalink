@@ -116,3 +116,24 @@ Before implementation readiness is declared, every decision that materially affe
 **P-17 — Management use does not require public selling.** A pharmacy may use Pharmalink privately. Public profile, product publication, availability sharing, enquiries, and future commerce features are independently opt-in and can be disabled without disabling management.
 
 **P-18 — Separate legal establishment status from platform eligibility.** Pharmalink account eligibility, a pharmacy's legal right to operate an establishment, and an individual's professional authorization are three different concepts. The platform must not conflate them.
+
+
+## 4.2 Specification authority, precedence, and conflict resolution
+
+A specification's document status and an individual decision's status are separate controls. **Draft**, **In review**, **Approved**, **Superseded**, and **Retired** describe the lifecycle of a document version; the decision statuses in §4.1 describe an individual decision. A document marked Draft remains a proposal. An Approved decision embedded in or linked from a Draft document authorizes only that decision's recorded scope and version; it does not approve the surrounding document or every requirement it contains.
+
+For each requirement or control, the requirement-to-verification record defined in [Specification 30 §5.0.1](30-workflow-state-transition-and-recovery-contract.md) must identify the authoritative owner specification and exact section/version. Cross-references are navigation aids, not transfers of ownership. A copied summary, checklist, diagram, example, test description, or implementation note must not silently become a second source of truth.
+
+Apply these authority rules when interpreting the document set:
+
+1. Applicable law and binding decisions of the competent authority control legal obligations. The relevant source, jurisdiction, effective version, scope, and qualified review must be recorded; an internal specification cannot override them.
+2. An approved, versioned decision record controls the exact question, scope, and effective period it expressly resolves. It does not create implied approval outside that boundary.
+3. The designated owner specification controls the detailed requirement within its stated domain. A dependent specification may add compatible constraints but must not redefine the owner's terms, state model, authority, or data ownership.
+4. A cross-cutting specification controls only the concerns explicitly assigned to it. For example, security, privacy, deployment, recovery, and verification contracts apply across domains without silently taking ownership of domain business facts.
+5. Examples, explanatory prose, diagrams, registers, and test cases are subordinate to the applicable approved decision and owner requirement. If they differ, correct the derivative artifact; do not infer a new requirement from the example.
+
+There is no automatic “latest document wins” rule, and a higher section number, later edit, more detailed wording, or passing test does not by itself establish authority. A later approved decision may supersede an earlier one only through the versioned change-control process in §4.1.
+
+When a conflict is found, record the conflicting requirement IDs and exact document versions/sections, affected scope, owner, risk, interim behavior, and required approver in the decision/evidence register. The affected requirement remains unresolved and its dependent capability remains blocked unless an already approved safe interim rule applies. The owners of both affected specifications must reconcile the wording and traceability links; the authorized decision owner resolves any substantive policy choice. Update dependent specifications, tests, release-gate evidence, and requirement-to-verification records together. Preserve superseded versions and the resolution rationale.
+
+A document may be promoted from Draft only after its scope, accountable owner, required reviewers, requirement traceability, unresolved conflicts, and approval evidence are recorded. Document approval does not substitute for legal review, architecture approval, schema lock, staging verification, production release approval, or capability activation; each remains a separate gate under the applicable specification.
