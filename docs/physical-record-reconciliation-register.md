@@ -1990,3 +1990,104 @@ Until then:
 - keep affected decisions and release gates open, and preserve the safe interim restrictions in §8.19.
 
 This section is a governance template and repository-bounded status assessment. It is not a legal opinion, organizational appointment, security assessment, or authorization to implement or operate any product capability.
+
+
+## 8.21 Governance approval and evidence-gap closure review
+
+**Review date:** 2026-12-10  
+**Status:** Review framework; no approval, decision closure, test pass, specialist opinion or implementation authority is created here.  
+**Scope:** Generic platform governance and shared infrastructure. Product-domain and regulated operational capabilities remain outside this review and must remain excluded/disabled unless separately and appropriately authorized.
+
+### 8.21.1 Purpose and method
+
+Sections 8.19–8.20 define owner-decision packets and the required appointment framework. This section consolidates DQ-001–DQ-015 into a closure plan that distinguishes (a) an accountable decision, (b) supporting evidence, (c) specialist advice or external authorization, (d) technical verification, and (e) release approval. These are different acts and cannot substitute for one another.
+
+A document update, proposed design, repository commit, meeting note, or role label is not an approval. A decision closes only when the authorized decision owner records an exact-scope, versioned decision under Specification 03 §4.1, supported by the required evidence and reviews. Evidence is accepted only for the exact system, build, schema, provider, environment and scope it describes. An approval for one scope does not imply approval for adjacent capabilities or jurisdictions.
+
+### 8.21.2 Decision-by-decision closure map
+
+| Decision | Current status | Decision authority required | Minimum closure evidence | External/specialist or independent review | Safe interim boundary |
+|---|---|---|---|---|---|
+| DQ-001 First-release scope | Evidence pending | Authorized product decision owner | Versioned Included / Conditional / Deferred scope; bounded cohort/geography; explicit capability exclusions; research evidence and acceptance criteria | Qualified review for any capability whose legal, privacy or safety status requires it | No unapproved product-domain capability is enabled or treated as part of launch scope |
+| DQ-002 Technology baseline | Deferred | Technical architecture decision owner | Comparative evaluation, constraints, cost/operability evidence, selected baseline, architecture fitness rationale and revisit triggers | Security and operations review; independent review where material risk warrants | Candidate technologies remain unselected; no production implementation baseline |
+| DQ-003 Hosting and data location | Evidence pending | Authorized platform/product owner with security/privacy accountability | Provider/subprocessor inventory; verified country/region and physical location for each relevant store/copy; access and transfer map; contract and deletion evidence | Qualified legal/privacy review and any required competent-authority approval before affected transfer | No personal-data path to an unverified destination |
+| DQ-004 Tenant isolation | Deferred | Technical architecture owner and security approver | Threat model; tenant/branch boundary model; selected enforcement design; adversarial negative tests; pooled-connection/cache/realtime/export/restore evidence | Independent security verifier | No production tenant-data path or production schema lock |
+| DQ-005 Event and realtime architecture | Deferred | Technical architecture decision owner | Transport/topology comparison; durable event identity; authorization freshness; reconnect/replay, ordering, duplicate and missed-event tests; operational/provider-exit plan | Security and operations review; independent verification of critical delivery guarantees | No transport selected; no reliability claim based on a prototype |
+| DQ-006 Service and recovery objectives | Evidence pending | Product/service owner and operations owner | Workload assumptions; measurable service indicators; approved service classes; explicitly approved RTO/RPO by data class; load and recovery exercise results | Independent recovery verifier and relevant customer/contract review | No unmeasured availability or recoverability claim |
+| DQ-007 Retention and replicated copies | Evidence pending | Privacy/data-governance decision owner | Record/copy inventory; purpose and authority analysis; controller/processor allocation; approved schedule references; provider deletion and restore treatment | Qualified legal/privacy review; independent evidence verification where needed | No invented retention periods; affected unassessed data paths remain blocked |
+| DQ-008 Subscription, suspension and customer exit | Evidence pending | Product/commercial decision owner | Approved SaaS policy; notices; dispute handling; access/export/exit rules; support and offboarding tests | Legal and operations review | No destructive suspension or silent removal of required customer access/export paths |
+| DQ-009 Localization baseline | Evidence pending | Product decision owner | User/device research; language and script selection; date/calendar/timezone/currency conventions; accessibility and translation acceptance tests | Qualified language/translation and accessibility review as applicable | Do not infer supported locales from framework defaults |
+| DQ-010 Operations and incident ownership | Evidence pending | Product owner and service operations owner | Accepted primary/backup appointments; service/provider inventory; alert routing; runbooks; on-call/coverage evidence; escalation and incident exercise | Independent review of incident/recovery exercise where required | No production enablement without accountable coverage |
+| DQ-011 Physical record registry and schema evidence | Evidence pending | Architecture owner with each applicable data owner | Actual schema, migration, object, event, audit, export and backup inventories reconciled to the register; constraints and lifecycle mapping; exact-version evidence | Security/privacy reviewers and independent schema/recovery verification | Register templates remain unmapped; no production schema lock |
+| DQ-012 Retention-class gap decisions | Evidence pending | Privacy/data-governance owner with applicable data owners | Each §5.3 queue item resolved by exact-scope decision; purpose, copy lineage, schedule, physical mapping and post-restore treatment | Qualified legal/privacy review where applicable; evidence verifier | No forced classification, invented period or enablement of affected path |
+| DQ-013 Accountability appointments | Evidence pending | Authorized organizational delegator and governance owner | Accepted named appointments; scope/delegation; competence and conflict assessment; primary/backup coverage; access-grant alignment; all six accountability dimensions resolved where applicable | Independent verifier and qualified specialist roles appointed where required | Proposed role labels do not grant authority; no production or privileged access based on templates |
+| DQ-014 Recovery and post-restore evidence | Evidence pending | Operations/recovery owner and authorized service/release approver | Exact recovery set and manifests; schema/registry versions; dependency and control checkpoints; isolated restore exercise; reconciliation and post-restore revocation/privacy/retention checks | Independent recovery verifier | No recoverability claim or resumption of affected paths on template-only evidence |
+| DQ-015 Acceptance-test execution evidence | Evidence pending | Quality/acceptance owner with requirement owners | Stable test IDs; approved criteria; suite/version; build/environment digest; execution IDs; results; logs/artifacts; defect disposition and traceability | Independent verifier for high-impact controls and release-critical claims | Requirements and test references are not test execution or passing evidence |
+
+“Decision authority required” identifies a functional destination, not an appointment. The accepted appointment evidence in §8.20 is a prerequisite to relying on a named decision owner. Where one decision requires multiple approvals, all required approvals must be recorded; the table does not collapse them into a single sign-off.
+
+### 8.21.3 Closure sequence and dependencies
+
+Use the following sequence to avoid approving downstream work without its prerequisites:
+
+1. **Establish authority:** complete applicable GOV-01–GOV-11 appointments under §8.20, including independent reviewers and backups. Resolve DQ-013 for the release scope before relying on approvals or privileged operations.
+2. **Bound the scope:** resolve DQ-001 with an explicit safe first-release boundary. Any unapproved or restricted product-domain capability remains excluded and disabled; the generic infrastructure review cannot authorize it.
+3. **Set the architecture envelope:** evaluate and approve DQ-002, DQ-004 and DQ-005 together where their dependencies overlap. A technology choice cannot bypass tenant-isolation or event-security requirements.
+4. **Approve data and service constraints:** resolve DQ-003, DQ-006, DQ-007, DQ-008 and DQ-009 with the relevant qualified reviews and evidence.
+5. **Reconcile physical implementation artifacts:** only after an authorized bounded design exists, address DQ-011 and the applicable DQ-012 queue items against actual schema/provider/copy inventories.
+6. **Verify operational readiness:** execute the DQ-014 recovery evidence plan and DQ-015 acceptance suites against exact versions, with independent review where required.
+7. **Make a separate release decision:** the authorized release owner records the exact scope, build, environment, residual risks, evidence references, exclusions and rollback/disable conditions. Closing a DQ item does not itself authorize release.
+
+Dependencies may be prepared in parallel where safe, but a downstream gate must not be marked complete until its prerequisites are met. If an upstream decision is deferred, record the affected downstream items and preserve their disabled/blocked status.
+
+### 8.21.4 Required decision record and evidence package
+
+For every DQ closure, the evidence package must contain:
+
+- stable DQ ID, decision title, exact question and bounded scope;
+- accountable decision owner and appointment reference under §8.20;
+- options considered, including defer/no-change and the reason alternatives were rejected;
+- source evidence, collection date, version, provenance and known limitations;
+- required specialist advice, reviewer identity, competence basis and written conclusion;
+- exact affected specification sections and versions, requirements, data classes, services and environments;
+- selected outcome, consequences, residual risks, safe interim behavior and excluded scope;
+- approval identity, authority basis, decision date, effective version and review/reopen triggers;
+- implementation and verification references, where relevant, tied to exact build/schema/provider versions;
+- independent verifier conclusion where required;
+- status change rationale and change history.
+
+Do not store secrets, credentials, private keys, or unnecessary personal data in the decision package. Link to controlled evidence repositories using stable references and access controls.
+
+### 8.21.5 Closure status rules
+
+A DQ item may move from Evidence pending or Deferred to Approved/Closed only when its own closure criteria are satisfied and recorded. Use the following outcomes accurately:
+
+- **OPEN — AUTHORITY MISSING:** no valid appointed decision owner or delegation is evidenced.
+- **OPEN — EVIDENCE MISSING:** owner exists, but required facts, tests, specialist review or artifacts are incomplete.
+- **OPEN — REVIEW REQUIRED:** evidence exists but a required independent or specialist review has not concluded.
+- **APPROVED — BOUNDED:** the authorized owner approved an exact scope/version with exclusions and evidence references.
+- **DEFERRED — DISABLED:** no decision is made; the capability remains technically and operationally fenced.
+- **REJECTED:** the proposal is explicitly rejected with rationale; it must not be silently reintroduced.
+- **SUPERSEDED:** a later approved version replaces the earlier decision while preserving history.
+
+A checklist, packet, template, completed audit, or repository commit is not itself a status transition. No status is changed by §8.21.
+
+### 8.21.6 Current review result
+
+At this review, DQ-001, DQ-003, DQ-006–DQ-015 remain Evidence pending, while DQ-002, DQ-004 and DQ-005 remain Deferred. No new appointment evidence, external specialist opinion, provider/location evidence, executed test result, restore exercise, or formal organizational approval was supplied with this task. Therefore, **zero DQ items are closed by this review**.
+
+The repository's latest inspected state still does not establish named role appointments, application implementation, physical schema mapping, executed acceptance tests, or production operations. The review does not infer that such evidence cannot exist elsewhere; it records that it was not supplied or verified here.
+
+### 8.21.7 Gate conclusion
+
+| Activity | Result |
+|---|---|
+| Continue generic documentation and governance preparation | ALLOWED |
+| Prepare evidence packages and obtain authorized reviews | ALLOWED |
+| Treat proposed role labels as appointments | NOT ALLOWED |
+| Declare any open DQ item closed from this review | NOT ALLOWED |
+| Approve production schema, real tenant-data processing or privileged access | BLOCKED |
+| Enable excluded or unapproved product-domain capabilities | BLOCKED |
+| Declare production release readiness | BLOCKED |
+
+This is a repository-bounded governance review, not legal advice, an organizational approval, an independent technical assessment, or a production authorization. Documentation maturity and overall project progress estimates are unchanged by this section.
