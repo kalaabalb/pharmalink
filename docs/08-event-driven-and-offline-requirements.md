@@ -156,6 +156,19 @@ Set numeric service objectives only after user research and load modeling. Alert
 
 ## 12. Open decisions
 
+The DQ-005 evaluation must compare candidate approaches against the same workload and acceptance scenarios rather than selecting a transport by familiarity. At minimum, the decision record must contain:
+
+- **Client reach:** supported browser and mobile lifecycle behavior, including foreground, background, sleep, reconnect and network changes.
+- **Delivery semantics:** duplicate, delayed, reordered and missed delivery behavior; per-aggregate ordering; cursor durability; replay expiry; and full-resynchronization behavior.
+- **Authorization:** tenant/branch/resource scoping at subscription, reconnect and replay; prompt revocation behavior; and protection against stale sessions.
+- **Battery and network cost:** measured idle traffic, active-update traffic, reconnect overhead and device impact under representative constrained-network conditions. Do not use vendor claims as a substitute for measurement.
+- **Operational burden:** deployment, monitoring, scaling, failure isolation, recovery, key/credential handling and on-call ownership.
+- **Cost and exit:** representative usage-cost assumptions, provider lock-in, data/export portability, migration path and consequences of provider unavailability.
+- **Verification:** reproducible tests for reconnect gaps, snapshot handoff, duplicate delivery, authorization revocation, cursor expiry, poison messages and post-restore replay.
+
+A candidate is not acceptable if it requires routine frequent polling to appear current, permits a client to widen its subscription scope, loses the ability to reconcile missed changes, or cannot be operated and recovered by an accountable team. If no candidate has sufficient evidence, retain the existing Deferred status and keep the transport unselected. This evaluation does not authorize domain-specific workflows or production deployment.
+
+
 - Which specific actions, if any, are permitted as offline queued commands in the first release?
 - What are the maximum offline queue age and authorization validity windows?
 - Which events should reach foreground sessions only versus background push notifications?
