@@ -1299,3 +1299,100 @@ Each result must identify test case, requirement/specification version, environm
 - **Decision status:** this audit closes no DQ item and approves no database schema, authentication implementation, tenant-data path, production access path or release.
 
 This is a generic security-foundation audit only. It does not add or enable domain-specific business permissions or operational capabilities.
+
+
+## 8.13 Generic platform audit-event integrity and evidence-chain consistency audit
+
+**Assessment date:** 2026-12-10  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Sources compared:** Specification 10 §§8 and 17.1–17.5; Specification 18 audit-access and permission constraints; Specification 20 identity/membership history and transition requirements; Specification 22 §§9.1–9.2 and privacy-rights execution requirements; Specification 24 §15; Specification 29 §§5.6, 17.1–17.3 and 18; and register §§2.1–2.2, 5.2–5.4, 8.1 and 8.11–8.12.  
+**Scope:** Generic platform security, identity, access-governance and audit-evidence integrity only. This review does not define or enable domain-operational pharmacy capabilities.
+
+### 8.13.1 Executive finding
+
+The inspected specifications are substantially aligned on the required audit properties: material committed transitions require durable provenance; local state, audit success, idempotency outcome and outbox intent share a transaction; denial events use a separate durable path; human and non-human actors remain distinguishable; corrections append linked evidence; audit reads and administration are themselves audited; and retention is purpose-bound rather than indefinite.
+
+The documents also correctly distinguish audit evidence from domain event delivery and from authoritative business records. They reject wall-clock timestamps as a causal-ordering mechanism and require independently protected integrity checkpoints because a hash chain alone cannot resist privileged full-history rewriting.
+
+The principal gap is not a missing high-level requirement. It is the absence of an approved, physically mapped and independently verified implementation contract. No deployed audit store, write path, sequence/checkpoint mechanism, key-custody arrangement, archive, retention schedule, access policy, or executable verification evidence was available in the inspected repository. The specification is therefore a strong requirements baseline, not evidence that audit history is tamper-evident or complete.
+
+### 8.13.2 Cross-specification consistency matrix
+
+| Concern | Specification 10 | Specifications 18/20/22 | Specifications 24/29 | Finding |
+|---|---|---|---|---|
+| Provenance and actor attribution | §17.1 requires typed actor, scope, action, authority, lineage, state and time | Identity and membership history preserve prior actor attribution; privacy controls constrain exposed data | §17.2 requires human, service and delegated identity references | Aligned; physical identity references, owner and retention mapping remain unverified |
+| Commit atomicity | §17.2 requires state, audit success, idempotency and outbox in one transaction or proven durable handoff | Transition history must remain attributable | Spec24 §15 and Spec29 §17.1 require the same commit boundary and prohibit fire-and-forget audit | Aligned; no selected database, transaction trace or durable handoff proof |
+| Denial and rejected-attempt evidence | §17.2 requires durable bounded security-event ingress | Permission denials and sensitive access require controlled evidence | Spec29 §17.1 requires explicit failure policy and separate ingress | Aligned at principle level; ingress durability, overload and outage behavior untested |
+| Append-only and tamper evidence | §17.3 requires append-only application access and independent checkpoint/archive protection | Role and support access must remain purpose/scope limited | Spec29 §§17.1–17.2 require DB permission enforcement, stable IDs, sequence/digest, independent checkpoints and protected archive | Aligned; no actual roles, storage controls, checkpoint custodian or key custody evidence |
+| Ordering and time | §17.1 distinguishes server, effective and source time; §17.4 requires gap/anomaly detection | Lifecycle state histories require explainable transitions | Spec29 §17.2 and §18 require authoritative aggregate version/causation ordering, not wall-clock or broker order | Aligned; audit partition/stream sequence semantics and cross-stream ordering contract remain unselected |
+| Access and tenant isolation | §17.3 requires purpose-bound audit reads and records audit access | Spec18 and Spec20 constrain tenant/branch authority; Spec22 constrains personal-data exposure | Spec29 §17.2 requires filtering before joins/aggregation and audit evidence for queries, exports and administration | Aligned; physical query paths, index/search isolation and privileged-view controls unverified |
+| Retention, hold and deletion | §17.3 delegates event-specific schedule and restore rules to Spec22 | Spec22 §§9.1–9.2 require record-class schedules, holds, copy mapping and restore controls | Spec29 §17.1 requires physical registry entries for partitions, archives, checkpoints and evidence stores | Aligned; no approved audit schedule or complete physical-copy map |
+| Recovery and verification | §17.4–17.5 require reconstruction, reconciliation and tests | Spec22 requires current privacy/hold controls on restore | Spec29 §17.3 requires restore/replay tests and independent checkpoint verification | Aligned; no recovery drill or post-restore audit continuity evidence |
+
+### 8.13.3 Audit evidence chain and ordering requirements
+
+The specifications imply distinct ordering domains that must not be conflated:
+
+1. **Authoritative state order:** aggregate version and, where necessary, transition-local event ordinal establish committed state progression.
+2. **Causal lineage:** command, parent-command, causation and correlation references connect a human or system action to subsequent execution and delivery.
+3. **Audit-store order:** a stable audit event ID and partition/stream sequence or digest support completeness checks within the selected audit storage boundary.
+4. **Delivery order:** broker acknowledgement, retry and consumer arrival order describe transport behavior only; they cannot replace source commit order.
+5. **Time observations:** server-recorded, effective/business and source-provided times describe different facts. Clock time alone cannot prove causal order.
+
+The architecture must specify how these domains cross-reference one another, how multiple audit entries for one committed transition are ordered, and how legitimate retries are distinguished from missing, duplicate, late or conflicting evidence. It must not invent a global total order where the chosen architecture only guarantees per-aggregate or per-partition order.
+
+### 8.13.4 Controls requiring an approved implementation decision
+
+- **Physical inventory and ownership:** map every audit/security table, partition, archive, checkpoint, evidence-reference store, index/search copy, export, backup and recovery object to owner, scope, classification, lifecycle, access and retention.
+- **Write-path guarantees:** identify the authoritative audit-writer boundary, transaction coupling, required-envelope validation, denial-event ingress, separate-store handoff if any, deduplication identity and gap-reconciliation behavior.
+- **Append-only enforcement:** prove actual database and service-role permissions prevent update/delete of committed evidence. Separate ordinary application, support, worker, migration, audit-writer and emergency administration privileges.
+- **Integrity and key custody:** select the digest/signature/checkpoint design, independent checkpoint destination and custodian, archive protection, key ownership/rotation/revocation, verifier identity and compromise procedure. Document the attacker capabilities not resisted by each control.
+- **Sequence and clock semantics:** define sequence scope, allocation at the authoritative commit boundary, concurrency behavior, partition rollover, timestamp source/precision/skew limits, anomaly handling and causal-link validation.
+- **Access isolation:** define purpose-bound tenant/platform audit views, filtering before joins and aggregation, search/index isolation, export authorization, break-glass boundaries and audit-of-audit event coverage.
+- **Retention and rights handling:** assign approved schedule IDs and versions to each physical copy; define legal-hold authority/review, minimal evidence retention, deletion/anonymization treatment, archive expiry and post-restore control overlays. No universal duration is inferred.
+- **Operational monitoring:** define missing-sequence, broken-digest/checkpoint, backlog, duplicate, clock anomaly, unauthorized read/export, retention override and restore reconciliation alerts, with accountable response and evidence preservation.
+- **Failure behavior:** decide whether affected high-risk actions are blocked or placed in a restricted mode when audit persistence, checkpoint verification or durable denial ingress is unavailable. A silent fallback to ordinary logs is not acceptable.
+- **Independent assurance:** name the accountable owner and independent verifier; bind evidence to exact schema, role grants, build, environment, archive/checkpoint version and recovery set.
+
+### 8.13.5 Required verification scenarios
+
+Create stable test-case IDs and execute against the selected database and production-equivalent roles. At minimum:
+
+- committed state change, audit success, idempotency outcome and outbox intent commit atomically;
+- forced rollback leaves no success audit record or success event;
+- crash/timeout before and after commit resolves by stable command identity without duplicate success evidence;
+- duplicate and reordered delivery is deduplicated without losing source commit lineage;
+- missing audit intent, sequence gap, duplicate event ID, broken digest, invalid checkpoint and broken causation reference are detected and escalated;
+- unauthorized application, tenant, support and generic worker roles cannot update/delete committed audit rows;
+- correction creates a linked new event while preserving the original;
+- privileged archive/checkpoint tampering is detected by an independently held verifier/checkpoint;
+- actor and delegation attribution survive retries, worker continuation, migration and recovery;
+- server/source/effective timestamp skew and implausible source times are handled without false causal ordering;
+- tenant and branch filters hold across direct reads, joins, aggregates, search, exports and administrative tools;
+- every audit query, export, archive retrieval, verification, retention override and privileged access creates attributable evidence;
+- secrets and unnecessary personal/sensitive payloads are absent from audit fields, indexes, diagnostics and exports;
+- retention expiry, legal hold, release, archive expiry and privacy-rights execution affect only approved scopes;
+- backup/restore/replay preserves audit continuity, applies newer holds/deletion/restriction controls, and does not silently resurrect or duplicate evidence;
+- audit-store or denial-ingress outage triggers the approved fail-safe behavior and observable alert.
+
+Each result must record test ID, requirement and schema version, environment/build digest, database/service-role configuration, execution ID, result, trace/log/artifact reference, checkpoint or archive reference where relevant, and independent verifier. Mock-only tests do not establish database privilege, transaction, archive or recovery guarantees.
+
+### 8.13.6 Evidence gaps and readiness disposition
+
+| Area | Current evidence | Disposition |
+|---|---|---|
+| Requirements crosswalk | Specifications 10, 22, 24 and 29 contain detailed aligned requirements | Document comparison complete; approval remains pending |
+| Physical audit inventory | Register contains a provisional audit/security evidence family; no actual schema/object mapping inspected | UNMAPPED / evidence pending |
+| Selected storage and transaction boundary | No selected technology/database or application implementation in inspected main tree | BLOCKED by DQ-002 and related schema gates |
+| Tenant isolation and audit access | Requirements exist; DQ-004 remains Deferred | Not approved for implementation |
+| Integrity/checkpoint/key custody | Requirements exist; no selected mechanism, custodian or independent checkpoint evidence | NOT ASSESSED |
+| Retention/legal hold | Spec22 defines required decision fields; exact schedule and copy mapping remain unresolved | DQ-007/DQ-012 remain Evidence pending |
+| Ownership and independent verification | Role candidates exist; named appointments not evidenced | DQ-013 remains Evidence pending |
+| Runtime and recovery tests | No application source, migrations, test suite, CI evidence or restore drill found in inspected main tree | DQ-014/DQ-015 remain Evidence pending |
+
+- **Cross-specification consistency:** substantially aligned; no direct contradiction found in the inspected generic audit clauses.
+- **Documentation outcome:** this section records ordering distinctions, control dependencies, test scenarios and evidence gaps.
+- **Runtime outcome:** no audit implementation, database permission, archive, cryptographic checkpoint, key custody, alert, retention or recovery behavior was executed or verified.
+- **Decision status:** this audit closes no DQ item and authorizes no application implementation, schema lock, tenant-data processing or production release.
+
+This section is a generic platform security-governance assessment only. It does not add or enable domain-operational capabilities.
