@@ -579,6 +579,40 @@ This matrix links the 33 provisional lifecycle families to existing reconciliati
 - A PASS must identify the exact schema/registry/migration/build versions and evidence artifacts reviewed. Approval of a document, creation of a matrix, or a successful commit is not implementation or test evidence.
 - This matrix is a readiness assessment, not a schema design, migration, legal approval, production release approval, or proof of a completed physical inventory. Reassess it whenever the candidate schema, registry, migration set, policy, provider topology or release changes.
 
+## 8.3 Repository implementation-artifact inventory
+
+**Inspection date:** 2026-12-09  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Observed branch head:** `7682ec7547ce134fd5b48c6578361691d6150972`  
+**Method:** GitHub recursive Git tree listing, followed by direct reads of the root README and documentation index. This is a repository-tree inventory, not a local checkout, build, dependency resolution, or runtime inspection.
+
+### Observed repository contents
+
+The recursive tree returned **33 tracked files**: one root `README.md` and 32 files under `docs/`. The documentation set comprises the 30 numbered draft specifications, the documentation index, and the physical-record reconciliation register. No other tracked paths were present in the returned tree.
+
+| Artifact category | Repository-tree finding | Assessment |
+|---|---|---|
+| Application source directories/files | None observed | **ABSENT FROM INSPECTED TREE** |
+| Database DDL/schema or ORM model definitions | None observed | **ABSENT FROM INSPECTED TREE** |
+| Migration tooling/configuration or migration files | None observed | **ABSENT FROM INSPECTED TREE** |
+| Automated test source, fixtures, or test configuration | None observed | **ABSENT FROM INSPECTED TREE** |
+| Dependency/build manifests (for example package, Python, Go, or Rust manifests) | None observed | **ABSENT FROM INSPECTED TREE** |
+| Container/build/deployment configuration | None observed | **ABSENT FROM INSPECTED TREE** |
+| CI workflow definitions under `.github/workflows/` | No `.github` path or workflow file observed | **ABSENT FROM INSPECTED TREE** |
+| Product and architecture documentation | Root README and 32 documentation files observed | **PRESENT** |
+
+The root README describes the project phase as product discovery/specification and says implementation has not started. The documentation index labels all 30 numbered specifications Draft. These statements are consistent with the inspected tree; neither is evidence about untracked local files, other branches, private repositories, external build systems, or workspaces not included in this repository/ref.
+
+### Reconciliation consequence
+
+1. There is currently no implementation-side schema, migration, model, or test inventory in the inspected `main` tree to compare with the 33 conceptual shared platform/control-plane families.
+2. No physical object can be marked MAPPED, VERIFIED, or test-passed based on this inspection. The existing 33 mapping placeholders remain UNMAPPED.
+3. The schema-lock matrix in §8.2 remains the controlling readiness assessment. The repository inventory does not change any gate to PASS and does not authorize schema design, production migration, or deployment.
+4. This is an absence finding limited to the inspected branch tree. It is not proof that no implementation exists in another branch, repository, local workspace, external service, or untracked location.
+5. When implementation is intentionally started, add the chosen source, schema, migration, test, and CI artifacts to the authoritative repository; then repeat the inventory against a pinned commit and reconcile every persistent object bidirectionally. Do not create placeholder migration or test files merely to make the inventory appear complete.
+
+**Disposition:** documentation-only repository at the inspected `main` revision; implementation artifact reconciliation is **NOT ASSESSED / NOT AVAILABLE**. No source code or domain-specific operational workflow was created or changed in this audit.
+
 ## 9. Current reconciliation result
 
 | Measure | Current result |
