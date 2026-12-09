@@ -1117,3 +1117,78 @@ Do not directly replace source-specification labels until the canonical vocabula
 - **Implementation boundary:** no identity, membership, authorization, privacy-request or domain-operational implementation is authorized by this reconciliation.
 
 This section records a bounded cross-document comparison and a controlled change plan. It does not approve state names, transition behavior, retention, legal interpretation, or release readiness.
+
+
+## 8.11 Generic identity and membership transition-authority matrix
+
+**Assessment date:** 2026-12-10  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Scope:** Generic platform person-account security, invitations, tenant membership, role grants, sessions/devices, recovery/support access, and independent control verification. This matrix reconciles authority language in Specifications 05, 10, 18, 20 and 22. It does not assign named people, approve the proposed state dictionary, or authorize implementation.
+
+### 8.11.1 Authority vocabulary and rules
+
+| Function | Meaning | Evidence required |
+|---|---|---|
+| Initiator | Authenticated person or approved service that submits a transition request | Stable actor, target, scope, reason, request identity and current authority |
+| Approver | Distinct authority that decides whether the requested transition is permitted | Named appointment, policy/version, evidence, decision and separation check |
+| Executor | Authoritative service or explicitly appointed operator that commits the transition | Command identity, revalidation, atomic state/version change and durable audit outcome |
+| Independent verifier | Reviewer who checks the committed result and supporting evidence without being the requester, approver or executor where independence is required | Verification scope, exact version/result, evidence reference, reviewer and timestamp |
+
+Role labels in the specifications are candidate functions, not appointments. A software service may execute an approved command, but that does not make the service the decision authority. A human operator remains attributable where a service executes a human-authorized action. Automated policy decisions must identify the policy version and accountable owner.
+
+### 8.11.2 Transition-authority matrix
+
+| Transition / command | Initiator | Approver | Executor / accountable system owner | Independent verifier | Separation-of-duties constraint | Current status |
+|---|---|---|---|---|---|---|
+| Self-registration and invitation acceptance | Person using their own authenticated identity | No discretionary tenant approver for acceptance; invitation must already be valid and addressed to that person | Identity/membership service | Periodic control reviewer for acceptance, expiry and replay evidence | Invitee cannot accept for another identity; acceptance cannot enlarge the invitation's scope | Role candidates described; identity and system owners unappointed |
+| Issue, revoke or supersede an invitation | Authorized tenant owner or explicitly delegated administrator | Tenant authority defined by approved membership policy; elevated grants require stronger review | Membership service | Independent reviewer for disputed, exceptional or high-impact invitation cases | Inviter cannot grant beyond their own delegation; revoked/expired invitations cannot be reused | Owner/delegation concept documented; named authority and delegation ceiling unapproved |
+| Activate or change ordinary tenant membership | Authorized tenant administrator; invitee completes their own acceptance where required | Tenant authority under approved policy; second-person approval for defined high-impact changes | Membership service | Control reviewer checks target, tenant scope, grant and event/version consistency | No self-activation into elevated authority; requester cannot approve their own exceptional elevation | Candidate roles documented; final approval thresholds and appointments absent |
+| Restrict, suspend or revoke one tenant membership | Authorized administrator for that tenant; security authority may initiate a security containment action within its mandate | Tenant authority for ordinary offboarding; designated security authority for compromise containment; legal authority only for its exact lawful direction | Membership/authorization service | Independent reviewer for contested, emergency or broad-impact decisions; routine control sampling otherwise | Tenant authority affects only its own membership; no global account closure or unrelated-tenant access | Scope boundaries documented; named decision owners and review appointments absent |
+| Assign, reduce or revoke a role/permission grant | Authorized grant administrator within their delegation | Separate approver for privileged grants, owner changes, or policy-defined high-impact elevation | Authorization service | Independent access reviewer checks effective permissions, scope and audit/version evidence | No grant beyond the initiator's delegation; no self-approval of privileged elevation; grant reduction must not be bypassed by cached sessions | Permission vocabulary exists as Draft; delegation model and approvers unapproved |
+| Revoke a person's own session or device | Authenticated account holder for their own session/device | No separate approver for ordinary self-service revocation | Session/device service | Automated evidence check; security reviewer for incident-related cases | User may revoke own credentials, not another person's or another tenant's authority | General security requirement documented; exact session/device authority and execution evidence absent |
+| Revoke another person's device/session under tenant control | Authorized tenant administrator only for tenant-scoped device grants; security authority for compromised platform credentials | Policy-defined tenant/security authority | Session/device service | Independent security/control reviewer for privileged or incident actions | Tenant administrator cannot close global identity or revoke unrelated tenant memberships | Partial authority language; global-vs-tenant device boundary needs a canonical contract |
+| Lock an account for suspected compromise | Account holder may request; designated security/incident authority may initiate containment | Security authority under an approved incident policy; urgent containment may be followed by independent retrospective review | Identity/security service | Independent security reviewer verifies evidence, scope, restoration decision and revocation | Lock is not permanent closure; containment authority must not silently become account ownership or data-deletion authority | Security concepts documented; named incident authority and review coverage unappointed |
+| Voluntary global account deactivation or permanent closure | Authenticated account holder or a legally authorized representative through an approved identity-proofing route | Designated identity/privacy authority confirms request type, authority and applicable exceptions | Identity service executes global authentication/session shutdown and explicit membership/grant resolution | Independent privacy/security reviewer verifies global scope and that no tenant data or historical attribution was improperly erased | A tenant owner cannot close a global identity; executor cannot silently skip unresolved memberships or lawful exceptions | Separation documented in Specifications 20 and 22; identity-proofing policy and named authorities absent |
+| Exceptional identity recovery / sole-owner recovery | Claimant submits through a controlled recovery case; support may collect evidence but cannot act as claimant | Independent recovery authority; dual review for high-impact recovery where approved policy requires it | Identity/organization command service after revalidation; no manual owner-field edit | Reviewer independent of claimant, proposed successor, support operator and executor | Support cannot approve and execute the same recovery; claimant/successor cannot approve their own evidence; disputed claims remain on hold | Workflow controls described; no named recovery authority, approved evidence policy or dual-review threshold |
+| Workspace ownership transfer | Current verified workspace owner; if unavailable, claimant enters the separate recovery path | Independent authority review where recovery, dispute or evidence validation is required; successor explicitly accepts | Authoritative ownership-transfer service | Independent reviewer verifies atomic transfer, grant revocation, version advance and preserved attribution | Transfer cannot be delegated; requester cannot self-approve exceptional recovery; successor cannot approve own authority evidence | Detailed Draft contract exists; no approved authority appointments or implementation evidence |
+| Temporary support access to tenant data | Support operator requests exact case-bound access; customer request may be recorded but is not itself a platform grant | Independent authorized approver, not the requesting operator | Access-grant service enforces exact tenant/resource/action scope, expiry and read-only default | Independent reviewer checks every grant/use and expiry/revocation evidence | Requester cannot approve own access; platform admin or support role alone grants no standing data access | Permission constraints documented; named approvers, access owner and review service unappointed |
+| Platform break-glass access | Designated incident commander initiates for an active incident | Independent emergency approver where feasible; if prior approval is impossible, mandatory retrospective independent review | Separate break-glass control service with narrow scope, shortest approved expiry and immediate alert | Independent post-use reviewer, not the operator; incident evidence and actions reconciled | Cannot transfer customer ownership, bypass tenant boundaries, create permanent admin access, or bypass audit | Permission candidate documented; incident authority, emergency policy and review appointments absent |
+| Privacy rights request affecting identity records | Verified data subject or authorized representative | Responsible controller/privacy authority determines scope, lawful exceptions and outcome | Designated privacy workflow/system owners execute approved scoped work | Independent completion verifier reconciles active systems, processors, projections and restore controls | Tenant administrator cannot decide platform identity deletion; request handler cannot certify their own unverified completion | Workflow documented; controller allocation, named privacy owner and execution evidence unresolved |
+
+### 8.11.3 Authority conflicts and required resolutions
+
+1. **Owner self-approval:** The organization owner may initiate ordinary tenant administration, but ownership recovery, exceptional ownership transfer, privileged self-elevation and disputed authority require independent review. A current owner role is not a universal approval bypass.
+2. **Delegated manager overreach:** A manager's ability to invite members or assign ordinary roles does not imply authority to transfer workspace ownership, close a global identity, approve exceptional recovery or issue platform support access.
+3. **Support operator conflict:** Support may collect evidence and coordinate a case. It must not approve and execute the same recovery or tenant-data grant, edit ownership directly, impersonate a customer, or convert a support ticket into proof of authority.
+4. **Platform administrator conflict:** Configuration, entitlement and scoped restriction powers do not imply customer-data access, identity recovery, customer ownership decisions or permission to export tenant records. Break-glass remains a distinct incident control.
+5. **Global closure versus tenant revocation:** A tenant administrator can revoke only that tenant's membership. Global account closure is an identity-domain decision that resolves all memberships/grants without exposing unrelated tenant relationships.
+6. **Requester/approver/executor/verifier collapse:** For high-impact or exceptional transitions, the same person must not occupy incompatible roles. The final policy must define which low-risk routine transitions may be automated and which require a separate human decision and independent verification.
+7. **Service identity accountability:** A system executor cannot be the unaccountable owner of a transition. Every automated decision and execution must retain the initiating actor, authorizing decision/policy, service identity, target scope, resulting version and evidence lineage.
+8. **Urgent containment:** Emergency security action may need to precede normal approval, but it requires narrow scope, recorded reason, expiry/review trigger and independent retrospective review. It cannot become a permanent exception.
+
+### 8.11.4 Required appointment and evidence package
+
+Before any authority model is approved, record for each applicable function:
+- named primary and backup appointment, organizational authority and effective dates;
+- exact scope (platform, identity, tenant, branch, resource and action);
+- delegation ceiling and prohibited combinations;
+- approval threshold, dual-control trigger and emergency exception;
+- conflict-of-interest declaration and replacement approver;
+- executor/service identity, accountable human owner and tested failure behavior;
+- independent verifier and evidence-access boundary;
+- audit event, policy/version reference, revocation and appeal route;
+- periodic access review, appointment expiry and removal procedure.
+
+A role name, permission row, signed-in account, job title or software capability is not proof of appointment. No person or service should be treated as appointed merely because a proposed matrix names the function.
+
+### 8.11.5 Readiness disposition
+
+- **Document reconciliation:** completed against the cited identity, security, permission, membership and privacy sections.
+- **Authority matrix:** proposed and ready for named-owner review; not approved.
+- **Appointments:** none evidenced by this repository audit; DQ-013 remains Evidence pending.
+- **State vocabulary:** §8.9 remains a draft; §8.10 terminology findings remain open.
+- **Policy decisions:** dual-review thresholds, recovery proofing, emergency approval, verifier independence and delegation ceilings remain unresolved.
+- **Implementation/runtime evidence:** not inspected or available; no transition behavior, authorization enforcement, audit integrity or revocation timing is verified.
+- **Decision status:** this audit closes no DQ item and authorizes no implementation, production schema lock, tenant-data processing or production release.
+
+This section records a generic platform governance matrix only. It does not approve a named authority, legal interpretation, business workflow, state transition, or operational capability.
