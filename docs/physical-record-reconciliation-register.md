@@ -786,6 +786,62 @@ A framework selection alone does not close DQ-003, DQ-004, DQ-005, DQ-006, DQ-01
 
 **Current disposition:** evaluation criteria and evidence protocol are now documented; no candidate has been scored, no weights have been approved, and no technology has been selected. DQ-002 remains Deferred. DQ-004 and all other linked gates retain their existing statuses. This section does not authorize application implementation, production schema lock, real-data processing, or capability activation.
 
+## 8.6 First-release scope decision evidence audit (DQ-001)
+
+**Assessment date:** 2026-12-09  
+**Decision:** DQ-001 — first-release cohort, geography, and included management capabilities.  
+**Scope of this audit:** governance readiness and generic platform boundaries only. This section does not define, validate, or authorize medicine-related, regulated product, procurement, dispensing, sales, distribution, or other domain-operational capabilities.
+
+### 8.6.1 Evidence observed in the repository
+
+The inspected main branch contains a Draft Specification 25 that proposes a first-release candidate and lists evidence expected for a launch decision. Its own status states that the candidate is not approved for implementation. The current DQ-001 register row requires observed workflows, representative user research, a selected launch geography, and an explicit Included/Conditional/Deferred capability list.
+
+The following evidence was not found in the repository material inspected for this audit:
+
+| Required evidence | Repository finding | DQ-001 consequence |
+|---|---|---|
+| Defined launch cohort and establishment category | No approved cohort decision recorded | Open |
+| Selected launch geography | No approved geography decision recorded | Open |
+| Representative user research | No research protocol/results or validated user-session evidence identified in the inspected repository | Open |
+| Observed workflow evidence | No linked observation records or approved evidence package identified | Open |
+| Product-owner-approved capability classification | Specification 25 remains Draft and its candidate table is explicitly a proposal | Open |
+| Product-owner decision record | No versioned DQ-001 approval record identified | Open |
+| Named pilot participants and operating commitments | No approved pilot roster or support commitments identified | Open |
+| Release exclusions and enforcement evidence | Candidate exclusions are described in draft prose; no deployed enforcement evidence exists in the inspected repository | Open |
+
+This is a repository evidence finding, not proof that research or commitments do not exist elsewhere. Any external evidence must be supplied, versioned, reviewed for provenance and scope, and linked into the decision record before it can close a row.
+
+### 8.6.2 Safe interim scope boundary
+
+Until DQ-001 is approved, no product launch cohort, geography, commercial commitment, or domain-operational capability is approved.
+
+For bounded planning, generic platform foundations may be evaluated independently: repository governance, identity and session architecture, organization membership concepts, generic role/permission administration, privacy/security controls, audit integrity, accessibility, deployment separation, and recovery governance. Even these are not authorized for application-code implementation until the relevant DQ-002, DQ-003, DQ-004 and task-level conditions in §8.4 are met.
+
+All product-specific and regulated operational capabilities remain excluded from this interim boundary. Their requirements must not be converted into code, test fixtures, user journeys, seeded records, external integrations, or enabled navigation as a side effect of generic scaffolding. A future decision requires its own qualified review and separate authorization; this audit provides neither.
+
+### 8.6.3 DQ-001 closure package
+
+The accountable product owner must provide a versioned decision package containing:
+
+1. A bounded problem statement describing the user group and operational problem at a non-sensitive, non-operational level.
+2. The launch geography and cohort definition, with the source and date of supporting evidence.
+3. A research-method record: participant selection rationale, consent/notice approach, interview or observation protocol, dates, synthesized findings, limitations, and reviewer.
+4. A traceable evidence index linking each material requirement to an observed need or explicitly documented assumption.
+5. An explicit capability register with **Included**, **Conditional**, or **Deferred** status, accountable owner, dependency, enforcement method, and acceptance gate for each approved generic platform capability.
+6. A clear exclusions register stating that no excluded or unreviewed domain-operational capability may be exposed through UI, API, background work, integrations, marketing, or onboarding.
+7. Pilot operating assumptions: device/connectivity context, training/support expectations, feedback process, data-handling boundary, and exit criteria.
+8. Product-owner approval, required security/privacy/accessibility/operations reviews, decision version, effective date, known residual risks, and review trigger.
+
+Evidence must distinguish direct observation from participant opinion, inferred need, secondary research, and unvalidated assumption. A completed template without source evidence does not close DQ-001.
+
+### 8.6.4 Decision and promotion rule
+
+DQ-001 may move from **Evidence pending** only when the closure package is complete, independently reviewed for traceability and internal consistency, and explicitly approved by the accountable product owner. Approval must bind the exact capability-register version and launch cohort. Any material change to cohort, geography, scope, legal interpretation, or operating model requires impact review and, where material, a new decision version.
+
+DQ-001 approval does not close DQ-002 through DQ-015, approve a production architecture, establish legal permission, authorize real-data processing, or satisfy staging/production release gates.
+
+**Current disposition:** DQ-001 remains **Evidence pending**. Specification 25 remains Draft. No launch cohort, geography, pilot, or first-release capability list is approved. Only preparation and evidence collection within the safe interim boundary may proceed; no domain-operational implementation is authorized.
+
 ## 9. Current reconciliation result
 
 | Measure | Current result |
