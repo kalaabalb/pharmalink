@@ -842,6 +842,70 @@ DQ-001 approval does not close DQ-002 through DQ-015, approve a production archi
 
 **Current disposition:** DQ-001 remains **Evidence pending**. Specification 25 remains Draft. No launch cohort, geography, pilot, or first-release capability list is approved. Only preparation and evidence collection within the safe interim boundary may proceed; no domain-operational implementation is authorized.
 
+## 8.7 Generic platform foundation dependency audit
+
+**Assessment date:** 2026-12-09  
+**Scope:** identity, organization membership, generic authorization, audit integrity, privacy controls, environment separation, and operational foundation dependencies.  
+**Exclusion:** This audit does not specify or authorize medicine/product, procurement, dispensing, inventory, sales, payment, distribution, clinical, or other domain-operational workflows. It does not authorize application implementation.
+
+### 8.7.1 Dependency order
+
+The order below is a dependency sequence for planning and evidence collection, not a claim that any component exists or is approved.
+
+| Order | Foundation | Depends on | Required decision/evidence before implementation | Current disposition |
+|---:|---|---|---|---|
+| 0 | Scope and governance boundary | Approved bounded task scope and exclusions | DQ-001 evidence/decision for product scope; task-specific non-production boundary under §8.4; accountable owner and reviewer assignments | BLOCKED for application baseline; preparation only |
+| 1 | Technology and environment baseline | Order 0 | DQ-002 approved technology decision; DQ-003 verified environment/data-location posture for any personal data; isolated development/test environment and secret-handling design | BLOCKED |
+| 2 | Global person/account identity | Orders 0–1 | Identity subject and lifecycle ownership; account recovery, authentication-factor, session and device model; privacy purpose/minimization; global closure versus tenant membership separation | NOT READY; design evidence incomplete |
+| 3 | Organization/tenant boundary | Orders 0–2 | DQ-004 approved isolation model; explicit tenant ownership/context derivation; legal-entity versus workspace concepts; cross-tenant negative-test strategy | BLOCKED |
+| 4 | Membership and invitation lifecycle | Orders 2–3 | Invited/active/suspended/revoked/expired transitions; invitation binding and expiry; membership revocation; historical actor continuity; owner succession/recovery authority | NOT READY; policy and authority decisions incomplete |
+| 5 | Role, permission and resource authorization | Orders 2–4 | Stable permission vocabulary; server-side policy evaluation; resource/branch scope; default-deny rules; separation of duties; grant/revocation and policy-version semantics | BLOCKED pending approved policy and tenant enforcement |
+| 6 | Session/token revocation and privileged access | Orders 2–5 | Defined revocation objective; refresh/session invalidation; re-authentication policy; support/break-glass purpose, approval, expiry and review; tested revocation path | BLOCKED pending DQ-010 and security decisions |
+| 7 | Audit integrity and security evidence | Orders 1–6 | Event schema and actor attribution; trusted timestamps/correlation; append/correction model; audit access controls; redaction; retention and evidence verification | NOT READY; audit physical mapping and lifecycle evidence incomplete |
+| 8 | Privacy lifecycle controls | Orders 2–7 | Approved purposes and classification; notice/rights workflows; controller/processor and data-location decisions; retention schedule; deletion/hold/restore ordering | BLOCKED for personal-data processing pending DQ-003 and DQ-007 |
+| 9 | Environment, workload identity and secret lifecycle | Orders 1 and 7–8 | Separate development/test/staging/production trust domains; non-human identity inventory and owner; least privilege; credential rotation/revocation; redaction and deployment controls | NOT READY; provider and operations evidence incomplete |
+| 10 | Operations, monitoring and recovery assurance | Orders 1–9 | Named operational coverage; service inventory; alert and incident runbooks; DQ-006 objectives; DQ-014 restore evidence; DQ-015 executable verification evidence | BLOCKED for production |
+
+### 8.7.2 Cross-foundation invariants
+
+The following must hold across every future implementation slice. They are acceptance requirements, not evidence that controls have been implemented:
+
+- A person identity is distinct from an organization, membership, role grant, branch assignment, or professional/establishment evidence record.
+- Tenant context is derived from authenticated, active membership and verified server-side. A client-supplied tenant or branch identifier is a selector at most, never proof of access.
+- Authorization is evaluated for the requested action, resource, scope, current membership, policy version and resource state at execution time. Missing, stale, revoked, expired or ambiguous context fails closed.
+- Revoking membership or a permission grant must invalidate the relevant sessions, tokens, subscriptions, queued work and cached authorization within an approved measurable objective.
+- Global account closure and tenant membership revocation are separate workflows. Neither silently deletes tenant-owned records or rewrites historical actor attribution.
+- Platform administration and support do not receive implicit access to tenant records. Exceptional access must be exact-purpose, scoped, time-limited, approved, logged, reviewable and revocable.
+- Audit evidence records actor/system identity, action, target, tenant scope, time, outcome, reason and correlation reference while minimizing sensitive payloads. Ordinary correction paths cannot erase or rewrite the evidence of prior actions.
+- Development, test, staging and production have separate credentials, data boundaries and workload identities. Synthetic fixtures are the default outside production.
+- Personal-data processing is not enabled until purpose, minimization, notices, location, processor, retention, rights and incident controls have the required approvals.
+- Security and privacy controls apply to APIs, background jobs, event subscriptions, exports, files, caches, logs, analytics and operational tooling—not only interactive screens.
+
+### 8.7.3 Minimum dependency evidence package
+
+Before any generic platform foundation task is proposed for bounded non-production implementation, its task record must identify:
+
+1. Exact requirement/specification versions and the foundation row(s) it implements.
+2. The upstream dependency rows that are already approved, and evidence references for each.
+3. The applicable DQ and schema/release gates, with status copied from the authoritative risk register rather than inferred.
+4. Threat scenarios, trust boundaries, data classification and synthetic-data constraints.
+5. Positive and negative acceptance cases, including cross-tenant, cross-organization, revoked-session, stale-grant, privilege-escalation and unauthorized-support-access cases where relevant.
+6. Audit events and privacy effects, including log redaction and evidence retention dependencies.
+7. Migration, rollback, recovery, observability and operational ownership implications.
+8. Named task owner, reviewer, security/privacy review applicability, and independent evidence verifier.
+
+A design document, mock, generated fixture, or passing unit test in isolation cannot prove tenant isolation, revocation effectiveness, audit integrity, or production recoverability. Claims require evidence at the actual enforcement boundary and exact version being reviewed.
+
+### 8.7.4 Current readiness result
+
+- **Preparation permitted:** requirements reconciliation, threat-model review, permission-vocabulary review, architecture decision preparation, synthetic test design, and documentation validation.
+- **Application-code baseline:** BLOCKED by unresolved DQ-001/DQ-002 and the relevant security/tenant decisions.
+- **Tenant-scoped persistence or data access:** BLOCKED pending DQ-004 and adversarial evidence.
+- **Real personal-data processing:** BLOCKED pending DQ-003, DQ-007 and the applicable privacy/security approvals.
+- **Production enablement:** BLOCKED pending accountable operations, recovery, verification, and release-gate evidence.
+
+This audit does not appoint owners, approve policy, close any DQ item, mark any lifecycle row mapped or verified, or authorize a domain-operational capability. It is a dependency map to guide the next evidence-gathering work.
+
 ## 9. Current reconciliation result
 
 | Measure | Current result |
