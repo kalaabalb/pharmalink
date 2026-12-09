@@ -45,6 +45,20 @@ This directory is the authoritative working specification for Pharmalink. Docume
 | 29-application-architecture-api-database-and-deployment-contract.md | Domain boundaries, API/database/deployment contracts, workflow traceability, and command/query schema rules | Draft |
 | 30-workflow-state-transition-and-recovery-contract.md | Explicit workflow transitions, guards, cross-module ordering, failure recovery, and acceptance tests | Draft |
 
+
+## Current maturity and readiness assessment — 2026-12-10
+
+The final repository-bounded assessment is recorded in [Physical Record Reconciliation Register §8.18](physical-record-reconciliation-register.md#818-final-documentation-maturity-and-readiness-assessment).
+
+- **Documentation maturity:** 95% provisional project-tracking estimate; not a measured score or approval percentage. 100% maturity is not declared.
+- **Numbered specifications:** all 30 remain Draft.
+- **Open cross-cutting decisions:** DQ-001–DQ-015; 12 Evidence pending and 3 Deferred (DQ-002, DQ-004, DQ-005).
+- **Implementation:** not started in the inspected `main` tree; no source, schema, migrations, automated tests, build/dependency manifests, deployment configuration or CI workflows were present in the recorded inventory.
+- **Overall project progress:** 15%, tracked separately from documentation work.
+- **Readiness:** documentation is suitable for continued bounded review and owner decision-making, but it is not an approved implementation baseline, schema-lock approval or production-release authorization.
+
+A review section or committed document does not promote a specification to Approved, close a DQ item, prove a test passed, or authorize a capability. See §8.18 for the assessment scope, limitations and gate decisions.
+
 ## Review dimensions
 
 Every module must be reviewed for:
