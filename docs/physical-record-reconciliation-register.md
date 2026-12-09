@@ -497,6 +497,59 @@ A zero-row difference report is necessary but not sufficient: reviewers must ver
 | PRR-028 | Status semantics distinguish physical mapping from lifecycle-definition approval; a stable lifecycle ID crosswalk cannot be treated as a defined, reviewed or verified lifecycle | Placeholder mistaken for approved lifecycle evidence or false schema-lock completion |
 | PRR-029 | Every lifecycle row distinguishes conceptual owner, definition author, authorized approver, operational transition authority, evidence verifier, and applicable specialist reviewers; required independence is enforced and exceptions are scoped, approved, time-bounded, and evidenced | Self-approved lifecycle, ambiguous transition authority, implementer-only verification, or ungoverned exception |
 | PRR-030 | Each applicable lifecycle approval links to the authoritative versioned decision, retention schedule, recovery-control evidence, or incident workstream record; stale, superseded, missing, or unverifiable references block the affected gate | Parallel approval truth, copied approval text, or a local status that outlives its authoritative decision |
+
+### 8.1 Lifecycle-to-verification reference audit (shared platform/control-plane scope)
+
+This matrix links the 33 provisional lifecycle families to existing reconciliation assertions (PRR-001–PRR-030) and shared workflow requirements (WFC-001–WFC-007). It is a traceability audit of generic platform controls only. It does not extend or specify domain-specific business, regulated-product, procurement, dispensing, or fulfilment workflows.
+
+**Interpretation rules**
+
+- A PRR reference is an assertion defined in §8, not proof that an automated test exists or has passed.
+- A WFC reference is a shared normative requirement, not a test-case ID.
+- A reference is shared coverage only where the cited assertion/requirement addresses a common control. It does not replace lifecycle-specific acceptance criteria in §5.4 or eventual implementation-specific tests.
+- GAP means the current register has no sufficiently specific, stable test-case reference for the row-specific behavior. It is not a claim that no prose or test idea exists elsewhere.
+- No executable test suite, test-case implementation, CI run, build digest, environment, evidence artifact, or verifier was inspected. Therefore no row is marked verified.
+
+| Lifecycle ID / family | Existing reconciliation references | Shared workflow references | Row-specific verification gap to close before implementation acceptance | Audit disposition |
+|---|---|---|---|---|
+| LIF-TBD-001 Person account/authentication | PRR-007, PRR-014, PRR-029, PRR-030 | WFC-001, WFC-005, WFC-007 | GAP — account closure/lock and session/recovery-factor invalidation across restore; actor attribution preserved | REFERENCES ONLY |
+| LIF-TBD-002 Tenant/workspace | PRR-005, PRR-006, PRR-016, PRR-017, PRR-030 | WFC-001, WFC-003, WFC-007 | GAP — tenant parent/ownership/closure overlay and post-restore cross-tenant negative test | REFERENCES ONLY |
+| LIF-TBD-003 Membership/invitation/role grant | PRR-005, PRR-006, PRR-007, PRR-029, PRR-030 | WFC-001, WFC-005, WFC-007 | GAP — post-point grant revocation, invitation expiry and branch-scope change before resumed access | REFERENCES ONLY |
+| LIF-TBD-004 Device registration/trust | PRR-019, PRR-020, PRR-029, PRR-030 | WFC-005, WFC-007 | GAP — device trust revocation/re-establishment and stale device-session rejection | REFERENCES ONLY |
+| LIF-TBD-005 Committed domain events | PRR-009, PRR-014, PRR-017, PRR-030 | WFC-002, WFC-005, WFC-006, WFC-007 | GAP — event ordinal, source-transition linkage, schema compatibility and recovery-epoch continuity | REFERENCES ONLY |
+| LIF-TBD-006 Transactional outbox | PRR-009, PRR-014, PRR-030 | WFC-002, WFC-006, WFC-007 | GAP — source/outbox atomicity, stale publisher fencing and authoritative-range replay proof | REFERENCES ONLY |
+| LIF-TBD-007 Delivery attempts/outcomes | PRR-004, PRR-009, PRR-014, PRR-021, PRR-026, PRR-030 | WFC-006, WFC-007 | GAP — transport acknowledgement versus source completion; ambiguous attempt reconciliation without duplicate effect | REFERENCES ONLY |
+| LIF-TBD-008 Consumer inbox/deduplication | PRR-009, PRR-014, PRR-030 | WFC-002, WFC-006, WFC-007 | GAP — inbox receipt and local side effect atomicity; deduplication after checkpoint reset | REFERENCES ONLY |
+| LIF-TBD-009 Dead-letter/quarantine/replay | PRR-009, PRR-014, PRR-030 | WFC-001, WFC-002, WFC-006, WFC-007 | GAP — replay authorization freshness, quarantine closure and no-repeat side-effect test | REFERENCES ONLY |
+| LIF-TBD-010 Append-only audit/security | PRR-007, PRR-008, PRR-014, PRR-029, PRR-030 | WFC-005, WFC-007 | GAP — independent checkpoint tamper/gap detection and production-equivalent append-only permission test | REFERENCES ONLY |
+| LIF-TBD-011 Attachment/object metadata | PRR-004, PRR-007, PRR-008, PRR-009, PRR-011, PRR-014, PRR-030 | WFC-003, WFC-007 | GAP — object-version/checksum/owner match, orphan quarantine, tombstone non-resurrection and stale-link denial | REFERENCES ONLY |
+| LIF-TBD-012 Import jobs/manifests/temp artifacts | PRR-004, PRR-009, PRR-014, PRR-030 | WFC-001, WFC-002, WFC-003, WFC-007 | GAP — interrupted job recovery, source-lineage preservation, duplicate-acceptance prevention and temp-artifact expiry evidence | REFERENCES ONLY |
+| LIF-TBD-013 Export jobs/manifests/artifacts/grants | PRR-004, PRR-007, PRR-008, PRR-011, PRR-014, PRR-030 | WFC-001, WFC-003, WFC-007 | GAP — exact recipient/scope/field-policy revalidation and revoked/expired artifact denial after restore | REFERENCES ONLY |
+| LIF-TBD-014 Backup catalogue/recovery artifacts | PRR-004, PRR-008, PRR-010, PRR-014, PRR-030 | WFC-007 | GAP — catalogue-to-artifact integrity, recoverable-range proof and copy-expiry/hold reconciliation | REFERENCES ONLY |
+| LIF-TBD-015 Restore jobs/manifests/checkpoints | PRR-010, PRR-014, PRR-029, PRR-030 | WFC-005, WFC-006, WFC-007 | GAP — isolated restore exercise, role separation, reconciliation exception handling and explicit release gate | REFERENCES ONLY |
+| LIF-TBD-016 Privacy-control/request/hold | PRR-007, PRR-008, PRR-011, PRR-014, PRR-030 | WFC-003, WFC-005, WFC-007 | GAP — independent checkpoint freshness, sequence regression/conflict, hold/deletion overlay and anti-resurrection | REFERENCES ONLY |
+| LIF-TBD-017 Support case/privileged access | PRR-007, PRR-014, PRR-029, PRR-030 | WFC-001, WFC-005, WFC-007 | GAP — time-bounded grant expiry, session revocation and independent post-use review | REFERENCES ONLY |
+| LIF-TBD-018 Search/index/cache/read-model | PRR-004, PRR-007, PRR-009, PRR-011, PRR-014, PRR-030 | WFC-003, WFC-006, WFC-007 | GAP — gap-free rebuild watermark and proof that current restrictions remain applied before visibility | REFERENCES ONLY |
+| LIF-TBD-019 Telemetry/alerts/incident correlation | PRR-007, PRR-009, PRR-014, PRR-022, PRR-027, PRR-030 | WFC-005, WFC-007 | GAP — telemetry continuity, route ownership and safe detection of missing signals after restore | REFERENCES ONLY |
+| LIF-TBD-020 Callback ingress/provider reconciliation | PRR-004, PRR-009, PRR-014, PRR-021, PRR-026, PRR-030 | WFC-006, WFC-007 | GAP — callback identity/payload conflict, stale credential rejection and uncertain external outcome reconciliation | REFERENCES ONLY |
+| LIF-TBD-021 Branch/workspace location identity | PRR-005, PRR-006, PRR-016, PRR-017, PRR-030 | WFC-001, WFC-003, WFC-007 | GAP — parent-tenant consistency, branch closure overlay and branch-scoped access after restore | REFERENCES ONLY |
+| LIF-TBD-022 Platform entitlement/restriction | PRR-007, PRR-014, PRR-016, PRR-030 | WFC-001, WFC-007 | GAP — current entitlement version, restriction/expiry and deny-by-default behavior after recovery | REFERENCES ONLY |
+| LIF-TBD-023 SaaS subscription/billing | PRR-007, PRR-008, PRR-014, PRR-030 | WFC-001, WFC-002, WFC-005, WFC-007 | GAP — platform subscription state and provider-side uncertain outcomes reconcile without duplicate external action | REFERENCES ONLY |
+| LIF-TBD-024 Platform policy/version/approval | PRR-009, PRR-014, PRR-030 | WFC-001, WFC-004, WFC-005, WFC-007 | GAP — approval provenance, effective-interval conflict, deployment digest and rollback verification | REFERENCES ONLY |
+| LIF-TBD-025 Workspace ownership-transfer case | PRR-005, PRR-006, PRR-014, PRR-018, PRR-029, PRR-030 | WFC-001, WFC-005, WFC-007 | GAP — disputed/incomplete transfer cannot alter ownership; acceptance and grant/revocation effects reconcile atomically | REFERENCES ONLY |
+| LIF-TBD-026 Break-glass activation/session/review | PRR-007, PRR-014, PRR-018, PRR-029, PRR-030 | WFC-001, WFC-005, WFC-007 | GAP — expiry enforcement, emergency-session attribution, alert continuity and independent review | REFERENCES ONLY |
+| LIF-TBD-027 Retention schedule/expiry/deletion evidence | PRR-008, PRR-010, PRR-014, PRR-018, PRR-030 | WFC-003, WFC-005, WFC-007 | GAP — effective schedule version, hold/expiry conflict and deletion verification across restored copies | REFERENCES ONLY |
+| LIF-TBD-028 Workload/service identity | PRR-007, PRR-009, PRR-014, PRR-019, PRR-030 | WFC-001, WFC-005, WFC-007 | GAP — owner/scope/consumer inventory, credential rotation/revocation and trust re-establishment proof | REFERENCES ONLY |
+| LIF-TBD-029 Key/certificate/trust-anchor metadata | PRR-007, PRR-009, PRR-014, PRR-020, PRR-030 | WFC-005, WFC-007 | GAP — independent trust-anchor recovery, validity/revocation check and proof that secret material is absent from evidence | REFERENCES ONLY |
+| LIF-TBD-030 Integration registration/configuration | PRR-009, PRR-014, PRR-021, PRR-026, PRR-030 | WFC-001, WFC-006, WFC-007 | GAP — exact provider/account/environment binding, approved config digest and safe credential reacquisition | REFERENCES ONLY |
+| LIF-TBD-031 Alert definition/routing/override | PRR-009, PRR-014, PRR-022, PRR-027, PRR-030 | WFC-005, WFC-007 | GAP — expired override/suppression cannot persist; deployed route/version must be independently verified | REFERENCES ONLY |
+| LIF-TBD-032 Notification preferences/permissions | PRR-007, PRR-008, PRR-014, PRR-023, PRR-025, PRR-030 | WFC-001, WFC-003, WFC-007 | GAP — current preference version and withdrawal overlay must block stale queued dispatch | REFERENCES ONLY |
+| LIF-TBD-033 Notification intent/delivery/receipt | PRR-004, PRR-007, PRR-008, PRR-014, PRR-023, PRR-024, PRR-025, PRR-026, PRR-030 | WFC-002, WFC-006, WFC-007 | GAP — intent/attempt/receipt deduplication, unknown provider outcome and no-duplicate dispatch after restore | REFERENCES ONLY |
+
+**Audit conclusion:** existing PRR and WFC identifiers provide broad shared-control traceability, but none is an executable test result. All 33 rows still require row-specific test-case IDs or an explicitly reviewed reuse mapping to existing executable test cases. The most material missing evidence clusters are independent audit/control-checkpoint integrity, object and copy reconciliation, authorization/privacy freshness, replay and external-effect idempotency, and isolated restore/release verification.
+
+**Closure rule:** do not change REFERENCES ONLY to verified based on document links. For each row, record exact test-case ID(s), test suite/version, requirement version, environment/build digest, execution ID, result, artifact/log reference and independent verifier as required by Specification 30 §5.0.1. Where a shared test is reused, document why its inputs and assertions cover the row's exact physical family and recovery boundary. Failed, blocked, stale or unrun evidence remains open.
+
 ## 9. Current reconciliation result
 
 | Measure | Current result |
