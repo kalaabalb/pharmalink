@@ -50,11 +50,11 @@ This directory is the authoritative working specification for Pharmalink. Docume
 
 The final repository-bounded assessment is recorded in [Physical Record Reconciliation Register §8.18](physical-record-reconciliation-register.md#818-final-documentation-maturity-and-readiness-assessment).
 
-- **Documentation maturity:** 95% provisional project-tracking estimate; not a measured score or approval percentage. 100% maturity is not declared.
+- **Documentation maturity:** NOT SCORED. The former 95% estimate is withdrawn because no approved, reproducible scoring method supports it.
 - **Numbered specifications:** all 30 remain Draft.
 - **Open cross-cutting decisions:** DQ-001–DQ-015; 12 Evidence pending and 3 Deferred (DQ-002, DQ-004, DQ-005).
 - **Implementation:** not started in the inspected `main` tree; no source, schema, migrations, automated tests, build/dependency manifests, deployment configuration or CI workflows were present in the recorded inventory.
-- **Overall project progress:** 15%, tracked separately from documentation work.
+- **Overall project progress:** NOT SCORED. The former 15% estimate is withdrawn for the same measurement reason.
 - **Readiness:** documentation is suitable for continued bounded review and owner decision-making, but it is not an approved implementation baseline, schema-lock approval or production-release authorization.
 
 A review section or committed document does not promote a specification to Approved, close a DQ item, prove a test passed, or authorize a capability. See §8.18 for the assessment scope, limitations and gate decisions.
