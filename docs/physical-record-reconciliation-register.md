@@ -43,6 +43,24 @@ Every row below is currently **UNMAPPED** because no candidate physical schema, 
 
 A row cannot be marked VERIFIED merely because a table name or ORM model exists. Evidence must refer to the exact schema, migration, object definition, policy version, and test run being reviewed.
 
+### 2.1 Owner-domain labels are not owner appointments
+
+The "Accountable owner domain", "Owner", and similar values in §§3–5 identify the proposed owning function only. They are not named-person appointments, acceptance of accountability, approval authority, or runtime transition grants. For every lifecycle row, the following appointment record remains mandatory before approval:
+
+| Accountability dimension | Required evidence | Current register-wide status |
+|---|---|---|
+| Conceptual record-family owner | Named accountable role/person, accepting organization, scope, and appointment reference | Pending for all 33 rows |
+| Lifecycle-definition author | Named author and exact lifecycle-definition version | Pending for all 33 rows |
+| Lifecycle approver | Authorized independent approver and bounded decision reference/version | Pending for all 33 rows |
+| Operational transition authority | Named role/service authority, allowed scope, and authorization-policy reference | Pending for all 33 rows |
+| Evidence verifier | Named verifier, independence rationale where required, and exact evidence/run reference | Pending for all 33 rows |
+| Specialist review | Security, privacy, legal, accounting, or operations applicability decision and reviewer evidence as relevant | Pending for all 33 rows |
+
+This is an explicit evidence status, not an assumption that the relevant functions do not exist. Do not replace "Pending" with a team name, document author, implementer, or generic role title without a recorded appointment and scope. A domain-owner label may be retained as the proposed destination for assignment, but it does not close the appointment requirement.
+
+**Ownership closure rule:** a lifecycle row cannot be approved or counted as owner-complete until the accountable owner appointment is recorded and the author, approver, transition authority, verifier, and specialist-review applicability are resolved. Where role combination is permitted, record the risk assessment and rationale. A document commit or a stable owner-domain label is not appointment evidence.
+
+
 **Status is dimension-specific.** In §3, `UNMAPPED` means the conceptual family has no verified physical representation. In §4, it means the physical placeholder has not been matched to an actual object. In §5, it means the lifecycle ID is cross-referenced but its lifecycle contract has not yet been specified, reviewed, and approved. A stable conceptual-to-lifecycle ID link is not lifecycle-definition evidence. Do not interpret a §5 `UNMAPPED` value as a missing ID crosswalk, and do not promote it to `VERIFIED` merely because the ID matches.
 
 ## 3. Conceptual infrastructure family register
