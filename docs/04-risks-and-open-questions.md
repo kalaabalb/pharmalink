@@ -96,7 +96,7 @@ Do not lock the architecture or regulated workflows until:
 
 ## 9. Decision and evidence closure register
 
-This register consolidates cross-cutting decisions that must be closed before the corresponding architecture is locked or capability is enabled. It does not approve a product, legal, security, privacy, accounting, or technology decision. Use the status lifecycle and required decision-record fields in [Specification 03 §4.1](03-principles-and-decisions.md). An entry marked **Evidence pending** or **Deferred** remains unresolved even if a candidate option appears elsewhere in the specifications.
+This register consolidates cross-cutting decisions that must be closed before the corresponding architecture is locked or capability is enabled. It does not approve a product, legal, security, privacy, accounting, or technology decision. Use the decision status lifecycle and required decision-record fields in [Specification 03 §4.1](03-principles-and-decisions.md), and apply its specification-authority and conflict-resolution rules in [§4.2](03-principles-and-decisions.md). An entry marked **Evidence pending** or **Deferred** remains unresolved even if a candidate option appears elsewhere in the specifications.
 
 | ID | Decision area | Current status | Accountable approval role | Required evidence or review | Affected specifications | Safe interim rule / closure condition |
 |---|---|---|---|---|---|---|
