@@ -906,6 +906,74 @@ A design document, mock, generated fixture, or passing unit test in isolation ca
 
 This audit does not appoint owners, approve policy, close any DQ item, mark any lifecycle row mapped or verified, or authorize a domain-operational capability. It is a dependency map to guide the next evidence-gathering work.
 
+## 8.8 Identity and membership lifecycle consistency audit
+
+**Assessment date:** 2026-12-09  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Scope:** generic person identity, account state, organization membership, invitations, role-grant lifecycle, revocation and historical attribution. This is a documentation consistency audit, not an implementation or security test. Domain-operational permission catalogs remain outside this audit.
+
+### 8.8.1 Documents and contracts inspected
+
+- Specification 05 §§6, 8–10: account and membership lifecycle, acceptance criteria, and separation between platform membership and professional credentials.
+- Specification 20 §§2–4, 6–8, 11.2–11.3, 18–19: tenant identity, organization states, invitation/membership, role assignment, account closure, revocation, workspace authority and data-transfer boundaries.
+- Specification 10 §§4–5, 12, 17: authentication/session requirements, authorization, current membership enforcement and audit provenance.
+- Specification 22 §§16.1–16.7: global account closure, membership revocation, privacy requests and acceptance criteria.
+- Specification 28 §§19.4–20: restore-time revocation/privacy reconciliation and operational revocation assurance.
+- Specification 29 §§5.2.1–5.2.4: trusted request context and tenant/branch enforcement contracts.
+
+### 8.8.2 Consistency findings
+
+| ID | Finding | Evidence and consequence | Required resolution |
+|---|---|---|---|
+| IAM-A01 | Membership state vocabulary is not yet canonical across specifications. | Specification 05 lists invited, active, suspended, revoked and expired. Specification 20 adds accepted/pending activation and restricted. These may describe different lifecycle phases, but no single authoritative state dictionary or mapping is declared. | Publish one versioned membership state model with definitions, terminal/re-entry behavior, transition authority and cross-document mapping. |
+| IAM-A02 | Invitation and membership lifecycles are described together but their separate authoritative state machines are not fully normalized. | Specification 20 defines invitation expiry/revocation/supersession rules and separately lists membership states; acceptance is distinct from role assignment. The invitation terminal states and the atomic handoff from accepted invitation to pending/active membership are not consolidated in one transition table. | Separate invitation state from membership state; specify single-use consumption, expiry/revocation races, duplicate acceptance, wrong-identity acceptance and activation prerequisites. |
+| IAM-A03 | Account-level states and account-closure operations need a canonical identity lifecycle contract. | Specifications 05, 20 and 22 consistently distinguish global account closure from tenant membership revocation, and distinguish temporary security lock from permanent closure. They do not present one complete global identity state/transition table covering recovery, suspension, deactivation, closure and re-registration. | Define identity/account states and transition guards separately from membership; specify reversibility, recovery authority, duplicate-account handling and effects on credentials/devices. |
+| IAM-A04 | Revocation propagation is specified across many channels, but measurable objectives remain unapproved. | Specifications 05, 10, 20 and 28 require session/token, subscription, queued-work, worker, approval and support-grant invalidation. Specification 28 requires per-channel objectives, owners, alerts and evidence; DQ-010 remains Evidence pending and security objectives remain unresolved. | Approve channel-by-channel propagation objectives, authoritative version/epoch semantics, measurement sources, alert thresholds and containment behavior before claiming revocation effectiveness. |
+| IAM-A05 | Role/grant versioning and membership versioning need a shared concurrency contract. | Specification 20 §18 requires atomic advancement of relevant membership/grant/security version and durable invalidation intent; Specification 10 §17.1 requires the authorization decision and relevant membership/role version in audit provenance. The shared version ownership, monotonicity, commit ordering and stale-context rejection contract is not consolidated. | Define authoritative version owners and atomic transition boundary; test concurrent grant reduction/revocation against in-flight commits, workers, retries and approvals. |
+| IAM-A06 | Cross-tenant identity privacy is a required invariant but needs explicit end-to-end proof. | Specifications 20 and 22 prohibit disclosure of unrelated memberships during account closure; Specification 10 and 29 require tenant-scoped authorization. No inspected implementation exists to prove that recovery, support, account discovery, notifications and closure responses all preserve this boundary. | Add negative test cases for cross-tenant membership enumeration and notification leakage across account recovery, closure, support and audit paths. |
+| IAM-A07 | Historical actor attribution is consistently required, but physical identity-reference and retention treatment remains unresolved. | Specifications 05, 10, 20 and 22 require stable attribution without retaining active authentication or indiscriminately retaining personal fields. DQ-007, DQ-011, DQ-012 and DQ-013 remain open; the infrastructure registry reports no verified physical mappings. | Map identity references, audit references, pseudonymization boundaries, retention class, deletion/hold treatment and restore behavior before schema lock. |
+| IAM-A08 | Recovery and ownership succession are specified as requirements but lack appointed authorities and operational evidence. | Specification 20 requires owner recovery, disputed-ownership escalation and emergency access; Specification 28 requires runbooks and operational acceptance. DQ-010 and DQ-013 remain Evidence pending. | Name accountable authorities and independent reviewers; define evidence standards, escalation, time limits, post-event review and tested recovery scenarios. |
+
+### 8.8.3 Consolidated generic lifecycle model required
+
+The specifications should be reconciled into separate, linked state machines rather than a single overloaded “user status”:
+
+1. **Person identity/account:** authentication eligibility, temporary security lock, recovery, voluntary deactivation, permanent closure and any approved re-registration process.
+2. **Invitation:** created, delivered/pending, accepted, expired, revoked or superseded, with explicit terminal and retry semantics.
+3. **Organization membership:** pending activation, active, restricted, suspended, revoked or expired, with a defined distinction between restricted and suspended.
+4. **Role/permission grant:** proposed, active, time-limited, reduced/revoked or expired, with delegation authority and effective-time semantics.
+5. **Session/device credential:** issued, active, rotated, revoked or expired, bound to identity and current authorization versions.
+6. **Recovery/support grant:** requested, approved, active, expired/revoked and reviewed, separately scoped from ordinary membership.
+
+These are proposed lifecycle categories for reconciliation, not an approved schema or final state vocabulary. A transition in one state machine must affect another only through an explicit, auditable contract.
+
+### 8.8.4 Required transition and concurrency test inventory
+
+Before implementation evidence can be accepted, the generic test design must cover at minimum:
+
+- invitation acceptance by the intended identity, wrong identity, duplicate acceptance, expired/revoked invitation and concurrent acceptance;
+- role assignment by an actor with insufficient delegation authority, self-escalation, overlapping grants, expiry and revocation;
+- one person's memberships in multiple tenants, including revoking one membership while preserving unrelated memberships and sessions;
+- account security lock, recovery, voluntary deactivation and permanent closure as distinct operations;
+- membership/grant revocation racing with an in-flight request, transaction commit, pending approval, worker retry, scheduled job, subscription and offline command;
+- branch-scope removal without unintentionally revoking valid tenant-wide or other-branch grants;
+- support/emergency access with independent approval, exact scope, expiry, revocation and post-event review;
+- account closure and rights-request processing without exposing unrelated tenant memberships or erasing required historical attribution;
+- backup restoration followed by reconciliation of revocations and privacy changes made after the recovery point.
+
+Each eventual test result must be bound to the exact implementation, schema/policy version, environment, execution ID and independently reviewable evidence. This section records test requirements only; no tests were executed.
+
+### 8.8.5 Readiness disposition
+
+- **Documentation work may proceed:** canonical state dictionary, transition tables, authority mapping, event/audit contract reconciliation and synthetic negative-test design.
+- **Generic identity implementation:** not approved by this audit; DQ-002 and applicable scope/ownership prerequisites remain open.
+- **Membership/authorization data paths:** blocked pending DQ-004 and approved tenant enforcement; DQ-013 owner appointments remain outstanding.
+- **Revocation effectiveness claims:** blocked until measurable per-channel objectives and executable evidence exist; DQ-010 and DQ-015 remain open.
+- **Physical schema lock:** blocked; DQ-007, DQ-011, DQ-012 and the applicable schema-lock gates remain unresolved.
+- **Production account lifecycle:** blocked pending named operational ownership, recovery, privacy and release evidence.
+
+This audit closes no decision, appoints no owner, approves no state vocabulary, and authorizes no application or domain-operational implementation.
+
 ## 9. Current reconciliation result
 
 | Measure | Current result |
