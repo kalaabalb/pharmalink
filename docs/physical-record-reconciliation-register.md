@@ -1396,3 +1396,104 @@ Each result must record test ID, requirement and schema version, environment/bui
 - **Decision status:** this audit closes no DQ item and authorizes no application implementation, schema lock, tenant-data processing or production release.
 
 This section is a generic platform security-governance assessment only. It does not add or enable domain-operational capabilities.
+
+
+## 8.14 Account closure, privacy-rights execution and retained-attribution consistency audit
+
+**Assessment date:** 2026-12-10  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Sources compared:** Specification 10 §§9–10 and 17–18; Specification 20 §§18–19; Specification 22 §§9.1–9.2 and 16.1–16.10; Specification 26 recovery requirements referenced by Specification 22; Specification 29 account-closure command and recovery/privacy-control requirements; and register §§8.9–8.13.  
+**Scope:** Generic platform identity closure, tenant membership offboarding, privacy-rights case execution, retention and recovery consistency only. No domain-operational capability is defined or enabled.
+
+### 8.14.1 Executive finding
+
+The inspected documents make the essential separation correctly: account deactivation/closure, tenant membership revocation, organization offboarding, subscription termination, consent withdrawal, correction, restriction, deletion and anonymization are not interchangeable operations. Global identity closure removes authentication and resolves each active membership/grant; it does not automatically erase tenant-owned records or decide every controller's retention obligations. Conversely, retained records do not justify retaining active credentials or routine access.
+
+Specification 22 provides a comparatively detailed rights-request case lifecycle and per-system work-item model, including legal review, scoped holds, processor confirmation, evidence, backup expiry and anti-resurrection controls. Specifications 20 and 29 preserve historical attribution and distinguish workspace control/transfer from legal-entity or record-controller authority.
+
+No direct contradiction was identified in the inspected clauses. The remaining gap is orchestration and state binding: the canonical identity/membership state dictionary, account-closure request lifecycle, rights-request case lifecycle, per-system work-item lifecycle, tenant exit and subscription lifecycle, and recovery/privacy-control version are described in separate places but are not yet joined by one approved transition/evidence contract. This creates a risk that an implementation could mark an account closed while membership dispositions, external obligations or privacy work remain unresolved, or incorrectly treat a completed rights case as proof that the identity itself is closed.
+
+### 8.14.2 Cross-specification consistency matrix
+
+| Concern | Specification 20 | Specification 22 | Specification 29 / register | Finding |
+|---|---|---|---|---|
+| Global identity versus tenant membership | §18 requires scoped membership/grant revocation and preserves unrelated tenant memberships | §16.1 requires global authentication closure and explicit resolution of each membership/grant | Register §8.9 separates person-account and membership state machines | Aligned; no single closure orchestration state or completion manifest is approved |
+| Account closure versus deletion | §19 distinguishes workspace ownership transfer and legal-entity/operator changes | §§16.1–16.2 explicitly separate identity closure from data-rights scope | §4.9.2 and account-close command distinguish access revocation from record retention decisions | Aligned; account-close command's end-state semantics and linked case requirements need explicit binding |
+| Rights-request lifecycle | Membership/tenant lifecycle must not masquerade as deletion | §§16.8–16.10 define case states, per-system work items, evidence and control ordering | Register §8.9 records separate identity state machines | Detailed rights-case model exists; canonical identity dictionary does not include the case/work-item lifecycle, appropriately, but cross-links and completion dependencies remain unspecified |
+| Historical attribution | §18 preserves committed facts under original actor | §§16.1 and 16.4 preserve minimum lawful attribution and controlled corrections | §8.13 covers audit evidence integrity | Aligned; approved pseudonymization and stable-reference retention rules remain unapproved |
+| Legal holds and retention | No membership transition grants blanket retention authority | §§9.1–9.2 and 16.3 require scoped holds and schedule-based decisions | DQ-007/DQ-012 remain open | Aligned; no approved schedule, physical-copy map or named hold authority |
+| Processors, exports and copies | §19 limits workspace-owner authority over third-party records | §§16.5–16.9 distinguish external acknowledgement, verified completion, downloads and backup expiry | DQ-007 and DQ-008 remain open | Aligned; provider capability and customer-exit obligations lack verified evidence |
+| Restore and anti-resurrection | §18 requires revocation after restore | §16.5 and §16.9–16.10 require current privacy controls before restored data becomes available | Register §§8.12–8.13 identify recovery evidence gaps | Aligned in principle; no integrated restore/privacy/identity drill exists |
+| Case completion and account closure | Membership revocation does not close global identity | §16.8 defines Completed only when all required work items have verified terminal outcomes | Spec29 exposes an account-close request command but no inspected proof of end-to-end implementation | Distinct terminal outcomes are not yet bound by a common evidence contract |
+
+### 8.14.3 Lifecycle boundaries that must remain separate
+
+The implementation contract must preserve at least these independent aggregates and outcomes:
+
+1. **Person account:** authentication eligibility and global identity status. Closure must revoke credentials and stop authentication; it is not a deletion assertion.
+2. **Tenant membership and grants:** per-tenant/per-scope access status. Every active membership/grant receives an explicit disposition under its own authority; unrelated tenant relationships must not be exposed or implicitly terminated.
+3. **Account-closure request/orchestration:** the request, verification, global credential revocation, membership-resolution tracking, outstanding dependencies and final account status. This lifecycle is not yet canonically specified.
+4. **Privacy-rights case:** the authorized request, controller/processor analysis, legal review, scope, decision and requester-facing outcome.
+5. **Per-system work item:** one scoped action against a system/copy/processor, with independent execution, retries, evidence and verification.
+6. **Retention/hold decision:** record-class and purpose-specific preservation or expiry authority. A hold does not authorize unrelated access or processing.
+7. **Tenant/customer exit:** commercial and operational offboarding, export/access obligations and service termination. It must not be inferred from an individual person's account closure.
+8. **Audit and retained attribution:** minimum evidence needed to explain prior authorized actions, under its own lawful purpose, access boundary and retention schedule.
+
+A single boolean such as `deleted`, `closed` or `offboarded` cannot represent these distinct outcomes. A UI may present a concise summary, but the underlying case and work-item evidence must preserve partial completion, held/retained items, processor-pending items, backup-expiry milestones and unresolved exceptions.
+
+### 8.14.4 Required cross-lifecycle contract
+
+Before schema lock, approve a versioned contract that specifies:
+
+- **Request authority and verification:** who may request global account closure, tenant membership removal, workspace/customer exit or a privacy right; proportionate identity/authority verification; delegated and disputed requests; and which authority can approve each action.
+- **Closure orchestration:** the exact sequence and durable milestones for authentication shutdown, session/device/recovery credential revocation, API credential treatment, membership/grant dispositions, pending invitations, support access, exports and outstanding asynchronous work. Define which steps are immediate, retryable, independently verified or allowed to remain as a disclosed exception.
+- **Terminal-state semantics:** distinguish account closure requested/in progress/blocked/closed from rights-case completed/partially completed/refused/withdrawn and from per-system work-item outcomes. Specify whether and when an account can be closed while a lawful retention or processor work item remains open, without implying erasure.
+- **Cross-case linkage:** stable non-sensitive references between closure request, rights case, membership transition, privacy-control version, audit events and per-system work items. Do not use one case ID as a substitute for the identity or tenant aggregate ID.
+- **Concurrent authority and retention changes:** deterministic handling of closure racing with account recovery, new membership changes, role changes, legal holds, correction, deletion, subscription exit, and workspace ownership transfer. Revalidate authority and privacy-control versions at each commit/irreversible boundary.
+- **Historical attribution:** define the minimum stable actor reference retained after closure, when pseudonymization/unlinking is lawful, how re-identification risk is assessed, and how audit integrity is preserved without retaining unnecessary identity data.
+- **External and off-platform copies:** distinguish instruction sent, processor acknowledged, processor completed, independently verified, recipient copy outside platform control, and backup expired. A missing response is not completion and must not cause an unsafe duplicate destructive instruction.
+- **Restore ordering:** before restored services, exports, search, caches, workers or integrations become available, reconcile the newest account revocation, membership/grant, privacy-control, hold, retention and processor state. Restoring an old snapshot must not reactivate access or resurrect data.
+- **Customer exit and ownership transfer:** define separate commercial policy, notice, export and dispute obligations. A workspace owner or subscription payer cannot automatically authorize disclosure or deletion of all tenant/third-party records; disputed authority must preserve existing boundaries.
+- **Evidence and independent review:** identify the accountable controller/privacy owner, identity owner, tenant owner, operations executor and independent verifier; bind every completion claim to exact systems, record classes, copies, versions, attempts and verification evidence.
+
+### 8.14.5 Required verification scenarios
+
+Create stable test IDs and execute against the selected implementation and production-equivalent roles:
+
+- global account closure disables authentication and revokes sessions/devices/recovery credentials while recording each membership/grant disposition independently;
+- closure of one global identity does not reveal other tenant memberships to a tenant administrator or remove unrelated tenant records;
+- tenant membership revocation does not close the global identity or initiate a global deletion case;
+- account closure may reach its explicitly defined closed state while lawful retained records or a separately tracked processor/backup work item remain, without reporting that all personal data has been erased;
+- a rights case cannot be marked Completed while any required work item is queued, held without a final disposition, awaiting processor confirmation, failed or unverifiable;
+- a completed rights case does not silently close or reactivate the person account; later discovered scope uses a linked correction/new case;
+- account recovery or reactivation cannot silently override a completed closure, revoked credentials or newer privacy-control state;
+- a legal hold racing with a queued deletion pauses only the affected destructive work item and does not restore already deleted content;
+- a concurrent write/import or stale projection cannot reintroduce data after a newer privacy-control version commits;
+- a lost processor response is reconciled using the original instruction identity before retry; acknowledgement alone is not treated as verified deletion;
+- backup restore applies the latest identity revocation, membership, retention, hold and privacy-control state before access or processing resumes;
+- tenant/customer exit and workspace ownership transfer do not automatically close individual accounts, disclose all tenant records, or cascade deletion across shared identities;
+- retained audit attribution remains minimally sufficient and cannot be used as a route to restore routine account access or expose unrelated identity data;
+- each final status, partial outcome, exception, hold release and reviewer decision is auditable and independently verifiable.
+
+Evidence must include case and work-item IDs, policy/schedule/control versions, exact system/copy scope, command and idempotency identities, build/schema/recovery version, execution results, processor evidence where applicable, and independent review. Simulated state transitions or documentation references alone do not establish operational completion.
+
+### 8.14.6 Evidence gaps and readiness disposition
+
+| Area | Current evidence | Disposition |
+|---|---|---|
+| Conceptual separation | Specifications 20 and 22 distinguish identity, membership, rights, retention and tenant exit | Requirements substantially aligned |
+| Canonical account-closure orchestration | Account and membership state dictionaries exist; no approved closure request/orchestration state machine or end-to-end completion contract | NOT ASSESSED |
+| Rights-case/work-item lifecycle | Specification 22 §16.8 defines separate case and work-item states and completion rules | Documented; not implemented or executed |
+| Retention and legal holds | Specification 22 §§9 and 16.3 define required decision fields; no approved schedules/appointments | DQ-007/DQ-012 remain Evidence pending |
+| Processor and external copies | Specification 22 §16.9 defines evidence distinctions; no provider-specific capability evidence | NOT ASSESSED; DQ-007 remains open |
+| Customer exit and transfer authority | Specification 20 §19 defines authority boundaries; commercial exit policy not approved | DQ-008 remains Evidence pending |
+| Recovery/anti-resurrection | Specification 22 §16.10 defines control ordering; no integrated restore drill | DQ-014 remains Evidence pending |
+| Ownership and independent verification | Function candidates exist; named appointments not evidenced | DQ-013 remains Evidence pending |
+| Runtime acceptance evidence | No implementation, migrations, executable test suite or independent execution artifacts inspected | DQ-015 remains Evidence pending |
+
+- **Consistency outcome:** no direct contradiction found in the inspected clauses; lifecycle integration and closure completion semantics remain incomplete.
+- **Documentation outcome:** this section records the separate state boundaries, orchestration decisions, race conditions, verification scenarios and evidence gaps.
+- **Runtime outcome:** no account closure, rights request, deletion, processor, backup expiry, restore or reactivation behavior was executed or verified.
+- **Decision status:** this audit closes no DQ item and authorizes no application implementation, schema lock, personal-data processing or production release.
+
+This is a generic platform privacy and identity-governance assessment only. It does not add or enable domain-operational capabilities.
