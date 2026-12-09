@@ -1820,7 +1820,7 @@ The documentation set is substantial and has accumulated focused cross-document 
 - Named accountable appointments and independent verifiers remain un evidenced in the repository review; DQ-013 remains Evidence pending.
 - The first-release scope, architecture/technology baseline, tenant-isolation enforcement strategy, data-location posture, retention schedule, measurable service/recovery objectives and operational coverage do not have the approvals/evidence needed to close their respective gates.
 
-The previously used **95% documentation-maturity estimate is retained only as a provisional project-tracking estimate**. It is not a measured score, weighted audit result, approval percentage or readiness claim. It must not be rounded up to 100%. Overall project progress remains separately tracked at 15%; document review does not count as implemented product functionality.
+**Documentation maturity: NOT SCORED.** The previously used 95% figure is withdrawn because no approved scoring rubric, weighted evidence model or reproducible calculation supports it. Overall project progress is also **NOT SCORED**; the former 15% figure is withdrawn for the same reason. Document review does not count as implemented product functionality.
 
 ### 8.18.2 Maturity dimensions
 
@@ -1871,7 +1871,7 @@ No status is changed by this assessment. In particular, a completed documentatio
 
 The documentation phase has produced a substantial reviewable draft, not a finished approved specification. The correct next step is not to start implementation or inflate the maturity indicator. It is to obtain explicit owner decisions and qualified evidence for the open gates, then revise only the affected authoritative specifications and acceptance records.
 
-The 95% figure remains a provisional tracking estimate only. **100% maturity is not declared.** Overall project progress remains 15%. No DQ item is closed, no specification is promoted to Approved, and no implementation, schema-lock or production-release authority is granted by this assessment.
+**Maturity and overall project progress are NOT SCORED.** The former 95% and 15% figures are withdrawn because no approved, reproducible scoring method supports them. No DQ item is closed, no specification is promoted to Approved, and no implementation, schema-lock or production-release authority is granted by this assessment.
 
 This conclusion is limited to the repository and documents inspected on `main`. It does not establish whether work exists elsewhere, and it does not certify domain-specific operational specifications or legal compliance.
 
@@ -2112,7 +2112,7 @@ The following records were compared on the inspected `main` revision: Specificat
 | DQ-014 recovery | The recovery crosswalk is an evidence framework; lifecycle rows remain unassessed and no restore exercise is evidenced. |
 | DQ-015 acceptance | Traceability references and proposed tests are not execution results; no passing execution evidence is recorded. |
 | Specification status | The index lists all 30 numbered specifications as Draft. |
-| Readiness estimates | The 95% documentation figure remains provisional; overall project progress remains 15%; neither is an approval or measured completion score. |
+| Readiness reporting | Documentation maturity and overall project progress are NOT SCORED; prior 95% and 15% estimates are withdrawn because no approved reproducible scoring method exists. |
 | Gate language | Schema lock, production data processing, privileged access and production release remain blocked pending their applicable evidence and approvals. |
 
 No conflicting DQ status or count was found in the reviewed summary records. This is a bounded cross-reference check, not a full content certification of all 30 specifications.
@@ -2140,3 +2140,7 @@ The audit did not inspect external appointment records, legal opinions, provider
 - Specification documents promoted to Approved: **0**.
 
 All prior DQ statuses and readiness restrictions remain unchanged. Continue only bounded documentation and evidence preparation; do not infer technical, legal, organizational or production approval from this audit.
+
+### 8.22.5 Correction to progress reporting
+
+The earlier 95% documentation-maturity and 15% overall-progress figures are withdrawn. Neither was produced by an approved rubric or reproducible calculation, and repeating them created a misleading impression of measured completion. Current reporting uses evidence-based counts and gate states instead: 30 numbered specifications are Draft; 12 DQ items are Evidence pending; 3 are Deferred; and no DQ item is closed. These counts describe repository status, not a percentage. Do not substitute a new percentage until an explicit scoring rubric, weights, evidence requirements and calculation method are approved.
