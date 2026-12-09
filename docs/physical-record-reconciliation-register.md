@@ -1497,3 +1497,99 @@ Evidence must include case and work-item IDs, policy/schedule/control versions, 
 - **Decision status:** this audit closes no DQ item and authorizes no application implementation, schema lock, personal-data processing or production release.
 
 This is a generic platform privacy and identity-governance assessment only. It does not add or enable domain-operational capabilities.
+
+
+## 8.15 Environment and workload identity consistency audit
+
+**Assessment date:** 2026-12-10  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Sources compared:** Specification 10 §7 and §8; Specification 18's human role and privileged-access boundaries; Specification 28 §§2–6, 10–12 and 24.1–24.5; Specification 29 §§10.1–10.3 and 11; register §§2.1–2.2 and 3 (CRF-SVC-001 / CRF-KEY-001).  
+**Scope:** Generic platform service principals, environment separation, credential/trust-material lifecycle, deployment identity, emergency access and evidence ownership. No domain-operational capability is defined or enabled.
+
+### 8.15.1 Executive finding
+
+The inspected documents are substantially aligned. They distinguish human sessions from non-human workload identities; require distinct identities across production, staging, development, CI/CD, migrations, workers, scheduled jobs and provider adapters; prefer short-lived scoped federation; separate runtime from migration and break-glass authority; require attributable secret operations; and make rotation, emergency revocation, redaction and recovery checks production gates.
+
+Specification 28 §24 is the most complete operational contract. Specifications 10 and 29 correctly point to it rather than duplicating a second credential lifecycle. The reconciliation register separately identifies CRF-SVC-001 for service identity/credential references and CRF-KEY-001 for cryptographic trust material, with LIF-TBD-028 and LIF-TBD-029 respectively.
+
+No direct contradiction was identified in the inspected generic clauses. However, the requirements are not yet an approved, implementable identity inventory or deployment trust design. Several important boundaries remain underspecified or lack evidence: exact principal-to-workload mapping, CI build versus deployment authority, artifact provenance/signing trust, emergency-access activation and expiry semantics, federation issuer/audience/subject constraints, and recovery of trust anchors independently from application configuration. No named owners, selected providers, physical mappings or operational drills were evidenced.
+
+### 8.15.2 Cross-specification consistency matrix
+
+| Concern | Existing requirement | Finding |
+|---|---|---|
+| Human versus workload identity | Spec10 §7; Spec28 §§24.1–24.2 | Aligned: machine principals are not interactive human accounts; worker identity does not inherit the initiating person's permissions. |
+| Environment separation | Spec10 §7; Spec29 §§10.1 and 10.3; Spec28 §24 | Aligned: separate databases, credentials, provider accounts and callback endpoints; production identity must not be reused below production. |
+| Service inventory and accountability | Spec28 §§2–3 and 24.1; CRF-SVC-001 | Aligned in concept; exact deployed principal inventory, immutable provider IDs, accepted named owners and last-use evidence are absent. |
+| Least privilege and credential form | Spec29 §11; Spec28 §24.2 | Aligned: short-lived federation/scoped tokens preferred; runtime, migration, backup, restore and break-glass privileges separated. Actual provider support and effective grants are not assessed. |
+| Rotation and compromise | Spec10 §7; Spec28 §24.3–24.5 | Aligned: planned replacement, consumer verification, old-credential rejection and emergency containment are required. No drill evidence exists. |
+| CI/CD and release authority | Spec29 §10.2; Spec28 §10 | Partially specified: immutable artifacts and deployment attribution are required, but build identity, artifact-signing authority, deployment approval identity and production-environment protection are not joined in one trust chain. |
+| Keys, certificates and issuer trust | CRF-KEY-001; Spec28 §24.4 | Separate record family is correct; issuer trust, key custody, rotation dependencies and independent recovery trust-anchor restoration have no verified physical mapping or appointed custodian. |
+| Emergency access | Spec28 §24.3; CRF-BRK-001 and transition matrix | Conceptual controls exist, but activation authority, independent approval/notification, maximum grant duration, scope ceiling, automatic expiry and post-use review are not bound to one approved runbook. |
+| Restore and failover | Spec28 §24.4; Spec29 §§10.1 and 10.3 | Aligned in principle: identity and trust must be re-established before workers/provider dispatch resume. No recovery drill proves the ordering or anti-reuse behavior. |
+| Accountability and verification | Register §§2.1–2.2 | Not closed: named service owners, approvers, transition authorities and independent verifiers remain pending. |
+
+### 8.15.3 Controls that must remain distinct
+
+1. **Human identity:** individual account, session, device and delegated-access state. A human must not authenticate interactively using a workload credential.
+2. **Workload principal:** immutable principal identity, owning service, environment, permitted actions/resources, tenant scope where applicable, and network boundary. A process name or secret reference alone is not an identity.
+3. **Credential instance:** token, certificate or static credential reference, issuer, validity, audience/scope, storage reference, consumers, rotation and revocation state. Do not store secret/private-key material in the register.
+4. **Cryptographic trust material:** signing/encryption keys, certificates, issuer trust and recovery trust anchors, with custody, purpose, validity, rotation and compromise lineage separate from workload credential inventory.
+5. **Build identity:** authority to read source and dependencies, produce an immutable artifact and attest its provenance. It must not implicitly receive production deployment or runtime privileges.
+6. **Deployment identity:** narrowly scoped authority to deploy an approved artifact to a named environment. Production deployment approval and execution must be attributable and independently reviewable.
+7. **Runtime identity:** authority available to the deployed service only for its required resources. It must not inherit build, deployment, migration, backup or cloud-administrator privileges.
+8. **Migration/recovery/emergency identity:** separately provisioned, bounded, time-limited where feasible, and unavailable to ordinary application runtime. Restore must not copy production credentials wholesale into a recovery environment.
+
+### 8.15.4 Required decisions and evidence before production approval
+
+- **Principal inventory:** enumerate every deployed API, worker, scheduled task, integration adapter, CI job, deployment agent, migration process, backup/restore process, observability agent and emergency operator principal. Bind each to immutable provider/principal ID, exact service, environment, owner, scope, network boundary, credential reference, consumers, dependencies and retirement evidence.
+- **Federation trust:** for each federated identity, approve issuer, audience, subject/repository/environment constraints, token lifetime, claim mapping, replay protection and failure behavior. A valid token signature alone does not prove that the intended workload or environment requested it.
+- **Build-to-deploy chain:** bind reviewed source commit, dependency inputs, build identity, artifact digest/provenance, approval record and deployment identity. A build job must not be able to self-authorize an unreviewed production deployment merely because it can publish an artifact.
+- **Credential lifecycle:** define issue, activation, use, expiry, planned rotation, emergency revocation, consumer discovery, derived-token/session invalidation, retirement and evidence retention. Specify what happens when a consumer is unknown or cannot be rotated.
+- **Scope integrity:** replacement credentials inherit only the approved prior scope. Any change to environment, tenant/resource scope, audience, action or privilege is a separately reviewed policy change.
+- **Emergency access:** specify activation trigger, requester, independent approver or documented emergency exception, permitted target/actions, maximum duration, notification, automatic expiry/revocation, session fencing and independent post-use review. Emergency access must not become a standing shared administrator account.
+- **Trust-material recovery:** define separate custody and recovery for keys, certificates, issuer trust and trust anchors; prove that a restored environment rejects expired, revoked, lower-environment and superseded material.
+- **Secret redaction:** test redaction before persistence across application logs, CI output, traces, crash reports, metrics, callback diagnostics, support bundles and backups. Dashboard masking alone is insufficient.
+- **Named accountability:** appoint the human owner for every service principal and trust-material family, the security approver, operational executor and independent verifier. Record conflict/recusal and backup coverage.
+- **Physical and runtime evidence:** reconcile CRF-SVC-001 and CRF-KEY-001 to actual identity-provider, secret-manager, certificate/key, CI/CD and deployment configurations; verify effective permissions and consumer lists, not only declared configuration.
+
+### 8.15.5 Required verification scenarios
+
+Assign stable test IDs and execute against the selected identity provider, deployment system and production-equivalent configuration:
+
+- production workload credentials are rejected in staging, development and CI, and lower-environment credentials are rejected in production;
+- one workload cannot authenticate as another workload or exceed its registered resource/action/audience scope;
+- a worker cannot inherit a human actor's authorization, and a human cannot use a machine principal for interactive login;
+- build authority cannot independently grant itself production deployment authority or alter an approved artifact after provenance verification;
+- deployment records bind the exact reviewed commit, artifact digest, environment, configuration version and deployment principal;
+- planned rotation verifies every registered consumer on the replacement and proves rejection of the old credential; an unknown consumer is detected and blocks closure;
+- emergency revocation fences active and derived credentials and prevents queued work from crossing its next authorization boundary with stale authority;
+- a scope-expanding replacement is rejected unless separately approved and recorded;
+- secret-manager or federation outage does not trigger fallback to hard-coded, default, stale or lower-environment credentials;
+- representative synthetic secrets are absent from persisted logs, traces, metrics, build output, crash reports and support exports;
+- restore/failover cannot resume privileged workers or provider dispatch before environment identity, issuer trust, certificate validity and current revocation state are reconciled;
+- emergency access expires automatically, is attributable, and creates independently reviewable post-use evidence;
+- ownerless, unused, expired, over-scoped, duplicate and unknown principals are detected and receive tracked dispositions.
+
+Each result must bind test ID, requirement/version, provider and policy configuration version, environment/build digest, execution ID, principal and scope (without secret material), outcome, trace/artifact reference and independent verifier. Mock-only checks do not establish effective provider, CI/CD, secret-manager or cloud permissions.
+
+### 8.15.6 Evidence gaps and readiness disposition
+
+| Area | Current evidence | Disposition |
+|---|---|---|
+| Cross-specification requirements | Specs 10, 28 and 29 contain aligned generic controls | Documentation comparison complete; approval pending |
+| Service-principal physical inventory | CRF-SVC-001 exists as a conceptual family; no deployed principal/configuration inventory inspected | UNMAPPED |
+| Key and issuer-trust inventory | CRF-KEY-001 exists separately; no physical custody/rotation/recovery evidence inspected | UNMAPPED |
+| Environment isolation | Requirements exist; no environment/provider configuration or adversarial test evidence inspected | NOT ASSESSED |
+| CI/build/deploy provenance | Immutable artifacts and deployment attribution are required; end-to-end trust chain not approved or tested | NOT ASSESSED |
+| Rotation and emergency revocation | Detailed runbook and acceptance criteria exist in Spec28 §24; no executed drill evidence inspected | DQ-015 remains Evidence pending |
+| Emergency-access governance | Break-glass family and role candidates exist; activation policy and named appointments are not evidenced | DQ-013 remains Evidence pending |
+| Ownership and independent verification | Register appointment dimensions remain pending | DQ-013 remains Evidence pending |
+| Recovery/failover | Ordering requirements exist; no trust-material recovery drill inspected | DQ-014 remains Evidence pending |
+
+- **Consistency outcome:** no direct contradiction found in the inspected generic clauses; the main gaps concern implementable trust-chain semantics, named ownership and physical/runtime evidence.
+- **Documentation outcome:** this section records cross-specification alignment, separate identity boundaries, missing decisions, acceptance scenarios and evidence gaps.
+- **Runtime outcome:** no provider configuration, secret store, credential, key, certificate, CI/CD pipeline, deployment permission, rotation, revocation or recovery behavior was executed or verified.
+- **Decision status:** this audit closes no DQ item and authorizes no application implementation, schema lock, production credential issuance, privileged access or production release.
+
+This is a generic platform security-governance assessment only. It does not add or enable domain-operational capabilities.
