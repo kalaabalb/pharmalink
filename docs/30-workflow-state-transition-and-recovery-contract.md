@@ -21,7 +21,7 @@ Where this document conflicts with a module's business rule, the owning module's
 
 **State vocabulary rule:** names such as Draft, Pending approval, Active, and Closed are domain states, not UI labels. Persist stable machine identifiers; localize labels separately. Do not reuse the same state identifier for different aggregates.
 
-## 2. Universal transition contract
+## 2. Universal transition contract — WFC-001
 
 Every authoritative state transition must be a server-side command with the following attributes:
 
@@ -57,7 +57,7 @@ Every authoritative state transition must be a server-side command with the foll
 - Granting a permission or professional credential because a user has a particular job title.
 - Treating establishment evidence, individual professional credentials, account identity, and platform entitlement as interchangeable.
 
-### 2.3 Command idempotency identity, payload binding, and result recovery
+### 2.3 Command idempotency identity, payload binding, and result recovery — WFC-002
 
 Idempotency is an enforced database/API contract, not merely a client convention or a test label.
 
@@ -74,7 +74,7 @@ Idempotency is an enforced database/API contract, not merely a client convention
 
 Required tests include concurrent same-key/same-payload requests, same key with different payload, key collision across command namespaces, tenant/principal scope isolation, retry while original is processing, outcome retrieval after response loss, retention/archival boundaries, and provider ambiguity after dispatch.
 
-### 2.4 Durable-record lifecycle, dependencies, and deletion
+### 2.4 Durable-record lifecycle, dependencies, and deletion — WFC-003
 
 The transition register below is not a complete lifecycle inventory by itself. Each authoritative aggregate and independently retained child record must be represented in the lifecycle registry required by Specification 29 §5.6.3. The owning module defines the domain-specific state machine; the registry must connect that state machine to physical records, dependencies, retention, deletion, archive, tenant closure, migration, and restore behavior.
 
@@ -326,7 +326,7 @@ Specification 14 §9.2 defines the sale-domain policy. This shared contract make
 Required concurrency/recovery evidence includes two requests racing for the final eligible return quantity; two refunds racing for the remaining captured amount; split-tender allocation contention; timeout after reservation commit; timeout after provider execution; provider refund success with internal response loss; refund reversal/chargeback after recovery; partial void with one child operation unknown; and replay of all resulting outbox/inbox events. Every case must prove no duplicate stock or monetary compensation and a recoverable durable outcome.
 
 
-## 5. API, permission, event, and audit traceability
+## 5. API, permission, event, and audit traceability — WFC-004
 
 Specification 29 defines the API operation inventory. Before an operation is implemented, its contract must additionally identify:
 
@@ -367,6 +367,24 @@ Coverage is measured by requirement IDs and versions, not by the number of tests
 
 When a requirement changes, the traceability review must identify affected workflows, permissions, data ownership, APIs, events, physical records, migration/recovery behavior, documentation and tests. Preserve prior versions and results; do not rewrite historical test outcomes as if they verified the new requirement.
 
+### 5.0.2 Cross-cutting workflow requirement register
+
+The identifiers in this subsection apply only to the shared workflow, command, audit, event, authorization, and recovery controls in this specification. They are distinct from the operation IDs defined in Specification 29 and do not create, approve, or activate any domain-specific capability.
+
+| Requirement ID | Normative scope | Specification 29 linkage | Accountable owner | Implementing owner | Verification and evidence status |
+|---|---|---|---|---|---|
+| WFC-001 | §2: every authoritative transition is a guarded server-side command with scope, permission, concurrency, atomicity, audit, durable result, and defined failure behavior | §4.9 API conventions; §5.7 database constraints and concurrency | Architecture/product owner — appointment pending | Owning service/module engineering owner — assignment pending | Negative and concurrency tests required; stable test IDs and execution evidence not assigned; not verified |
+| WFC-002 | §2.3: idempotency identity, payload binding, concurrent retry handling, durable outcome retrieval, and retention | §5.7 idempotency constraints; §6 transactional outbox | Architecture/data owner — appointment pending | API and persistence owners — assignment pending | Same-key, conflicting-payload, concurrent-retry, timeout-after-commit, and retention tests required; stable test IDs and execution evidence not assigned; not verified |
+| WFC-003 | §2.4: durable-record lifecycle, dependency, correction, retention, deletion, and restore invariants | §5.6.2–§5.6.5 physical/lifecycle registries; §5.8 schema-lock gate | Data/privacy owner — appointment pending | Data-owning module owners — assignment pending | Lifecycle registry and dependency/recovery negative tests required; stable test IDs and execution evidence not assigned; not verified |
+| WFC-004 | §5 and §5.0.1: operation-level contracts must link to source requirements, ownership, acceptance criteria, tests, and current evidence | §4.9 API inventory; §5.0.1 of this specification | Product/architecture governance owner — appointment pending | Each operation's owning module — assignment pending | Bidirectional requirement-to-operation coverage review required; stable reconciliation/test IDs and execution evidence not assigned; not verified |
+| WFC-005 | §5.2: audit provenance, actor/scope attribution, atomic success evidence, and recovery integrity | §17 audit persistence, integrity, and provenance | Security/audit owner — appointment pending | Platform persistence and owning service owners — assignment pending | Atomicity, provenance, integrity-gap, and recovery tests required; stable test IDs and execution evidence not assigned; not verified |
+| WFC-006 | §5.3: stable event identity, aggregate version, causal ordering, replay, and consumer deduplication | §18 event identity, ordering, delivery, and replay | Event-platform owner — appointment pending | Producer and consumer service owners — assignment pending | Duplicate, gap, replay, ordering, and side-effect atomicity tests required; stable test IDs and execution evidence not assigned; not verified |
+| WFC-007 | §6: failure, timeout, unknown outcome, retry, reconciliation, and restore behavior | §5.4 projection/rebuild; §6 outbox/realtime; §10 deployment; §12 testing | Reliability/operations owner — appointment pending | Platform operations and owning service owners — assignment pending | Failure-injection and recovery exercises required; stable test IDs, environment/build digest, and execution evidence not assigned; not verified |
+
+**Identifier boundary:** WFC-001 through WFC-007 identify shared requirements only. Specification 29 operation identifiers remain authoritative for individual API operations. Specification 11 NFR identifiers and Specification 12 PDC identifiers remain authoritative for their respective cross-cutting requirements. No identifier in this table substitutes for a domain requirement, an approved decision, a named owner appointment, or a recorded verification result.
+
+**Closure rule:** these rows remain unverified until owners are appointed, exact applicability and acceptance criteria are recorded, stable test-case IDs are assigned, and results are tied to a specific build and environment with evidence artifacts and a verifier. A linked section, proposed test, or documentation commit alone is not a passing result.
+
 ### 5.1 Event names are not state transitions
 
 Events describe committed facts, not requested intentions. For example:
@@ -378,7 +396,7 @@ Events describe committed facts, not requested intentions. For example:
 
 Commands such as “approve”, “receive”, and “confirm” are not events. Rejected commands may produce security/audit records, but must not publish a success domain event.
 
-### 5.2 Audit provenance through transition and recovery
+### 5.2 Audit provenance through transition and recovery — WFC-005
 
 The audit row in the traceability matrix is governed by Specification 10 §17 and implemented under Specification 29 §17; Specification 24 §15 makes it mandatory across module boundaries. For every transition, the implementation must preserve typed actor identity, tenant/branch and target scope, authorization decision/policy version, command and idempotency identity, aggregate version before/after, reason/evidence references, recorded and effective/source times, correlation/causation chain, and resulting audit/domain-event/outbox references. Where a field is not applicable, the event contract states why.
 
@@ -388,7 +406,7 @@ Unknown outcomes are resolved through the original command identity and stored r
 
 Recovery readiness must verify audit sequence/integrity evidence, required source-to-audit and source-to-outbox links, actor/scope attribution, legal holds and privacy restrictions, and absence of duplicate outcomes before events or workers resume. Any unexplained gap, broken causal link, or integrity-checkpoint failure is a recovery exception; do not fabricate missing history or silently waive the affected workflow's evidence requirement.
 
-### 5.3 Event identity and causal ordering at workflow boundaries
+### 5.3 Event identity and causal ordering at workflow boundaries — WFC-006
 
 Every event emitted by a transition must reference the exact committed source transition and carry a stable event ID, producer, tenant/branch scope, aggregate identity/version, event ordinal where needed, schema version, correlation/causation chain and recovery epoch. Event IDs and aggregate sequence positions are committed atomically with the authoritative transition and outbox intent. A payload hash is an integrity check, not a substitute for stable identity.
 
@@ -452,7 +470,7 @@ A restore or replay must first recover the independent privacy-control checkpoin
 
 The implementation traceability matrix must link these tests to Specification 22 §16.10, Specification 26's post-restore control-evidence tests, and Specification 29 §5.4.1. Each enabled delayed workflow must identify its control lookup, serialization boundary, stale-version outcome, recovery fence, and evidence record; a generic background-job test is not sufficient.
 
-## 6. Failure, timeout, and recovery contract
+## 6. Failure, timeout, and recovery contract — WFC-007
 
 | Failure point | Required behavior |
 |---|---|
