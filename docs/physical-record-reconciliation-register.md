@@ -1874,3 +1874,119 @@ The documentation phase has produced a substantial reviewable draft, not a finis
 The 95% figure remains a provisional tracking estimate only. **100% maturity is not declared.** Overall project progress remains 15%. No DQ item is closed, no specification is promoted to Approved, and no implementation, schema-lock or production-release authority is granted by this assessment.
 
 This conclusion is limited to the repository and documents inspected on `main`. It does not establish whether work exists elsewhere, and it does not certify domain-specific operational specifications or legal compliance.
+
+
+## 8.20 Generic platform owner appointment and responsibility register
+
+**Review date:** 2026-12-10  
+**Status:** Proposed appointment framework; no person or organization has been appointed by this section.  
+**Scope:** Generic SaaS platform governance and shared infrastructure only. This section does not assign ownership for tenant business operations, regulated workflows, professional decisions, or domain-specific records.
+
+### 8.20.1 Purpose and appointment boundary
+
+Sections 2.1–2.2 and 8.19 identify functional destinations and owner-decision packets. This section converts those destinations into a controlled appointment register: it states which accountable functions must exist, the authority each function may exercise, the independence constraints, and the evidence required before an appointment is treated as accepted.
+
+A role definition is not an appointment. A person’s authorship of repository commits, possession of an account, job title, technical contribution, or participation in a discussion does not establish acceptance, competence, delegated authority, or independence. No individual is appointed by this document. The organization with authority to operate the platform must make and record each appointment explicitly.
+
+Use one appointment record per person-role-scope assignment. A person may hold more than one role only where the combination is expressly permitted by the separation rules below and supported by a documented conflict/risk assessment. Do not use a generic team mailbox or shared account as the accountable person.
+
+### 8.20.2 Required generic platform functions
+
+| Role ID | Required function | Purpose and bounded scope | May propose / decide / execute / verify | Prohibited authority or combination |
+|---|---|---|---|---|
+| GOV-01 | Product decision owner | Owns platform-level product priorities, approved scope boundaries, customer outcome trade-offs and decision records | Propose scope/options; approve only the product decisions formally delegated to this role; request implementation; verify that product evidence is considered | Cannot approve legal/privacy/security conclusions solely by product authority; cannot unilaterally waive technical release gates |
+| GOV-02 | Technical architecture owner | Owns platform architecture proposals, technology evaluation, interface boundaries and architecture decision records | Propose and document architecture; approve bounded architecture decisions if formally delegated; review implementation conformance | Cannot self-certify independent security, privacy, recovery or production acceptance evidence |
+| GOV-03 | Security owner | Owns platform security policy, threat/risk treatment, security exception recommendations and security review coordination | Propose security controls; approve only delegated security-policy decisions; require containment or recommend disabling affected platform capability; review security evidence | Cannot independently verify controls that this role designed, configured or operated where independent verification is required; cannot grant itself privileged access |
+| GOV-04 | Privacy and data-governance owner | Owns platform-level data-purpose inventory, privacy-control coordination, data-subject process governance and retention decision preparation | Propose data governance and retention decisions; approve only delegated internal privacy controls; coordinate qualified legal review; verify that evidence and processor/copy inventories are complete | Cannot substitute internal approval for legal advice, competent-authority approval or a data subject’s rights; cannot self-approve a high-impact privacy exception |
+| GOV-05 | Service operations owner | Owns service health, operational runbooks, incident coordination, support coverage and customer communications for the SaaS platform | Propose service objectives and operational procedures; execute approved operational changes; coordinate incident response; report service evidence | Cannot approve its own recovery success or independently close incidents where independent review is required |
+| GOV-06 | Database and recovery owner | Owns generic platform persistence operations, backup/restore procedures, recovery dependencies and database change execution | Propose data-platform controls; execute authorized migrations/backups/restores; maintain recovery evidence; request recovery acceptance | Cannot independently verify a restore or approve its own production data migration; cannot hold unrestricted runtime and recovery authority in one credential |
+| GOV-07 | Quality and acceptance owner | Owns requirement-to-test traceability, test strategy, release evidence collation and acceptance reporting | Propose acceptance criteria; coordinate test execution; reject incomplete evidence; verify traceability completeness | Cannot mark tests passed without execution artifacts; cannot independently verify a test suite it authored or executed where independence is required |
+| GOV-08 | Independent security verifier | Independently assesses defined security controls and their evidence for a specified version/environment | Inspect evidence; execute or witness independent tests; report findings and limitations; recommend pass/fail | Must not be the sole author, implementer, or operator of the control being independently verified; has no authority to silently waive findings |
+| GOV-09 | Independent recovery verifier | Independently reviews or witnesses restore/recovery exercises and validates the stated recovery evidence | Inspect recovery plan and artifacts; witness representative exercises; verify integrity and dependency checks; report residual risks | Must not be the restore operator or sole author of the recovery procedure for the same exercise; cannot approve a recovery objective on behalf of the accountable business owner |
+| GOV-10 | Qualified legal/privacy specialist reviewer | Provides jurisdiction-specific legal/privacy advice when the data, processing, contracts, transfers or regulatory questions require it | Advise on applicable obligations and evidence; identify uncertainty and conditions; issue a bounded written review within competence | Advice is not platform product approval, technical implementation, or competent-authority authorization; do not represent an unqualified internal role as qualified counsel |
+| GOV-11 | Platform customer-support owner | Owns ordinary SaaS customer support intake, case routing, communication standards and support quality | Propose support procedures; coordinate case handling; execute only approved, case-scoped support actions | Cannot grant itself tenant access, bypass authorization, alter customer records outside approved workflows, or approve its own exceptional access |
+
+The organization may combine compatible responsibilities only after recording the exact scope and rationale. It may add roles where scale, law, contract or risk requires them. It must not remove a required independent verifier merely to reduce staffing.
+
+### 8.20.3 Authority model
+
+Every appointment must distinguish the following authority types rather than treating “owner” as unrestricted permission:
+
+1. **Propose:** prepare an option, change, control, risk treatment or decision for review.
+2. **Approve:** make a bounded decision only where a documented delegation grants that decision authority.
+3. **Execute:** perform an approved operational or technical action through an individually attributable identity and least-privilege grant.
+4. **Verify:** assess whether a defined requirement or action is supported by sufficient evidence; independent verification must be separate from the work being verified where required.
+5. **Advise:** provide specialist input within demonstrated competence; advice does not itself grant approval or execution authority.
+
+A role appointment must name the exact decision classes, environments, systems, data scope and effective period. Approval authority does not imply permission to execute. Execution permission does not imply authority to approve. A technical administrator is not automatically a product, privacy, legal or security decision owner.
+
+### 8.20.4 Separation-of-duties and independence rules
+
+| Control situation | Required separation | Allowed exception |
+|---|---|---|
+| High-impact security, privacy, identity, authorization, audit, recovery or privileged-access policy | Author and approver are different people; independent verifier is separate from implementation/operation where the verification objective requires it | No exception where law, contract or the stated control objective requires independence |
+| Production migration or restore | Executor is separate from the person granting approval; independent verifier reviews the outcome before dependent service reactivation where required | A documented emergency procedure may permit a bounded executor action, but retrospective independent review and evidence remain mandatory |
+| Release acceptance | Implementer cannot be the sole acceptance authority for their own work | Small-team compensating review may be considered only for low-risk scope, with documented rationale and no waiver of mandatory controls |
+| Privacy/legal determination | Qualified reviewer is distinct from the person proposing the commercial or technical change | Internal roles may gather facts but cannot claim specialist approval without the required competence |
+| Support or emergency access | Requester, approver and executor are separated where practicable; access is case-bound, purpose-bound, least-privilege and time-limited | Emergency containment may proceed under a pre-approved break-glass policy; independent retrospective review is required |
+| Routine low-risk documentation maintenance | Author and reviewer may be combined only if no material policy, security, privacy, legal, financial or release decision is being made | Record the low-risk classification and review rationale |
+
+No blanket role-combination exception is granted here. When staffing makes required separation impossible, the affected decision or capability remains pending/disabled until an acceptable independent control is documented.
+
+### 8.20.5 Appointment and acceptance evidence
+
+For each role assignment, retain an access-controlled appointment record containing:
+
+- unique appointment ID and role ID;
+- named individual and the organization legally/accountably delegating the role;
+- exact responsibility, decision classes, system/environment and data scope;
+- authority type(s): propose, approve, execute, verify or advise;
+- effective date, expiry/review date and appointment status;
+- evidence of the delegating authority’s power to make the appointment;
+- written acceptance by the appointee, including acknowledgement of boundaries and conflicts;
+- competence evidence appropriate to the role and risk, without inventing or assuming credentials;
+- conflict-of-interest and role-combination assessment;
+- primary and named backup, with separate acceptance and equivalent bounded authority;
+- access/permission grant references, if any, and confirmation that grants match the appointment;
+- required training or briefing completion where applicable;
+- specialist-review applicability and reviewer reference;
+- revocation, handover and records-custody arrangements.
+
+A role is **UNASSIGNED** until delegation and acceptance evidence are both recorded. It is **ASSIGNED_PENDING_ACCESS_REVIEW** until technical grants, if needed, are checked against the appointment. It is **ACTIVE** only for the recorded scope and period after required checks. These are appointment-register statuses, not user-account or membership states. An expired, suspended or revoked appointment must not continue to authorize new decisions or privileged actions.
+
+### 8.20.6 Backup coverage, review and revocation
+
+Every critical function must have a named primary and a named backup before the relevant service or control is relied upon in production. Backup coverage is not shared credentials: each person uses an individual identity and receives only the minimum authority needed for the coverage period. Delegation, activation, expiry and return of backup authority must be recorded.
+
+Review an appointment at least when its scheduled review date arrives and whenever the person changes role, leaves the organization, changes scope, has a material conflict, fails a required review, or when the relevant system, jurisdiction, service provider or risk changes. Revoke or reduce authority promptly when the appointment ends or its basis no longer applies. Record handover of open decisions, incidents, evidence, keys or custody references without copying secret material into the appointment register.
+
+### 8.20.7 Current appointment status and DQ-013 evidence
+
+| Required role | Named primary evidenced in repository | Accepted appointment evidenced | Named backup evidenced | Current result |
+|---|---|---|---|---|
+| GOV-01 Product decision owner | No | No | No | UNASSIGNED |
+| GOV-02 Technical architecture owner | No | No | No | UNASSIGNED |
+| GOV-03 Security owner | No | No | No | UNASSIGNED |
+| GOV-04 Privacy/data-governance owner | No | No | No | UNASSIGNED |
+| GOV-05 Service operations owner | No | No | No | UNASSIGNED |
+| GOV-06 Database/recovery owner | No | No | No | UNASSIGNED |
+| GOV-07 Quality/acceptance owner | No | No | No | UNASSIGNED |
+| GOV-08 Independent security verifier | No | No | No | UNASSIGNED |
+| GOV-09 Independent recovery verifier | No | No | No | UNASSIGNED |
+| GOV-10 Qualified legal/privacy specialist reviewer | No | No | No | UNASSIGNED |
+| GOV-11 Platform customer-support owner | No | No | No | UNASSIGNED |
+
+“Not evidenced in the inspected repository” is not a claim that the organization has no such personnel. It means this review has no appointment record on which to rely. No person is nominated, inferred from commit metadata, or appointed by this register. DQ-013 remains **Evidence pending**.
+
+### 8.20.8 Closure criteria and interim restrictions
+
+DQ-013 may be reconsidered only when the appointment records for every role applicable to the approved release scope contain delegation, acceptance, competence/conflict assessment, primary/backup coverage and bounded authority; role combinations satisfy the independence rules; required specialist reviews are evidenced; and technical access grants match the accepted appointments. A role that is genuinely not applicable must have a recorded scope-based rationale and accountable reviewer, not a blank cell.
+
+Until then:
+- do not treat proposed function labels as named accountability or grant permissions;
+- do not grant production, tenant-data, migration, backup, restore, key-custody or emergency access based on this register;
+- do not self-approve high-impact policy, security, privacy, recovery or release decisions;
+- do not declare operational coverage or independent verification complete;
+- keep affected decisions and release gates open, and preserve the safe interim restrictions in §8.19.
+
+This section is a governance template and repository-bounded status assessment. It is not a legal opinion, organizational appointment, security assessment, or authorization to implement or operate any product capability.
