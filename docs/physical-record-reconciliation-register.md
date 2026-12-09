@@ -995,3 +995,76 @@ These counts describe this document only. They do not prove that the whole platf
 Promote this register from Draft only after the actual schema candidate and all persistence-bearing definitions are available; domain owners complete their separately reviewed inventories; all conceptual/physical differences are resolved or fenced; lifecycle, privacy/retention, copy lineage, migration, export, and restore crosswalks are complete; required negative tests and evidence-diff checks pass against the exact schema revision; and named architecture, data, security, privacy, and operations reviewers record bounded approvals.
 
 Until then, this register is a reconciliation template and gap statement, not schema-lock approval.
+
+## 8.9 Draft canonical identity and membership state dictionary
+
+**Assessment date:** 2026-12-09  
+**Scope:** generic identity, invitations, organization membership, role grants, sessions/device credentials, and scoped recovery/support grants.  
+**Status:** proposed reconciliation artifact only; not an approved state contract, schema, permission grant, or implementation authorization.
+
+### 8.9.1 State-machine separation
+
+The audit finding IAM-A01–IAM-A03 requires separate state machines. The labels below are normalized working terms for review; they do not override the authoritative specifications until the named decision authority approves a versioned contract.
+
+| Aggregate | Proposed states | Meaning and boundary |
+|---|---|---|
+| Person account | pending_activation; active; security_locked; deactivated; closure_pending; closed | Global authentication eligibility. A security lock is temporary and distinct from voluntary deactivation or permanent closure. |
+| Invitation | pending_delivery; pending_acceptance; accepted; expired; revoked; superseded | A one-time offer to join a specific organization with a fixed proposed scope. Acceptance consumes the invitation but does not itself grant active membership or allow scope expansion. |
+| Organization membership | pending_activation; active; restricted; suspended; revoked; expired | One person's relationship with one organization. Restricted means only explicitly named permissions/scopes are narrowed; suspended means the membership is temporarily unable to exercise its ordinary grants under an approved policy. Neither changes the global account or unrelated memberships. |
+| Role/permission grant | proposed; active; reduced; revoked; expired | A versioned, scoped authorization grant delegated by an authorized actor. The grant cannot exceed the delegator's authority and scope. |
+| Session/device credential | issued; active; rotated; revoked; expired | Authentication credential lifecycle bound to one global account and the current relevant security/authorization versions. |
+| Recovery/support grant | requested; approved; active; expired; revoked; reviewed | Exceptional, purpose-bound access or recovery authority. It is separate from ordinary membership and must be independently authorized where required. |
+
+### 8.9.2 Cross-aggregate transition rules
+
+| Trigger | Required state change | Must not happen implicitly |
+|---|---|---|
+| Invitation accepted by intended authenticated identity | Invitation becomes accepted; a separate membership record is created in pending_activation or the explicitly approved activation state | Do not activate an unapproved role, trust a different identity, or reuse the invitation. |
+| Invitation expires, is revoked, or is superseded | Invitation becomes terminal in the corresponding state | Do not revoke an already active membership merely because the originating invitation is no longer active. |
+| Membership restricted or suspended | Only that membership and its dependent grants/sessions are narrowed or invalidated according to the approved policy | Do not lock the person's global account or affect unrelated organization memberships. |
+| Membership revoked or expired | That membership becomes non-authorizing; dependent grants and scoped access are invalidated; revocation intent is durably recorded | Do not delete the global identity, unrelated memberships, or historical actor attribution. |
+| Grant reduced, revoked, or expired | The grant's effective authorization version advances and dependent access is re-evaluated | Do not silently modify other grants or rewrite past audit events. |
+| Global account security lock | Authentication is blocked for the global identity; active sessions/credentials are invalidated under the approved security objective | Do not represent the lock as a tenant membership decision or erase membership history. |
+| Global account deactivation/closure | Authentication is disabled and all memberships/grants are explicitly resolved under the approved closure workflow | Do not cascade-delete tenant records, remove other people's access, or rewrite historical attribution. |
+| Session/device credential rotated or revoked | Old credential is no longer accepted; replacement, if any, is separately issued and bound to current versions | Do not allow stale credentials or queued work to regain authority. |
+| Recovery/support grant expires or is revoked | Exceptional access ends and dependent sessions/queued work are invalidated; review evidence is retained under its approved class | Do not convert exceptional access into standing platform or tenant access. |
+
+### 8.9.3 Mandatory transition-table fields
+
+Every approved transition must specify: source state; target state; initiating actor class; authorization/delegation rule; subject and tenant scope; preconditions; effective time; concurrency/version condition; atomic writes; emitted durable event or invalidation intent; dependent sessions/subscriptions/queued-work treatment; notification rule; audit evidence; retry/idempotency behavior; rollback or compensating action; appeal/recovery route; retention class; and positive/negative verification cases.
+
+A transition must be rejected when its source state is stale, its actor lacks authority, the target scope is ambiguous, a required independent approval is absent, or the concurrency precondition fails. Retrying the same semantic command must not create a second invitation acceptance, grant, closure, or recovery action.
+
+### 8.9.4 Unresolved semantics requiring decision
+
+- Whether pending_activation is a membership state or a distinct onboarding case linked to membership.
+- Whether restricted and suspended are mutually exclusive states or whether restriction is a separately scoped overlay; the state model must avoid ambiguous combinations.
+- Whether deactivated accounts can be reactivated, and under what identity-proofing and authority requirements.
+- Whether closed identities may ever be re-registered, and how duplicate detection and historical attribution work without exposing unrelated tenant membership.
+- The exact role-grant reduction semantics and effective-time rules for scheduled changes.
+- The authoritative version/epoch owner and atomic ordering for membership, grant, account-security and session changes.
+- Per-channel revocation objectives and evidence, including active requests, workers, subscriptions, caches and restore procedures.
+- Named decision owners, transition authorities, independent approvers and evidence verifiers.
+
+No unresolved item is selected by this draft. In particular, it does not invent revocation time limits, retention durations, legal identity-proofing requirements, or recovery authorities.
+
+### 8.9.5 Required next verification package
+
+Before these terms can be promoted into Specifications 05, 10, 20, 22, 28 and 29, prepare:
+1. A signed/versioned state dictionary and transition matrix approved by named architecture, security, privacy and product authorities as applicable.
+2. A mapping from every existing state label in the affected specifications to the approved canonical term, with deprecated synonyms identified.
+3. A transition-authority and separation-of-duties matrix, including owner recovery and exceptional access.
+4. A concurrency/version contract with failure and retry semantics.
+5. A channel-by-channel revocation objective and measurement plan.
+6. Synthetic positive/negative test cases for wrong-identity acceptance, duplicate/concurrent acceptance, cross-tenant privacy, membership isolation, stale grants, account closure, recovery grants and post-restore revocation.
+7. Exact-version review evidence and updates to the relevant DQ items; no status changes by implication.
+
+### 8.9.6 Readiness disposition
+
+- **Documentation preparation:** may continue using this draft as a review checklist.
+- **Canonical state approval:** pending named authority and review evidence.
+- **Identity/membership implementation:** remains blocked by the applicable scope, technology and tenant-isolation decisions.
+- **Revocation effectiveness:** remains unverified until measurable objectives and runtime evidence exist.
+- **Schema lock and production account lifecycle:** remain blocked by the existing schema, privacy, accountability, recovery and release gates.
+
+This section resolves no IAM finding or DQ item. It does not appoint an owner, approve a state vocabulary, or authorize implementation.
