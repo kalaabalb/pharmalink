@@ -203,6 +203,8 @@ For every enabled first-release workflow, maintain traceability from:
 
 An operation without this traceability is not implementation-ready. A UI control must not be built as a working feature until its operation contract and backend behavior exist.
 
+The shared workflow control requirements are identified as WFC-001 through WFC-007 in [Specification 30 §5.0.2](30-workflow-state-transition-and-recovery-contract.md). Each operation-level record must link to the applicable WFC requirement IDs as well as its own operation ID and source requirement IDs. WFC identifiers do not replace operation IDs, and an operation may map to multiple shared controls. This cross-reference establishes navigation only; implementation and verification evidence remain mandatory.
+
 ## 4.8 Workflow transition registry alignment
 
 The command/query inventory in this specification is complemented by [Specification 30](30-workflow-state-transition-and-recovery-contract.md), which defines candidate aggregate transitions, guards, transaction ordering, event semantics, and failure recovery. API contracts must represent each approved transition as an explicit command with expected version, server-derived actor/scope, canonical permission, idempotency behavior, and stable result. Do not expose generic status mutation.
