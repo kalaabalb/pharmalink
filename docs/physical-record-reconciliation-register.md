@@ -1068,3 +1068,52 @@ Before these terms can be promoted into Specifications 05, 10, 20, 22, 28 and 29
 - **Schema lock and production account lifecycle:** remain blocked by the existing schema, privacy, accountability, recovery and release gates.
 
 This section resolves no IAM finding or DQ item. It does not appoint an owner, approve a state vocabulary, or authorize implementation.
+
+## 8.10 Canonical identity-state reconciliation across Specifications 05, 10, 20 and 22
+
+**Assessment date:** 2026-12-10  
+**Repository/ref inspected:** `kalaabalb/pharmalink`, `main`  
+**Scope:** generic person/account, invitation, organization membership, role/grant, session/device credential and privacy-request state vocabulary. This is a document-to-document reconciliation; it is not legal review, implementation verification, or approval of the proposed §8.9 dictionary.
+
+### 8.10.1 Source vocabulary and reconciliation
+
+| State domain | Specification 05 | Specification 10 | Specification 20 | Specification 22 | Reconciliation finding |
+|---|---|---|---|---|---|
+| Person/account | §6 distinguishes account closure from tenant membership; §11 lists pending activation, active, locked, closed | §§4 and 12 require authentication, lock/recovery and revocation but do not define a complete account state table | §§1 and 3.1 distinguish person/account security lock from tenant membership restriction | §§16.1–16.7 distinguish temporary lock, voluntary deactivation, permanent closure and rights deletion/anonymization | **Partial alignment, incomplete canonical vocabulary.** §8.9 proposes a more explicit account lifecycle, but deactivation/closure reversibility and re-registration remain unresolved. |
+| Invitation | §6 refers to invited and invitation acceptance | §4 names invitation abuse/rate-limiting controls; no invitation state machine | §6 defines invitation rules and membership labels but does not publish a complete invitation-state table | Rights-request invitations are not the same identity invitation aggregate; no identity-invitation vocabulary is established here | **Gap.** Separate invitation states from membership states and specify delivery, acceptance, expiry, revocation, supersession and single-use consumption. |
+| Organization membership | §6 lists invited, active, suspended, revoked, expired; §11 lists invited, active, suspended, revoked | §§5 and 10 require current membership authorization and revoked-access enforcement; no membership state dictionary | §6 lists invited, accepted/pending activation, active, restricted, suspended, revoked, expired | §9.1 distinguishes membership/authorization history; §16.1–16.7 distinguishes membership revocation from account closure | **Material vocabulary mismatch.** Specification 05 uses invited as a membership label while Specification 20 also models invitation acceptance/pending activation. Restricted is absent from Specification 05's tables; expired is absent from its §11 table. |
+| Role/permission grant | §3–5 defines role/permission concepts; §6 refers to role grants but no grant lifecycle | §§5, 12 and 17 require current authorization and version provenance; no grant state dictionary | §7 defines role.assign/role.revoke and delegation constraints; no complete grant-state table | §9.1 includes role/grant history and §16.1–16.7 requires explicit resolution on account closure | **Gap.** Proposed, active, reduced, revoked and expired in §8.9 are draft terms only; scheduled/effective-time semantics remain open. |
+| Session/device credential | §6 requires session invalidation; §11 does not list a separate session state | §4 requires session/refresh-token protection and revocation; no lifecycle table | §§7 and 18 require change propagation to sessions/subscriptions and queued work; no complete credential state table | §9.1 includes session/device-security records and §16.1–16.7 requires global closure resolution | **Gap.** Credential lifecycle labels and relationship to account/security/grant versions are not canonical. |
+| Recovery/support grant | §2 and §5 describe scoped support and separation of duties; §9 leaves emergency-access process open | §§4–5 require recovery and purpose-bound privileged support access; no state table | §8 defines recovery/emergency access requirements and ownership succession; no consolidated grant state table | §16 defines rights-request case/work-item states, which must not be reused as recovery-grant states | **Gap.** Keep exceptional access separate from membership and rights-request case state machines; approval and review authority remain unappointed. |
+| Privacy rights-request case | Not an identity or membership state | §9 states privacy lifecycle requirements but defers detailed mechanics | Offboarding/exit is separate from account closure | §§16.8–16.10 define case and per-system work-item lifecycles | **Separate aggregate.** In particular, the repeated “Verification pending” case label in §16.8 is a rights-case phase, not account or membership status. |
+
+### 8.10.2 Contradictions, overlaps and terminology hazards
+
+1. **Invited is overloaded.** Specification 05 §6 and §11 use it in membership state lists, while Specification 20 §6 separately describes invitation acceptance and an accepted/pending-activation membership phase. The approved model must decide whether “invited” is an invitation state only, a compatibility label, or a separately defined pre-membership relationship. It must not remain an ambiguous state shared by two aggregates.
+2. **Restricted and suspended are not interchangeable.** Specification 20 §3.1 defines restrictions by subject and scope, while §6 lists restricted and suspended membership states. Specification 05's membership table omits restricted. The final contract must define whether restriction is a membership state or a scoped overlay and must preserve the distinction between narrower permissions and temporary inability to act.
+3. **Expired has different possible meanings.** An invitation expiry, membership expiry and grant expiry are separate events with different authorities and consequences. A single generic “expired” event must not cascade across aggregates without explicit rules.
+4. **Account lock, deactivation and closure must remain distinct.** Specifications 05 and 20 distinguish account security lock from tenant membership restriction; Specification 22 §16.1–16.7 further separates temporary lock, voluntary deactivation, permanent closure and privacy deletion/anonymization. These are aligned in principle but require one complete transition table and explicit reversibility rules.
+5. **Organization, branch, entitlement, evidence and public-participation states are not identity states.** Specification 05 §11 and Specification 20 §§3–5 define independent dimensions. They must not be merged into an account or membership enum.
+6. **Rights-request case states are not identity states.** Specification 22 §16.8–16.10 governs case/work-item processing and anti-resurrection controls; these labels must remain separate from account, invitation, membership and recovery-grant lifecycles.
+
+### 8.10.3 Controlled reconciliation actions
+
+Do not directly replace source-specification labels until the canonical vocabulary and transition authority are approved. The next document revision should:
+
+- amend Specification 05 §6 and §11 to distinguish invitation from membership and map every listed membership/account label to the approved state dictionary;
+- amend Specification 20 §6 to provide independent invitation and membership state tables, including terminal states and the atomic acceptance handoff;
+- add explicit account/session/grant lifecycle references in Specification 10 without duplicating the authoritative state definitions;
+- align Specification 22 §16.1–16.7 to the approved global account lifecycle while preserving the separate privacy-rights case and work-item states in §16.8–16.10;
+- retain organization, branch, entitlement, credential, public-participation and privacy-case state machines as separate aggregates;
+- update affected acceptance criteria and traceability references in the same controlled revision.
+
+### 8.10.4 Readiness and evidence disposition
+
+- **Document comparison:** completed for the sections listed above.
+- **Canonical vocabulary:** not approved; §8.9 remains a proposal.
+- **Source-specification amendments:** not made because no named decision authority or approved canonical state contract is recorded.
+- **Implementation/runtime evidence:** not inspected or available in the repository inventory; no behavior is verified.
+- **Decision status:** IAM-A01–IAM-A08 remain open. DQ-002, DQ-004, DQ-007, DQ-010, DQ-011, DQ-012, DQ-013 and DQ-015 retain their existing statuses.
+- **Implementation boundary:** no identity, membership, authorization, privacy-request or domain-operational implementation is authorized by this reconciliation.
+
+This section records a bounded cross-document comparison and a controlled change plan. It does not approve state names, transition behavior, retention, legal interpretation, or release readiness.
