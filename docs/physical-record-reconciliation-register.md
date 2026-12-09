@@ -613,6 +613,76 @@ The root README describes the project phase as product discovery/specification a
 
 **Disposition:** documentation-only repository at the inspected `main` revision; implementation artifact reconciliation is **NOT ASSESSED / NOT AVAILABLE**. No source code or domain-specific operational workflow was created or changed in this audit.
 
+## 8.4 Bounded implementation-start boundary
+
+**Assessment date:** 2026-12-09  
+**Scope:** generic platform foundations and engineering governance only. This section does not specify, authorize, or expand regulated or domain-specific business workflows.
+
+Implementation start, schema lock, staging verification, and production release are separate approvals. A repository may prepare implementation work without claiming that a production data path is approved. Conversely, a decision to begin bounded engineering work does not waive the architecture, schema, security, privacy, recovery, or release gates.
+
+### 8.4.1 Current decision dependencies
+
+| Dependency | Current evidence/status | Consequence for implementation |
+|---|---|---|
+| Technology baseline (DQ-002) | Deferred; backend, client, database and deployment choices remain open | **BLOCKS application-code baseline.** Do not select a framework, runtime, database, or hosting model implicitly through scaffolding or generated code. |
+| Tenant-isolation model (DQ-004) | Deferred; no approved enforcement strategy or adversarial test evidence | **BLOCKS tenant-scoped persistence and authenticated tenant data paths.** A UI filter or request parameter is not an isolation control. |
+| Data location/hosting posture (DQ-003) | Evidence pending | **BLOCKS deployment or processing of real personal/tenant data** to an unverified destination. |
+| First-release scope (DQ-001) | Evidence pending | **BLOCKS enabling product capabilities or claiming a launch baseline.** Generic engineering preparation may proceed within this boundary. |
+| Physical mapping and schema-lock evidence (DQ-011) | Evidence pending; 33 conceptual infrastructure families remain unmapped | **BLOCKS production schema lock and production migration approval.** |
+| Verification evidence (DQ-015) | Evidence pending; references-only crosswalk, no implementation test runs inspected | **BLOCKS claims of verified lifecycle controls or release readiness.** |
+| Recovery evidence (DQ-014) | Evidence pending; all 33 lifecycle recovery checks remain unassessed | **BLOCKS production recoverability claims and production release approval.** |
+| Operational ownership (DQ-010) | Evidence pending | **BLOCKS production enablement** until named accountable coverage and exercised runbooks exist. |
+
+### 8.4.2 Work permitted before an application stack is approved
+
+The following are preparation activities, not application implementation and not approval to process real data:
+
+- Maintain technology-neutral requirements, threat scenarios, architecture decision records, data-flow questions, and acceptance criteria.
+- Define the engineering change-control process, code-review expectations, evidence naming, version pinning, and release-record templates.
+- Prepare a stack evaluation using documented requirements, team capability, support lifecycle, security maintenance, testability, deployment/data-location constraints, and total operating cost.
+- Prepare generic test scenarios for authentication/session boundaries, authorization denial, tenant separation, audit integrity, idempotency, event replay, backup/restore and failure handling without prescribing domain-specific operations.
+- Inspect and reconcile repository contents, documentation consistency, and decision dependencies.
+
+These activities may be recorded in documentation. They must not be represented as a working service, executable security control, tested database invariant, or production-ready capability.
+
+### 8.4.3 Conditions for a bounded non-production engineering start
+
+A bounded implementation task may be proposed only after all of the following are recorded for its exact scope:
+
+1. **Approved technology baseline:** DQ-002 has a versioned decision approving the required runtime, application architecture, database choice if persistence is involved, development/test tooling, and deployment assumptions.
+2. **Approved security boundary:** the relevant threat model, identity/session approach, authorization enforcement boundary, secrets handling, audit requirements, and tenant-isolation design are reviewed. Any task touching tenant data must have DQ-004 resolved for that data path.
+3. **Explicit non-production boundary:** environments, synthetic-only fixtures, test identities, secrets, network exposure, and prohibited real-data sources are documented and enforceable.
+4. **Task-level contract:** the task names its owning specification and requirement versions, allowed scope, exclusions, dependencies, acceptance criteria, negative tests, migration impact, and rollback/recovery expectations.
+5. **Verification path:** executable tests and CI expectations are defined for the chosen stack. A test plan is not a passing test result.
+6. **Accountability:** the task owner, reviewer, security reviewer where material, and evidence verifier are assigned according to the applicable separation rules.
+
+Passing these conditions permits only the named non-production task. It does not approve the full application, a production schema, real personal/tenant data processing, or any excluded capability.
+
+### 8.4.4 Work that remains blocked
+
+Until its separate gate is passed, do not:
+
+- lock or deploy a production schema, execute production migrations, or claim a physical record family is mapped or verified;
+- connect non-production code to real tenant/personal data or unapproved provider destinations;
+- enable tenant-scoped reads/writes before the selected isolation design is enforced and adversarially tested;
+- expose privileged support, administrative, or cross-tenant access paths without approved scope, least privilege, audit, revocation, and independent verification;
+- claim event delivery, offline synchronization, backup, restore, deletion, retention, or incident response is operational merely because a specification or placeholder exists;
+- enable product/domain-specific or regulated capabilities through generic platform scaffolding.
+
+### 8.4.5 Promotion sequence and evidence
+
+| Stage | What it authorizes | Minimum evidence | What it does not authorize |
+|---|---|---|---|
+| Preparation | Documentation, evaluation and test-design work | Versioned requirements, decision records and scope boundary | Application code or data processing |
+| Bounded non-production implementation | Named engineering task in isolated development/test environments | Conditions in §8.4.3; pinned source revision; synthetic-data boundary; executable task tests | Production schema lock, real data, staging or customer use |
+| Schema lock | Exact schema/registry/migration baseline for the approved scope | All applicable §8.2 gates PASS or justified, approved N/A; exact version/digest; accountable approvals | Staging or production deployment |
+| Staging verification | Exact candidate in isolated staging | Canonical Specification 11 gate record; isolated data boundary; test, security, migration and recovery evidence | Production data or customer traffic |
+| Production release | Exact approved artifact/configuration/migration combination and scope | Canonical release-gate record, operations ownership, privacy/legal/security approvals as applicable, verified recovery and rollback | Any capability outside the approved scope |
+
+No stage is implied by completion of the previous stage. A changed source commit, schema, migration, policy, provider, environment, or evidence version invalidates the relevant approval until re-evaluated under the owning gate.
+
+**Current disposition:** preparation/documentation work is permitted. A bounded application-code baseline is **BLOCKED** pending the approved technology and security/tenant-isolation decisions. Production schema lock, real-data processing, staging and production release remain separately gated. This boundary does not approve any domain-specific operational workflow.
+
 ## 9. Current reconciliation result
 
 | Measure | Current result |
