@@ -51,7 +51,7 @@
 - Status: Proposed
 - Decision: Begin with modular domain boundaries rather than premature microservices.
 - Revisit if workload, team topology or isolation requirements justify extraction.
-- **Clarification (2026-12-10):** D-003 is a topology hypothesis only. It does not select a backend framework, frontend, database engine, hosting provider/region, event broker, API transport, deployment topology, or service boundary beyond the proposed initial shape. It grants no implementation authority. Those selections remain subject to DQ-002 evidence and the authorized decision record; DQ-002 remains Deferred until that process is completed.
+- **Clarification (2026-12-10):** D-003 is a topology hypothesis only. It does not select a backend framework, frontend, database engine, hosting provider/region, event broker, API transport, deployment topology, or service boundary beyond the proposed initial shape. It grants no implementation authority. Those selections remain subject to DQ-002 evidence and the authorized decision record; DQ-002 is now Evidence pending: D-007 records a proposed initial candidate, while product-owner acceptance, security review, and architecture-fitness evidence remain outstanding.
 
 ### D-004 — Event subscriptions over routine polling
 - Status: Proposed
