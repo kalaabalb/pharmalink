@@ -1,6 +1,6 @@
 # 03 — Principles and decision log
 
-**Status:** Draft — principles proposed; technology choices intentionally deferred
+**Status:** Draft — principles proposed; D-007 records a proposed initial generic SaaS technical baseline
 
 ## 1. Project principles
 
@@ -68,6 +68,27 @@
 - Status: Proposed
 - Decision: Initial public discovery communicates freshness-qualified availability, not guaranteed reservation or sale.
 - Revisit only after regulatory and operational assessment.
+
+
+### D-007 — Initial generic SaaS technical baseline
+- **Status:** Proposed — initial candidate selected for evaluation; not an approved implementation baseline.
+- **Decision owner:** Product owner for product-level direction; technical owner for architecture acceptance. The independent product owner may accept this bounded baseline. Required independent security/privacy review remains separate.
+- **Scope:** Generic SaaS foundation only: account authentication, organization membership, tenant boundary enforcement design, platform administration, service entitlements for the SaaS itself, audit infrastructure, and generic operational services.
+- **Proposed baseline:**
+  1. **Topology:** modular monolith with explicit module boundaries; one deployable application initially. Do not split into microservices without measured operational or scaling justification.
+  2. **Backend/runtime:** TypeScript on Node.js 24 LTS, using Fastify for the HTTP application. Keep business logic independent of HTTP handlers and framework adapters.
+  3. **Web client:** React with TypeScript, built with Vite. The browser is an untrusted presentation client; authorization and authoritative state remain server-side.
+  4. **Persistence:** PostgreSQL as the authoritative transactional database. Use versioned migrations and database constraints; do not treat ORM validation as a substitute for database integrity.
+  5. **API:** versioned REST/JSON for commands and queries. Validate inputs at the boundary, use stable error contracts, and make state-changing requests idempotent where retries are possible.
+  6. **Asynchronous work:** begin with a database-backed transactional outbox and a separately runnable worker only for generic platform events and retryable platform tasks. Do not introduce a standalone broker until measured throughput, isolation, or operational requirements justify it.
+  7. **Realtime:** retain the product preference for change-driven updates, but do not select SSE, WebSockets, push, broker, replay, or delivery guarantees here. DQ-005 remains a separate decision.
+  8. **Packaging/deployment shape:** OCI-compatible containers. Provider, hosting region, managed-service selection, data residency and production topology remain unselected under DQ-003 and the relevant privacy/security reviews.
+- **Rationale:** This is a conventional, maintainable TypeScript/PostgreSQL stack with a small initial operational footprint, strong relational integrity, and clear separation between client, API, application logic and persistence. Fastify keeps the HTTP layer relatively small; React/Vite avoids coupling the client build to a server-rendering platform before such a need is evidenced.
+- **Alternatives considered:** NestJS (more prescribed structure, but additional framework conventions); Next.js (useful if server rendering becomes a validated requirement, not needed for the generic authenticated control plane); separate microservices and a dedicated message broker (higher operational burden without current workload evidence); document database (weaker fit for relational membership, authorization and transactional control-plane records).
+- **Explicit exclusions:** This decision does not authorize or specify medicine, product, procurement, dispensing, inventory, sales, payment, distribution, clinical or other domain-operational modules or workflows. Those remain outside the permitted implementation scope.
+- **Validation still required:** verify supported runtime/framework versions at implementation start; prototype generic authentication/session and organization-membership paths; assess PostgreSQL operational fit; complete threat modelling and independent security review; determine hosting/data location and privacy posture; record measurable performance and recovery evidence.
+- **Implementation boundary:** candidate selection is not permission to process real personal data, lock a production schema, deploy production services, or enable excluded capabilities. Generic code may proceed only within separately approved non-production boundaries and after tenant-isolation requirements are concretely designed and tested.
+- **Revisit triggers:** runtime support lifecycle changes; measured performance or team-maintenance evidence; a demonstrated need for server rendering, a broker, service extraction, or another database; material changes to hosting/data-location constraints.
 
 ## 3. Technology decisions intentionally deferred
 
