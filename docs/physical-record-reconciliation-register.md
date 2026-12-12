@@ -840,7 +840,14 @@ DQ-001 may move from **Evidence pending** only when the closure package is compl
 
 DQ-001 approval does not close DQ-002 through DQ-015, approve a production architecture, establish legal permission, authorize real-data processing, or satisfy staging/production release gates.
 
-**Current disposition:** DQ-001 remains **Evidence pending**. Specification 25 remains Draft. No launch cohort, geography, pilot, or first-release capability list is approved. Only preparation and evidence collection within the safe interim boundary may proceed; no domain-operational implementation is authorized.
+**Current disposition (reconciled 2026-12-13):** DQ-001 is split into product-direction decisions and customer/release evidence; the former must not be treated as blocked by the latter.
+
+- **Resolved product direction:** Pharmalink is an independently owned product intended for multiple future customer organizations. The product owner is the authority for product direction. The intended initial market is Ethiopia. The intended commercial model is reusable multi-tenant SaaS with strict server-enforced organization separation. These are product-owner directions, not evidence of implementation, legal clearance, a customer commitment, or production readiness. The repository records this ownership clarification in the documentation index.
+- **Bounded current engineering scope:** generic platform foundations only. This does not authorize or include medicine/product, procurement, dispensing, inventory, sales, payment, distribution, clinical, or other domain-operational capabilities. Such capabilities remain excluded from implementation under the current project boundary.
+- **Still evidence pending:** a named first customer cohort, customer-specific workflows, representative customer research, pilot participants/commitments, and a commercial launch decision. These are not prerequisites for the product owner to define the independent product direction or for separately authorized generic engineering work.
+- **Specification status:** Specification 25 remains Draft. No customer pilot, commercial launch, or production capability is approved by this clarification.
+
+DQ-001 therefore remains **Evidence pending** for customer/release validation, but its product-ownership and intended-market assumptions are no longer open questions. Generic platform work must be evaluated against its own bounded task conditions and the relevant architecture, security, privacy, tenant-isolation, and verification gates; it must not be blocked solely because a future customer has not been appointed. This clarification does not authorize domain-operational implementation, real-data processing, schema lock, deployment, or production release.
 
 ## 8.7 Generic platform foundation dependency audit
 
