@@ -145,3 +145,16 @@ A capability that is not fully implemented and verified must be marked unavailab
 ## Module-specification rule
 
 Module specifications must define state transitions, transaction boundaries, concurrency, idempotency, permissions, event behavior, offline eligibility, audit, failure recovery, migration, reporting, and negative acceptance tests. Inventory and batch traceability is the first detailed module specification because it underpins sales, purchasing, public availability, and recall handling.
+
+## Independent product ownership clarification — 2026-12-13
+
+Pharmalink is being developed as an independently owned software product by its product owner, with the intention of offering the platform to multiple future customer organizations. It is not a commissioned implementation for a currently appointed pharmacy, hospital, company, or other customer.
+
+The product owner is the authority for product direction and product-level scope decisions. A future customer organization is not required to appoint a representative before the product owner can establish the reusable platform direction or approve generic platform foundations. Customer-specific configuration, contracts, data-controller/processor responsibilities, onboarding evidence, and acceptance remain matters to resolve with each customer before that customer's production use.
+
+The intended commercial architecture is a multi-tenant SaaS platform with strict server-enforced separation between customer organizations. This is a product-direction decision, not evidence that tenant isolation has been implemented or verified.
+
+Technical recommendations may be recorded as proposed initial defaults for the independent product and evaluated without waiting for a future customer. They must remain clearly distinguished from verified implementation, independent security/privacy review, jurisdiction-specific legal review, and production approval. No customer appointment, pilot commitment, regulatory approval, or production readiness is implied by this clarification.
+
+This ownership clarification does not approve or enable any regulated or domain-operational capability. Capabilities outside the currently permitted generic platform-foundation scope remain excluded or deferred pending appropriate review and authorization.
+
