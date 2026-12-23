@@ -73,7 +73,7 @@ END $$;
 
 
 -- Membership tables must be isolated from client roles and have no policies.
-DO $
+DO $membership$
 DECLARE
   n integer;
 BEGIN
@@ -110,7 +110,7 @@ BEGIN
      OR has_table_privilege('authenticated', 'public.platform_membership_permissions', 'INSERT') THEN
     RAISE EXCEPTION 'client roles unexpectedly have membership table privileges';
   END IF;
-END $;
+END $membership$;
 
 -- Seed synthetic control-plane records and verify persisted permission lookup.
 WITH tenant AS (
@@ -128,7 +128,7 @@ WITH tenant AS (
 INSERT INTO public.platform_membership_permissions (membership_id, permission_key)
 SELECT membership_id, 'tenant.read' FROM membership;
 
-DO $
+DO $membership$
 DECLARE
   n integer;
   resolved_status text;
@@ -149,10 +149,10 @@ BEGIN
      OR permission_list <> ARRAY['tenant.read']::text[] THEN
     RAISE EXCEPTION 'active membership and permission lookup failed';
   END IF;
-END $;
+END $membership$;
 
 -- A principal can have only one membership row per tenant.
-DO $
+DO $membership$
 BEGIN
   BEGIN
     INSERT INTO public.platform_memberships (tenant_id, principal_id)
@@ -165,10 +165,10 @@ BEGIN
   EXCEPTION WHEN unique_violation THEN
     NULL;
   END;
-END $;
+END $membership$;
 
 -- Permission keys must be namespaced, lowercase identifiers.
-DO $
+DO $membership$
 BEGIN
   BEGIN
     INSERT INTO public.platform_membership_permissions (membership_id, permission_key)
@@ -178,14 +178,14 @@ BEGIN
   EXCEPTION WHEN check_violation THEN
     NULL;
   END;
-END $;
+END $membership$;
 
 -- Suspended tenants cannot produce an active authorization membership.
 UPDATE public.platform_tenants
 SET status = 'suspended'
 WHERE display_name = 'Synthetic tenant A';
 
-DO $
+DO $membership$
 DECLARE resolved_status text;
 BEGIN
   SELECT CASE
@@ -199,6 +199,6 @@ BEGIN
   IF resolved_status <> 'suspended' THEN
     RAISE EXCEPTION 'suspended tenant remained active';
   END IF;
-END $;
+END $membership$;
 
 SELECT 'PASS: generic identity/session and tenant membership schema migrations' AS result;
