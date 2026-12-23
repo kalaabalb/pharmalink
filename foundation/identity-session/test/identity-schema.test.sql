@@ -46,7 +46,7 @@ WHERE token_hash = decode(repeat('cd', 32), 'hex')
   AND expires_at > now()
   AND created_at + interval '30 days' > now();
 
-DO $
+DO $rotation$
 DECLARE
   old_count integer;
   new_count integer;
@@ -64,7 +64,7 @@ BEGIN
   IF old_count <> 0 OR new_count <> 1 OR capped_count <> 1 THEN
     RAISE EXCEPTION 'session token rotation or absolute expiry cap failed';
   END IF;
-END $;
+END $rotation$;
 
 UPDATE platform_sessions
 SET revoked_at = now()
