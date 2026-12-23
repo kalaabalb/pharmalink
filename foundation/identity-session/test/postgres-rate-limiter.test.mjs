@@ -52,6 +52,24 @@ test("fails closed on malformed database responses", async () => {
   await assert.rejects(invalidRetry.consume(key, { limit: 5, windowSeconds: 60 }), /invalid retry interval/);
 });
 
+test("rejects inconsistent database decisions and out-of-window retry intervals", async () => {
+  const inconsistent = createPostgresRateLimiter(fakePool([
+    { allowed: true, retry_after_seconds: 30, hit_count: "6" },
+  ]));
+  await assert.rejects(
+    inconsistent.consume(key, { limit: 5, windowSeconds: 60 }),
+    /inconsistent decision/,
+  );
+
+  const tooLong = createPostgresRateLimiter(fakePool([
+    { allowed: true, retry_after_seconds: 61, hit_count: "1" },
+  ]));
+  await assert.rejects(
+    tooLong.consume(key, { limit: 5, windowSeconds: 60 }),
+    /invalid retry interval/,
+  );
+});
+
 test("prunes expired rows in a bounded batch", async () => {
   const pool = fakePool([{ deleted_count: 17 }]);
   const limiter = createPostgresRateLimiter(pool);
