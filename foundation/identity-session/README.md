@@ -51,6 +51,9 @@ withTenantTransaction binds tenant, subject, and permission context using transa
 
 This helper does not create tenant RLS policies. Tenant-owned schemas and policies remain a separate reviewed task.
 
+**Use separate database roles and pools.** The identity/session and membership repositories read server-only control-plane tables whose client-role grants are revoked; their trusted server connection may require elevated access. The `pool` passed to `withTenantTransaction` for tenant-owned application data must instead use a restricted runtime database role that is not a superuser, is not the table owner, and does not have `BYPASSRLS`. Do not pass a Supabase `service_role` connection to tenant-protected work: that role bypasses PostgreSQL RLS, so transaction-local context alone would not isolate tenant rows. The runtime role and actual tenant-owned RLS policies still need their own reviewed migrations and live integration tests before any tenant data is stored.
+
+
 ## Request authentication boundary
 
 src/request-authentication.mjs extracts exactly one well-formed __Host-pharmalink_session cookie and validates it through the server-side repository. Missing, malformed, duplicate, expired, revoked, or disabled sessions return null. A valid result contains only an immutable subjectId and sessionId; it does not accept or propagate client-supplied roles, permissions, or tenant identifiers.
