@@ -43,13 +43,21 @@ export function createPostgresRateLimiter(pool) {
 
       const row = rows[0];
       const hits = BigInt(row.hit_count);
+      const expectedAllowed = hits <= BigInt(limit);
       const retryAfterSeconds = Number(row.retry_after_seconds);
-      if (!Number.isSafeInteger(retryAfterSeconds) || retryAfterSeconds < 1) {
+      if (typeof row.allowed !== "boolean" || row.allowed !== expectedAllowed) {
+        throw new Error("Rate-limit database returned an inconsistent decision.");
+      }
+      if (
+        !Number.isSafeInteger(retryAfterSeconds) ||
+        retryAfterSeconds < 1 ||
+        retryAfterSeconds > windowSeconds
+      ) {
         throw new Error("Rate-limit database returned an invalid retry interval.");
       }
 
       return Object.freeze({
-        allowed: hits <= BigInt(limit),
+        allowed: expectedAllowed,
         retryAfterSeconds,
       });
     },
