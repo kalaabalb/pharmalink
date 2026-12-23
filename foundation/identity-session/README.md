@@ -33,7 +33,7 @@ The selected scrypt profile is a baseline for this test module, not a substitute
 
 ## Persistence contract
 
-Apply `migrations/001_identity_sessions.sql` only through a reviewed migration process. It defines generic platform principals and opaque server-side sessions. It contains no tenant-owned records.
+Apply `migrations/001_identity_sessions.sql` and `migrations/002_platform_tenant_memberships.sql` only through a reviewed migration process. They define generic platform principals, opaque server-side sessions, tenant containers, memberships, and server-managed permission keys. No tenant business data or real user records are included.
 
 Recommended server-side operations:
 
@@ -48,7 +48,7 @@ Recommended server-side operations:
 
 ## Security gaps not implemented
 
-No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, database repository adapter, connection-pool integration, membership persistence, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
+No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, live application request-to-database integration, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
 
 ## CI coverage
 
@@ -66,3 +66,12 @@ The repository's SQL client must exist only on a trusted server. The Supabase id
 This helper does not create tenant RLS policies. Tenant-owned schemas and policies remain a separate reviewed task.
 
 The repository tests use a deterministic fake query client. They check parameter binding, active-session predicates, fail-closed duplicate handling, revocation scope, and transaction lifecycle. They are contract tests, not a live PostgreSQL integration test or production approval.
+
+
+## Tenant membership and permissions
+
+The second migration adds generic platform tenant containers, principal memberships, and permission-key grants. Memberships are unique per tenant/principal pair. Tenant or membership suspension fails closed in the repository result; revoked memberships remain distinguishable. Permission keys are namespaced lowercase identifiers, not client-editable role claims.
+
+All three membership tables have RLS enabled and forced, no client-facing policies, and all privileges revoked from PUBLIC, anon, and authenticated. They are server-only control-plane records. The repository loads current membership and permission rows by authenticated principal ID and returns the shape expected by the authorization-context policy. It does not accept tenant or permission lists from request input.
+
+The migration fixture applies both migrations twice and verifies RLS flags, absence of policies, client-role privilege revocation, uniqueness, permission-key constraints, active permission lookup, and suspended-tenant behavior. It uses synthetic records only.
