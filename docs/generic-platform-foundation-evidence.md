@@ -91,3 +91,22 @@ The application transaction path was then added:
 - The older unsigned `withTenantTransaction` path remains for legacy fixture coverage only and is explicitly not suitable for the signed RLS policy model.
 
 GitHub Actions run 104 (ID `51294144662`) passed all four jobs on the signed transaction implementation, including 60 identity/session tests (60 passed, 0 failed, 0 skipped) and the signed PostgreSQL integration fixture. This is test evidence, not production approval. The new signed helper is not yet wired into a live HTTP server or the existing Supabase development project. Production key provisioning, rotation, replay policy, database role creation, Supabase extension placement, live request-to-Supabase integration, performance testing, and independent security review remain open.
+
+
+## Browser request orchestration and generic login/logout controller
+
+The browser request executor now composes the exact-Origin CSRF guard, persisted session/membership authorizer, signed tenant-context token service, and restricted tenant transaction helper. It rejects missing/untrusted Origin on state-changing cookie-authenticated browser requests before session authorization or database checkout. Safe methods can proceed without Origin. This is framework-neutral orchestration; no Fastify/Express server or deployed HTTP routes have been selected or created.
+
+A generic login/logout controller now:
+- Requires exact trusted Origin for POST login/logout.
+- Uses HMAC-obfuscated rate-limit keys for source-address and normalized-identifier buckets.
+- Requires a rate-limiter adapter and fails closed if it errors or returns invalid results.
+- Uses the existing scrypt verifier and a precomputed current-profile dummy hash for unknown identifiers.
+- Returns the same generic 401 for unknown identifier and wrong password.
+- Stores only a SHA-256 session-token hash; the opaque raw token is returned only in the Secure/HttpOnly/SameSite cookie.
+- Revokes sessions on logout and clears the cookie.
+- Adds `Cache-Control: no-store` to all controller responses.
+
+GitHub Actions run 117 (ID `51294740038`) passed all four jobs on the hardened controller revision. The identity/session Node suite now reports 74 passed, 0 failed, 0 skipped; the PostgreSQL identity/membership migration fixture, generic RLS fixture, and signed tenant-context PostgreSQL integration fixture also passed.
+
+Remaining limits: this controller is framework-neutral and not yet wired into an actual HTTP server. Registration, identifier verification, password reset, MFA, distributed rate-limiter implementation, audit delivery, session rotation/refresh, live HTTP-to-Supabase integration, and independent security review remain outstanding. The test rate limiter is a fake; do not deploy without a shared atomic rate-limiter implementation and trusted proxy/IP handling.
