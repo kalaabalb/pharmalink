@@ -59,8 +59,17 @@ An HTTP adapter may pass the raw Cookie request header as cookieHeader. It must 
 
 ## Security gaps not implemented
 
-No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, membership persistence, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
+No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
 
 ## CI coverage
 
-The repository workflow runs the Node.js unit tests and applies the PostgreSQL migration twice to a disposable PostgreSQL 17 instance before checking schema constraints and session revocation behavior. Repository adapter and request authentication tests currently use deterministic fakes; they are contract tests, not a live application request-to-database integration test or production approval.
+The repository workflow runs the Node.js unit tests and applies the identity/session and tenant-membership PostgreSQL migrations twice to a disposable PostgreSQL 17 instance. It verifies schema constraints, session revocation, membership uniqueness, permission-key constraints, RLS, and client-role grants. Repository adapter and request authentication tests currently use deterministic fakes; they are contract tests, not a live application request-to-database integration test or production approval.
+
+
+## Tenant membership and permissions
+
+The second migration adds generic platform tenant containers, principal memberships, and permission-key grants. Memberships are unique per tenant/principal pair. Tenant or membership suspension fails closed in the repository result; revoked memberships remain distinguishable. Permission keys are namespaced lowercase identifiers, not client-editable role claims.
+
+All three membership tables have RLS enabled and forced, no client-facing policies, and all privileges revoked from PUBLIC, anon, and authenticated. They are server-only control-plane records. The repository loads current membership and permission rows by authenticated principal ID and returns the shape expected by the authorization-context policy. It does not accept tenant or permission lists from request input.
+
+The migration fixture applies both migrations twice and verifies RLS flags, absence of policies, client-role privilege revocation, uniqueness, permission-key constraints, active permission lookup, and suspended-tenant behavior. It uses synthetic records only.
