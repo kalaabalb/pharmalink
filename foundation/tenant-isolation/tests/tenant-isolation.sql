@@ -27,18 +27,31 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'missing tenant context exposed % rows', n; END IF;
 END $$;
 
--- Tenant A can see only its own rows.
+-- A tenant ID alone is insufficient: subject and route permission context are mandatory.
+BEGIN;
+SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000001', true),
+       set_config('app.current_subject_id', '', true),
+       set_config('app.current_permission', 'tenant.records.manage', true);
+DO $$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM app.tenant_records;
+  IF n <> 0 THEN RAISE EXCEPTION 'missing subject context exposed % rows', n; END IF;
+END $$;
+COMMIT;
+
+-- Tenant A with the server-authorized manage permission sees only its own rows.
 BEGIN;
 SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000001', true),
        set_config('app.current_subject_id', 'synthetic-principal-a', true),
-       set_config('app.current_permission', 'tenant.manage', true);
+       set_config('app.current_permission', 'tenant.records.manage', true);
 DO $$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM app.tenant_records;
   IF n <> 2 THEN RAISE EXCEPTION 'tenant A expected 2 rows, got %', n; END IF;
   IF current_setting('app.current_subject_id', true) <> 'synthetic-principal-a'
-     OR current_setting('app.current_permission', true) <> 'tenant.manage' THEN
+     OR current_setting('app.current_permission', true) <> 'tenant.records.manage' THEN
     RAISE EXCEPTION 'tenant subject/permission context was not bound';
   END IF;
   IF EXISTS (SELECT 1 FROM app.tenant_records WHERE label = 'B root') THEN
@@ -89,6 +102,36 @@ BEGIN
 END $$;
 COMMIT;
 
+-- Read-only route permission permits reads but no mutations.
+BEGIN;
+SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000001', true),
+       set_config('app.current_subject_id', 'synthetic-reader-a', true),
+       set_config('app.current_permission', 'tenant.records.read', true);
+DO $$
+DECLARE n integer; changed integer;
+BEGIN
+  SELECT count(*) INTO n FROM app.tenant_records;
+  IF n <> 2 THEN RAISE EXCEPTION 'read-only tenant expected 2 rows, got %', n; END IF;
+
+  BEGIN
+    INSERT INTO app.tenant_records (tenant_id, record_id, label)
+    VALUES ('00000000-0000-4000-8000-000000000001',
+            '50000000-0000-4000-8000-000000000001', 'read-only insert');
+    RAISE EXCEPTION 'read-only insert unexpectedly succeeded';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  UPDATE app.tenant_records SET label = 'read-only update';
+  GET DIAGNOSTICS changed = ROW_COUNT;
+  IF changed <> 0 THEN RAISE EXCEPTION 'read-only permission updated % rows', changed; END IF;
+
+  DELETE FROM app.tenant_records;
+  GET DIAGNOSTICS changed = ROW_COUNT;
+  IF changed <> 0 THEN RAISE EXCEPTION 'read-only permission deleted % rows', changed; END IF;
+END $$;
+COMMIT;
+
 -- SET LOCAL context must not leak into the next transaction on the same connection.
 DO $$
 DECLARE n integer;
@@ -114,7 +157,7 @@ END $$;
 BEGIN;
 SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000002', true),
        set_config('app.current_subject_id', 'synthetic-principal-b', true),
-       set_config('app.current_permission', 'tenant.manage', true);
+       set_config('app.current_permission', 'tenant.records.manage', true);
 DO $$
 DECLARE n integer;
 BEGIN
@@ -126,4 +169,4 @@ BEGIN
 END $$;
 COMMIT;
 
-SELECT 'PASS: generic PostgreSQL tenant-isolation fixture' AS result;
+SELECT 'PASS: generic PostgreSQL tenant-isolation fixture with permission-gated operations' AS result;
