@@ -1,0 +1,9 @@
+{
+  "name": "@pharmalink/identity-session",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/credentials.mjs && node --check src/session-cookie.mjs && node --check test/credentials.test.mjs && node --check test/session-cookie.test.mjs",
+    "test": "node --test"
+  }
+}
