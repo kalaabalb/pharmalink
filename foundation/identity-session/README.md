@@ -110,3 +110,14 @@ Tests cover safe/unsafe methods, missing and null Origin, untrusted and sibling 
 The signing secret must contain at least 32 bytes and must be provisioned independently to the trusted application and a narrowly scoped database verifier. It must never be committed, sent to a browser, placed in a public environment variable, or logged. The current primitive supports one configured secret per service instance; production key rotation, overlapping verification keys, revocation semantics, and secret-rotation procedures remain to be designed.
 
 **This is currently only a tested Node.js token primitive. It is not yet connected to `withTenantTransaction`, does not install or call a PostgreSQL verifier, and does not change the existing GUC-based RLS fixture. Do not treat its presence as closing the tenant-context trust gap.** The next implementation stage must add a tightly scoped database verifier in a non-exposed schema, prove that the verifier cannot reveal the signing key, test that forged/malformed/expired tokens fail closed, and prove the runtime role cannot bypass RLS or assume the verifier-owner role. The database verifier must use a fixed search path, narrowly granted EXECUTE privileges, and a non-superuser/non-BYPASSRLS owner. Its design and performance need independent review before any tenant data is enabled.
+
+
+## Signed tenant transaction path
+
+`withSignedTenantTransaction` in `src/repository.mjs` is the preferred transaction helper for a restricted tenant runtime role. It issues and locally verifies a short-lived HMAC token from the already-authorized server context, binds only `app.signed_tenant_context` transaction-locally on the checked-out connection, runs protected work on that same connection, and commits or rolls back before release.
+
+`withSignedAuthorizedTenantRequest` in `src/signed-tenant-request-authorization.mjs` composes the existing session/membership/permission authorizer with that signed transaction helper. The route must still pass a server-owned `requiredPermission`; the client tenant selector is checked against persisted memberships. The token service secret must be supplied only through trusted server secret management and must match the database verifier's active key.
+
+The older `withTenantTransaction` and `withAuthorizedTenantRequest` helpers bind unsigned `app.current_*` settings and exist for the original test fixture. They are **not suitable for the signed-context RLS policies or a production tenant-data path**. Do not mix the unsigned and signed policy models. The signed PostgreSQL fixture under `foundation/signed-tenant-context` is the integration contract for the new path.
+
+Tests verify the token is bound on the same connection, raw unsigned GUCs are not set by the signed helper, transaction rollback/release behavior, and rejection of unauthenticated signed requests.
