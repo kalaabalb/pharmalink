@@ -31,6 +31,45 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'active session lookup expected one row, got %', n; END IF;
 END $$;
 
+-- Atomic session-token rotation replaces the old hash and caps sliding expiry.
+INSERT INTO platform_sessions (principal_id, token_hash, expires_at)
+SELECT principal_id, decode(repeat('cd', 32), 'hex'), now() + interval '1 hour'
+FROM platform_principals
+WHERE login_identifier = 'synthetic-user@example.invalid';
+
+UPDATE platform_sessions
+SET token_hash = decode(repeat('ef', 32), 'hex'),
+    expires_at = LEAST(now() + interval '1 hour', created_at + interval '30 days'),
+    last_seen_at = now()
+WHERE token_hash = decode(repeat('cd', 32), 'hex')
+  AND revoked_at IS NULL
+  AND expires_at > now()
+  AND created_at + interval '30 days' > now();
+
+DO $
+DECLARE
+  old_count integer;
+  new_count integer;
+  capped_count integer;
+BEGIN
+  SELECT count(*) INTO old_count FROM platform_sessions
+   WHERE token_hash = decode(repeat('cd', 32), 'hex')
+     AND revoked_at IS NULL;
+  SELECT count(*) INTO new_count FROM platform_sessions
+   WHERE token_hash = decode(repeat('ef', 32), 'hex')
+     AND revoked_at IS NULL;
+  SELECT count(*) INTO capped_count FROM platform_sessions
+   WHERE token_hash = decode(repeat('ef', 32), 'hex')
+     AND expires_at <= created_at + interval '30 days';
+  IF old_count <> 0 OR new_count <> 1 OR capped_count <> 1 THEN
+    RAISE EXCEPTION 'session token rotation or absolute expiry cap failed';
+  END IF;
+END $;
+
+UPDATE platform_sessions
+SET revoked_at = now()
+WHERE token_hash = decode(repeat('ef', 32), 'hex');
+
 -- Revocation is represented by a durable timestamp and excludes the session.
 UPDATE platform_sessions
 SET revoked_at = now()
