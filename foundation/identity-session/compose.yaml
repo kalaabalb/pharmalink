@@ -38,5 +38,7 @@ services:
         psql -X -v ON_ERROR_STOP=1 -f /migrations/002_platform_tenant_memberships.sql
         psql -X -v ON_ERROR_STOP=1 -f /migrations/003_platform_rate_limits.sql
         psql -X -v ON_ERROR_STOP=1 -f /migrations/003_platform_rate_limits.sql
+        psql -X -v ON_ERROR_STOP=1 -f /migrations/004_platform_rate_limit_runtime_role.sql
+        psql -X -v ON_ERROR_STOP=1 -f /migrations/004_platform_rate_limit_runtime_role.sql
         psql -X -v ON_ERROR_STOP=1 -f /tests/identity-schema.test.sql
         psql -X -v ON_ERROR_STOP=1 -f /tests/rate-limits.test.sql
