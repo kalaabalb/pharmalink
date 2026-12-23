@@ -11,7 +11,7 @@ CREATE ROLE pharmalink_runtime LOGIN PASSWORD 'local-runtime-only'
 CREATE SCHEMA app AUTHORIZATION pharmalink_migrator;
 CREATE SCHEMA private AUTHORIZATION pharmalink_context_owner;
 REVOKE ALL ON SCHEMA private FROM PUBLIC;
-GRANT USAGE ON SCHEMA private TO pharmalink_runtime;
+GRANT USAGE ON SCHEMA private TO pharmalink_runtime, pharmalink_migrator;
 GRANT USAGE ON SCHEMA extensions TO pharmalink_context_owner;
 
 SET ROLE pharmalink_context_owner;
