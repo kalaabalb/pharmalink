@@ -13,9 +13,21 @@ import { CsrfOriginError } from "./csrf-protection.mjs";
 function response(status, headers = {}, body = null) {
   return Object.freeze({
     status,
-    headers: Object.freeze(headers),
+    headers: Object.freeze({ "Cache-Control": "no-store", ...headers }),
     body,
   });
+}
+
+function isCurrentScryptHashShape(value) {
+  if (typeof value !== "string") return false;
+  const parts = value.split("$");
+  return parts.length === 6 &&
+    parts[0] === "scrypt" &&
+    parts[1] === "32768" &&
+    parts[2] === "8" &&
+    parts[3] === "1" &&
+    /^[A-Za-z0-9_-]{22}$/.test(parts[4]) &&
+    /^[A-Za-z0-9_-]{86}$/.test(parts[5]);
 }
 
 function normalizeKey(value) {
@@ -59,8 +71,8 @@ export function createAuthenticationController({
   if (!csrfOriginGuard || typeof csrfOriginGuard.assertRequest !== "function") {
     throw new TypeError("A configured CSRF Origin guard is required.");
   }
-  if (typeof dummyPasswordHash !== "string" || !dummyPasswordHash.startsWith("scrypt$")) {
-    throw new TypeError("A valid precomputed dummy scrypt hash is required.");
+  if (!isCurrentScryptHashShape(dummyPasswordHash)) {
+    throw new TypeError("A valid precomputed dummy scrypt hash using the current profile is required.");
   }
   if (
     !Number.isSafeInteger(sessionLifetimeSeconds) ||
