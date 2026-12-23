@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pharmalink
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-postgres-only
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pharmalink"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  test:
+    image: postgres:17-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: pharmalink
+      PGUSER: pharmalink_runtime
+      PGPASSWORD: local-runtime-only
+    volumes:
+      - ./tests:/tests:ro
+    entrypoint: ["sh", "/tests/run.sh"]
+
+volumes:
+  pgdata:
