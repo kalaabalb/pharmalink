@@ -1,0 +1,51 @@
+# Generic identity and session foundation
+
+This is a framework-independent, non-production identity primitive for the generic SaaS control plane. It does not implement a complete login endpoint or production authentication deployment.
+
+## Requirements and tests
+
+Node.js 24 or later; no third-party runtime dependencies.
+
+```sh
+npm run check
+npm test
+```
+
+## Password handling
+
+- Uses Node.js `crypto.scrypt` with a fresh 16-byte random salt and a fixed, versioned parameter profile.
+- Encoded hashes include the algorithm and parameters so unsupported profiles fail closed.
+- Verification uses constant-time comparison for derived values.
+- Password input is bounded to 12–1024 UTF-8 bytes to prevent unbounded resource consumption.
+- Never log, return, email or store plaintext passwords.
+- Login handlers must use generic failure messages and rate limits; account-enumeration and abuse controls are not implemented here.
+
+The selected scrypt profile is a baseline for this test module, not a substitute for a production password-hashing review or deployment-specific resource testing.
+
+## Session handling
+
+- Session tokens contain 256 bits of cryptographically random entropy.
+- Only SHA-256 token hashes are persisted; the raw token is returned once.
+- Cookies use a `__Host-` name, `Path=/`, `Secure`, `HttpOnly`, and `SameSite=Lax`; no `Domain` attribute is emitted.
+- Cookie max-age is supplied by the caller. No product session lifetime is selected by this module.
+- Logout must revoke the matching server-side session and expire the cookie.
+- Password reset, password change, principal disablement and suspected compromise must revoke applicable sessions.
+
+## Persistence contract
+
+Apply `migrations/001_identity_sessions.sql` only through a reviewed migration process. It defines generic platform principals and opaque server-side sessions. It contains no tenant-owned records.
+
+Recommended server-side operations:
+
+1. Resolve a login identifier using the normalized identifier policy approved by the application; fetch only an active principal.
+2. Verify the supplied password against `password_hash`. Use a generic response for unknown identifier and wrong password; rate-limit before expensive verification.
+3. On successful authentication, create a random session token. Insert only its SHA-256 hash, principal ID, creation time and an explicit server-selected expiry into `platform_sessions`.
+4. Set the raw token in the session cookie. Never return it in JSON or log it.
+5. On each authenticated request, hash the cookie token, join the session to an active principal, and require `revoked_at IS NULL` and `expires_at > now()`.
+6. For logout, revoke the matching session row and expire the cookie. For global logout or credential compromise, revoke all sessions for the principal.
+7. Only after session validation, load current membership and permissions from the server-side authorization store. Pass that trusted principal to the tenant authorization-context policy.
+8. Set PostgreSQL tenant context transaction-locally, within the same transaction as protected queries.
+
+## Security gaps not implemented
+
+No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, database repository adapter, connection-pool integration, membership persistence, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
