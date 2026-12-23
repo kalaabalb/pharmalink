@@ -46,15 +46,16 @@ This directory is the authoritative working specification for Pharmalink. Docume
 | 30-workflow-state-transition-and-recovery-contract.md | Explicit workflow transitions, guards, cross-module ordering, failure recovery, and acceptance tests | Draft |
 
 
-## Current maturity and readiness assessment — 2026-12-10
+## Current maturity and readiness assessment — 2026-12-23
 
 The final repository-bounded assessment is recorded in [Physical Record Reconciliation Register §8.18](physical-record-reconciliation-register.md#818-final-documentation-maturity-and-readiness-assessment).
 
 - **Documentation maturity:** NOT SCORED. The former 95% estimate is withdrawn because no approved, reproducible scoring method supports it.
 - **Numbered specifications:** all 30 remain Draft.
-- **Open cross-cutting decisions:** DQ-001–DQ-015; 12 Evidence pending and 3 Deferred (DQ-002, DQ-004, DQ-005).
-- **Implementation:** not started in the inspected `main` tree; no source, schema, migrations, automated tests, build/dependency manifests, deployment configuration or CI workflows were present in the recorded inventory.
+- **Open cross-cutting decisions:** DQ-001–DQ-015; all 15 are Evidence pending and 0 are Deferred or Closed, matching the current Specification 04 risk register.
+- **Implementation:** no tracked application source, schema/ORM models, migrations, automated tests, build/dependency manifests, deployment configuration or CI workflows were present in the latest inspected `main` tree (33 tracked files: README plus 32 docs). This is a repository-bounded observation, not a claim about untracked work or other branches.
 - **Overall project progress:** NOT SCORED. The former 15% estimate is withdrawn for the same measurement reason.
+- **Five-phase review:** Phases 1–3 have proposed documentation baselines; Phase 4 confirmed that physical mapping and executable test evidence cannot be produced from the current documentation-only tree; Phase 5 reconciles the findings. These activities close no DQ item and do not create implementation or release authority.
 - **Readiness:** documentation is suitable for continued bounded review and owner decision-making, but it is not an approved implementation baseline, schema-lock approval or production-release authorization.
 
 A review section or committed document does not promote a specification to Approved, close a DQ item, prove a test passed, or authorize a capability. See §8.18 for the assessment scope, limitations and gate decisions.
