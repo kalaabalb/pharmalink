@@ -1,5 +1,3 @@
-\set ON_ERROR_STOP on
-
 CREATE SCHEMA extensions;
 CREATE EXTENSION pgcrypto WITH SCHEMA extensions;
 
