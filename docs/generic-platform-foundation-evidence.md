@@ -1,0 +1,53 @@
+# Generic platform foundation evidence — 2026-12-23
+
+**Status:** Non-production engineering evidence. This record does not approve the product specification, production schema, real personal-data processing, privileged production access, or release.
+
+## Scope
+
+This work is limited to generic SaaS control-plane foundations: identity, sessions, tenant membership, authorization context, and database access boundaries. It adds no medicine-specific or pharmacy-operational capability and contains no real customer records.
+
+## Request authentication boundary
+
+Pull request [#6](https://github.com/kalaabalb/pharmalink/pull/6) adds framework-independent request authentication around the existing opaque server-side session repository. It parses one host-only session cookie, rejects malformed/duplicate/oversized values, validates the token against the repository, and returns only an immutable subject/session context. It does not trust client-provided role, permission, or tenant claims.
+
+GitHub Actions run 43 (run ID 51289063765) completed successfully:
+- identity-session: syntax checks, Node tests, and PostgreSQL 17 migration fixture passed;
+- postgres-rls: isolated PostgreSQL RLS fixture passed;
+- authorization-context: 10 tests passed.
+
+PR #6 is open and ready for review, not merged. The request-authentication helper is not a complete HTTP authentication service. Login/logout handlers, CSRF, rate limiting, MFA, session rotation, membership loading, audit delivery, live request-to-database integration, and independent security review remain outstanding.
+
+## Tenant membership and permission store
+
+The candidate implementation in the tenant-membership-store branch adds:
+- generic platform tenant records;
+- unique principal-to-tenant membership records with active, suspended, and revoked states;
+- normalized permission-key grants stored separately from memberships;
+- a server-only repository that loads current membership and permission data by authenticated principal ID;
+- PostgreSQL migration and test-fixture coverage.
+
+No role name, permission list, or tenant membership is accepted from browser/client input. Tenant suspension maps to a non-active membership result. The repository returns the shape expected by the existing authorization-context policy.
+
+## Isolated development database evidence
+
+The additive migration named platform_tenant_memberships was applied to the isolated free development project. Supabase recorded migration version 20261223084300.
+
+Live verification confirmed:
+- all three new tables exist;
+- RLS is enabled and FORCE RLS is enabled on each;
+- zero RLS policies exist;
+- anon and authenticated have no SELECT or INSERT privileges;
+- the trusted service_role has the required SELECT, INSERT, UPDATE, and DELETE table privileges;
+- all three tables contain zero rows.
+
+The absence of client-facing policies is intentional: these are server-only control-plane tables. The server-side privileged credential must never be sent to browser/mobile code, committed, or logged. The server must enforce application authorization independently.
+
+The security advisor reports the expected informational “RLS enabled, no policy” findings for these server-only tables. It does not report a client grant. The unused-index notices concern empty development tables and are not treated as a production tuning decision.
+
+## Verification limits and next gates
+
+The five membership repository unit tests passed locally in the review environment. The PostgreSQL migration fixture has been extended to apply both identity and membership migrations twice and to verify RLS, grants, uniqueness, permission-key constraints, active permission lookup, and suspended-tenant behavior. That expanded fixture still requires its GitHub Actions result before it is claimed as passing.
+
+No real principals, tenants, memberships, permissions, or customer data were inserted into the development project. No paid resource was created. The development database is not a production environment.
+
+All 30 numbered product specifications remain Draft; DQ-001–DQ-015 remain Evidence pending. This implementation evidence does not close a DQ item, approve a specification, establish a legal opinion, appoint an operational owner, prove independent security review, or authorize production use.
