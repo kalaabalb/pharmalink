@@ -15,11 +15,11 @@ GitHub Actions run 43 (run ID 51289063765) completed successfully:
 - postgres-rls: isolated PostgreSQL RLS fixture passed;
 - authorization-context: 10 tests passed.
 
-PR #6 is open and ready for review, not merged. The request-authentication helper is not a complete HTTP authentication service. Login/logout handlers, CSRF, rate limiting, MFA, session rotation, membership loading, audit delivery, live request-to-database integration, and independent security review remain outstanding.
+PR #6 was merged into main on 2026-12-23. The request-authentication helper is not a complete HTTP authentication service. Login/logout handlers, CSRF, rate limiting, MFA, session rotation, audit delivery, live request-to-database integration, and independent security review remain outstanding.
 
 ## Tenant membership and permission store
 
-Replacement pull request [#8](https://github.com/kalaabalb/pharmalink/pull/8) adds:
+Replacement pull request [#8](https://github.com/kalaabalb/pharmalink/pull/8), merged into main on 2026-12-23, adds:
 - generic platform tenant records;
 - unique principal-to-tenant membership records with active, suspended, and revoked states;
 - normalized permission-key grants stored separately from memberships;
@@ -43,6 +43,14 @@ Live verification confirmed:
 The absence of client-facing policies is intentional: these are server-only control-plane tables. The server-side privileged credential must never be sent to browser/mobile code, committed, or logged. The server must enforce application authorization independently.
 
 The security advisor reports the expected informational “RLS enabled, no policy” findings for these server-only tables. It does not report a client grant. The unused-index notices concern empty development tables and are not treated as a production tuning decision.
+
+## Composed request authorization — direct main commit
+
+After PR #8 merged, commit `7649aafee8ef3f042a2e7d74d35b2e20286a5df8` added `createTenantRequestAuthorizer` and `withAuthorizedTenantRequest`. This composes session-cookie validation, persisted membership/permission loading, tenant authorization, and transaction-local PostgreSQL context binding before protected work. A follow-up commit added nine orchestration tests and CI syntax checks; the tests exercise authentication, suspended/missing permission denial, tenant ambiguity, client tenant selection validation, transaction commit/rollback, and connection release.
+
+The route's required permission must be selected by server-side route policy, never by client input. The tenant selector may originate from the request but is checked against persisted active membership and grants. This implementation remains framework-independent and uses deterministic repository/database-client fakes in tests. It is not a live HTTP-to-Supabase integration.
+
+The merged PR #8 post-merge GitHub Actions run 50 (ID `51290617500`) passed all three jobs: identity-session, postgres-rls, and authorization-context. The new composed request-authorization commits are awaiting their own CI result at the time this evidence record was updated.
 
 ## Verification limits and next gates
 
