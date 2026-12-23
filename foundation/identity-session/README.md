@@ -4,16 +4,11 @@ This is a framework-independent, non-production identity primitive for the gener
 
 ## Requirements and tests
 
-Node.js 24 or later; no third-party runtime dependencies.
-
-```sh
-npm run check
-npm test
-```
+Node.js 24 or later; no third-party runtime dependencies. Run npm run check and npm test.
 
 ## Password handling
 
-- Uses Node.js `crypto.scrypt` with a fresh 16-byte random salt and a fixed, versioned parameter profile.
+- Uses Node.js crypto.scrypt with a fresh 16-byte random salt and a fixed, versioned parameter profile.
 - Encoded hashes include the algorithm and parameters so unsupported profiles fail closed.
 - Verification uses constant-time comparison for derived values.
 - Password input is bounded to 12–1024 UTF-8 bytes to prevent unbounded resource consumption.
@@ -26,43 +21,46 @@ The selected scrypt profile is a baseline for this test module, not a substitute
 
 - Session tokens contain 256 bits of cryptographically random entropy.
 - Only SHA-256 token hashes are persisted; the raw token is returned once.
-- Cookies use a `__Host-` name, `Path=/`, `Secure`, `HttpOnly`, and `SameSite=Lax`; no `Domain` attribute is emitted.
+- Cookies use a __Host- name, Path=/, Secure, HttpOnly, and SameSite=Lax; no Domain attribute is emitted.
 - Cookie max-age is supplied by the caller. No product session lifetime is selected by this module.
 - Logout must revoke the matching server-side session and expire the cookie.
 - Password reset, password change, principal disablement and suspected compromise must revoke applicable sessions.
 
 ## Persistence contract
 
-Apply `migrations/001_identity_sessions.sql` only through a reviewed migration process. It defines generic platform principals and opaque server-side sessions. It contains no tenant-owned records.
+Apply migrations/001_identity_sessions.sql only through a reviewed migration process. It defines generic platform principals and opaque server-side sessions. It contains no tenant-owned records.
 
 Recommended server-side operations:
 
 1. Resolve a login identifier using the normalized identifier policy approved by the application; fetch only an active principal.
-2. Verify the supplied password against `password_hash`. Use a generic response for unknown identifier and wrong password; rate-limit before expensive verification.
-3. On successful authentication, create a random session token. Insert only its SHA-256 hash, principal ID, creation time and an explicit server-selected expiry into `platform_sessions`.
+2. Verify the supplied password against password_hash. Use a generic response for unknown identifier and wrong password; rate-limit before expensive verification.
+3. On successful authentication, create a random session token. Insert only its SHA-256 hash, principal ID, creation time and an explicit server-selected expiry into platform_sessions.
 4. Set the raw token in the session cookie. Never return it in JSON or log it.
-5. On each authenticated request, hash the cookie token, join the session to an active principal, and require `revoked_at IS NULL` and `expires_at > now()`.
+5. On each authenticated request, hash the cookie token, join the session to an active principal, and require revoked_at IS NULL and expires_at > now().
 6. For logout, revoke the matching session row and expire the cookie. For global logout or credential compromise, revoke all sessions for the principal.
 7. Only after session validation, load current membership and permissions from the server-side authorization store. Pass that trusted principal to the tenant authorization-context policy.
 8. Set PostgreSQL tenant context transaction-locally, within the same transaction as protected queries.
 
-## Security gaps not implemented
-
-No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, database repository adapter, connection-pool integration, membership persistence, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
-
-## CI coverage
-
-The repository workflow runs the Node.js unit tests and applies the PostgreSQL migration twice to a disposable PostgreSQL 17 instance before checking schema constraints and session revocation behavior. This is a repeatability and schema-contract test only; it is not a production migration approval.
-
-
 ## Server-side repository and tenant transaction boundary
 
-`src/repository.mjs` provides parameterized persistence operations for active principal lookup, session creation, session validation, activity timestamps, and session revocation. It fails closed on duplicate lookup results and refuses expired session creation.
+src/repository.mjs provides parameterized persistence operations for active principal lookup, session creation, session validation, activity timestamps, and session revocation. It fails closed on duplicate lookup results and refuses expired session creation.
 
 The repository's SQL client must exist only on a trusted server. The Supabase identity/session tables have RLS enabled with no client-facing policies. The server-side credential used for these control-plane tables is privileged and must never be placed in browser/mobile code, public environment variables, source control, or logs. The server must enforce authentication and authorization independently because privileged credentials bypass RLS.
 
-`withTenantTransaction` binds tenant, subject, and permission context using transaction-local `set_config(..., true)`, runs protected work on the same connection, and commits or rolls back before releasing it. The context must come from the trusted authorization policy after current membership and permission checks; never accept tenant or permission claims directly from request input.
+withTenantTransaction binds tenant, subject, and permission context using transaction-local set_config(..., true), runs protected work on the same connection, and commits or rolls back before releasing it. The context must come from the trusted authorization policy after current membership and permission checks; never accept tenant or permission claims directly from request input.
 
 This helper does not create tenant RLS policies. Tenant-owned schemas and policies remain a separate reviewed task.
 
-The repository tests use a deterministic fake query client. They check parameter binding, active-session predicates, fail-closed duplicate handling, revocation scope, and transaction lifecycle. They are contract tests, not a live PostgreSQL integration test or production approval.
+## Request authentication boundary
+
+src/request-authentication.mjs extracts exactly one well-formed __Host-pharmalink_session cookie and validates it through the server-side repository. Missing, malformed, duplicate, expired, revoked, or disabled sessions return null. A valid result contains only an immutable subjectId and sessionId; it does not accept or propagate client-supplied roles, permissions, or tenant identifiers.
+
+An HTTP adapter may pass the raw Cookie request header as cookieHeader. It must use the repository created with a trusted server-side database connection. It must not construct identity context from request body, query parameters, arbitrary headers, or decoded JWT/user metadata. This helper is not yet a Fastify/Express middleware and does not itself implement CSRF protection, login/logout routes, rate limiting, or membership loading.
+
+## Security gaps not implemented
+
+No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, membership persistence, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
+
+## CI coverage
+
+The repository workflow runs the Node.js unit tests and applies the PostgreSQL migration twice to a disposable PostgreSQL 17 instance before checking schema constraints and session revocation behavior. Repository adapter and request authentication tests currently use deterministic fakes; they are contract tests, not a live application request-to-database integration test or production approval.
