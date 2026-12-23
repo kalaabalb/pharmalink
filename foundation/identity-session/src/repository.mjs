@@ -1,0 +1,130 @@
+import { hashSessionToken } from "./credentials.mjs";
+
+function assertClient(client) {
+  if (!client || typeof client.query !== "function") {
+    throw new TypeError("A trusted server-side SQL query client is required.");
+  }
+}
+
+/** Server-only adapter. Never pass an elevated Supabase credential to a client. */
+export function createIdentitySessionRepository(client) {
+  assertClient(client);
+  return Object.freeze({
+    async findActivePrincipalByLogin(identifier) {
+      if (typeof identifier !== "string" || !identifier.trim()) return null;
+      const { rows } = await client.query(
+        `SELECT principal_id, login_identifier, password_hash, status
+           FROM public.platform_principals
+          WHERE lower(login_identifier) = lower($1) AND status = 'active'
+          LIMIT 2`,
+        [identifier],
+      );
+      if (rows.length > 1) throw new Error("Duplicate principals.");
+      return rows[0] ?? null;
+    },
+
+    async createSession({ principalId, tokenHash, expiresAt }) {
+      if (typeof principalId !== "string" || !principalId.trim()) {
+        throw new TypeError("A principal ID is required.");
+      }
+      if (!Buffer.isBuffer(tokenHash) || tokenHash.length !== 32) {
+        throw new TypeError("A 32-byte session token hash is required.");
+      }
+      const expiry = new Date(expiresAt);
+      if (!Number.isFinite(expiry.getTime()) || expiry <= new Date()) {
+        throw new RangeError("Session expiry must be in the future.");
+      }
+      const { rows } = await client.query(
+        `INSERT INTO public.platform_sessions (principal_id, token_hash, expires_at)
+         SELECT p.principal_id, $2, $3 FROM public.platform_principals p
+          WHERE p.principal_id = $1 AND p.status = 'active'
+         RETURNING session_id, principal_id, created_at, expires_at`,
+        [principalId, tokenHash, expiry.toISOString()],
+      );
+      if (rows.length !== 1) throw new Error("Active principal not found.");
+      return rows[0];
+    },
+
+    async findPrincipalForSession(rawToken) {
+      const tokenHash = hashSessionToken(rawToken);
+      const { rows } = await client.query(
+        `SELECT p.principal_id, p.login_identifier, p.status,
+                s.session_id, s.expires_at, s.last_seen_at
+           FROM public.platform_sessions s
+           JOIN public.platform_principals p ON p.principal_id = s.principal_id
+          WHERE s.token_hash = $1 AND s.revoked_at IS NULL
+            AND s.expires_at > now() AND p.status = 'active'
+          LIMIT 2`,
+        [tokenHash],
+      );
+      if (rows.length > 1) throw new Error("Duplicate session records.");
+      if (!rows[0]) return null;
+      await client.query(
+        `UPDATE public.platform_sessions SET last_seen_at = now()
+          WHERE session_id = $1 AND revoked_at IS NULL AND expires_at > now()`,
+        [rows[0].session_id],
+      );
+      return rows[0];
+    },
+
+    async revokeSession(rawToken) {
+      const tokenHash = hashSessionToken(rawToken);
+      const { rows } = await client.query(
+        `UPDATE public.platform_sessions SET revoked_at = now()
+          WHERE token_hash = $1 AND revoked_at IS NULL RETURNING session_id`,
+        [tokenHash],
+      );
+      return rows.length === 1;
+    },
+
+    async revokeAllPrincipalSessions(principalId) {
+      if (typeof principalId !== "string" || !principalId.trim()) {
+        throw new TypeError("A principal ID is required.");
+      }
+      const { rows } = await client.query(
+        `UPDATE public.platform_sessions SET revoked_at = now()
+          WHERE principal_id = $1 AND revoked_at IS NULL RETURNING session_id`,
+        [principalId],
+      );
+      return rows.length;
+    },
+  });
+}
+
+/** Run protected work with validated context bound to one transaction. */
+export async function withTenantTransaction(pool, context, work) {
+  if (!pool || typeof pool.connect !== "function") {
+    throw new TypeError("A PostgreSQL pool is required.");
+  }
+  if (
+    !context ||
+    !["tenantId", "subjectId", "permission"].every(
+      (key) => typeof context[key] === "string" && context[key].trim(),
+    )
+  ) {
+    throw new TypeError("A validated server-side authorization context is required.");
+  }
+  if (typeof work !== "function") throw new TypeError("A callback is required.");
+
+  const client = await pool.connect();
+  let active = false;
+  try {
+    await client.query("BEGIN");
+    active = true;
+    await client.query(
+      "SELECT set_config('app.current_tenant_id', $1, true), set_config('app.current_subject_id', $2, true), set_config('app.current_permission', $3, true)",
+      [context.tenantId, context.subjectId, context.permission],
+    );
+    const value = await work(client);
+    await client.query("COMMIT");
+    active = false;
+    return value;
+  } catch (error) {
+    if (active) {
+      try { await client.query("ROLLBACK"); } catch { /* preserve original error */ }
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
