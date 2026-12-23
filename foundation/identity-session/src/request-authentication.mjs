@@ -6,7 +6,7 @@ import { SESSION_COOKIE_NAME } from "./session-cookie.mjs";
  * Duplicate session-cookie names are rejected to avoid parser ambiguity.
  */
 export function readSessionToken(cookieHeader) {
-  if (typeof cookieHeader !== "string" || cookieHeader.length === 0) return null;
+  if (typeof cookieHeader !== "string" || cookieHeader.length === 0 || cookieHeader.length > 16_384) return null;
 
   let found = false;
   let token = null;
