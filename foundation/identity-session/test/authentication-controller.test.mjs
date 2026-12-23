@@ -25,6 +25,11 @@ function fixture({ rateResult = { allowed: true }, rateError = null, repositoryE
       return null;
     },
     async createSession(args) { calls.create.push(args); },
+    async rotateSessionToken(args) {
+      calls.rotate = calls.rotate ?? [];
+      calls.rotate.push(args);
+      return { expires_at: new Date(1_800_003_600_000) };
+    },
     async revokeSession(token) { calls.revoke.push(token); return true; },
   };
   const rateLimiter = {
@@ -131,6 +136,50 @@ test("malformed login input does not query identity persistence", async () => {
   });
   assert.equal(result.status, 400);
   assert.equal(calls.lookup.length, 0);
+});
+
+test("refresh rotates the opaque token and applies an absolute lifetime cap", async () => {
+  const { controller, calls } = fixture();
+  const currentToken = "pl_sess_" + "A".repeat(43);
+  const result = await controller.refresh({
+    origin,
+    clientAddress: "192.0.2.10",
+    cookieHeader: `__Host-pharmalink_session=${currentToken}`,
+  });
+
+  assert.equal(result.status, 204);
+  assert.match(result.headers["Set-Cookie"], /^__Host-pharmalink_session=pl_sess_/);
+  assert.equal(calls.rotate.length, 1);
+  assert.equal(calls.rotate[0].currentToken, currentToken);
+  assert.equal(Buffer.isBuffer(calls.rotate[0].newTokenHash), true);
+  assert.equal(calls.rotate[0].newTokenHash.length, 32);
+  assert.equal(calls.rotate[0].sessionLifetimeSeconds, 3600);
+  assert.equal(calls.rotate[0].absoluteSessionLifetimeSeconds, 2_592_000);
+  assert.equal(calls.rate.length, 1);
+});
+
+test("refresh rejects invalid sessions and clears the cookie", async () => {
+  const { controller, calls } = fixture();
+  const result = await controller.refresh({
+    origin,
+    clientAddress: "192.0.2.10",
+    cookieHeader: "other=value",
+  });
+  assert.equal(result.status, 401);
+  assert.match(result.headers["Set-Cookie"], /Max-Age=0/);
+  assert.equal(calls.rotate.length, 0);
+});
+
+test("refresh requires a trusted Origin before rate limiting", async () => {
+  const { controller, calls } = fixture();
+  const result = await controller.refresh({
+    origin: "https://evil.example",
+    clientAddress: "192.0.2.10",
+    cookieHeader: "__Host-pharmalink_session=" + "pl_sess_" + "A".repeat(43),
+  });
+  assert.equal(result.status, 403);
+  assert.equal(calls.rate.length, 0);
+  assert.equal(calls.rotate.length, 0);
 });
 
 test("logout revokes the presented session and clears the cookie", async () => {
