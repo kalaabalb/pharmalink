@@ -10,7 +10,7 @@ const dummyPasswordHash = await hashPassword("dummy password value for timing");
 const principalPasswordHash = await hashPassword(password);
 
 function fixture({ rateResult = { allowed: true }, rateError = null, repositoryError = null } = {}) {
-  const calls = { rate: [], lookup: [], create: [], revoke: [] };
+  const calls = { rate: [], lookup: [], create: [], rotate: [], revoke: [] };
   const repository = {
     async findActivePrincipalByLogin(identifier) {
       calls.lookup.push(identifier);
