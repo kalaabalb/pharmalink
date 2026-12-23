@@ -133,7 +133,7 @@ BEGIN
     1, v_tenant_id::text, v_subject_id::text, v_permission,
     v_issued_at, v_expires_at, v_nonce
   )::text;
-  IF v_canonical_payload <> v_payload_text THEN
+  IF replace(v_canonical_payload, ' ', '') <> v_payload_text THEN
     RETURN false;
   END IF;
 
