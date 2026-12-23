@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSessionCredential } from "../src/credentials.mjs";
+import { createSessionCredential, hashSessionToken } from "../src/credentials.mjs";
 import { createIdentitySessionRepository, withTenantTransaction } from "../src/repository.mjs";
 
 function fakeDb(responses = []) {
@@ -43,6 +43,70 @@ test("unknown sessions return null without updating activity", async () => {
   const db = fakeDb([{ rows: [] }]);
   assert.equal(await createIdentitySessionRepository(db).findPrincipalForSession(credential.token), null);
   assert.equal(db.calls.length, 1);
+});
+
+test("session token rotation atomically replaces the hash and caps absolute lifetime", async () => {
+  const current = createSessionCredential();
+  const replacement = createSessionCredential();
+  const db = fakeDb([{ rows: [{
+    session_id: "s1",
+    principal_id: "p1",
+    expires_at: new Date(Date.now() + 3_600_000),
+  }] }]);
+  const repo = createIdentitySessionRepository(db);
+  const result = await repo.rotateSessionToken({
+    currentToken: current.token,
+    newTokenHash: replacement.tokenHash,
+    sessionLifetimeSeconds: 3600,
+    absoluteSessionLifetimeSeconds: 2_592_000,
+  });
+
+  assert.equal(result.session_id, "s1");
+  assert.deepEqual(db.calls[0].values, [
+    hashSessionToken(current.token),
+    replacement.tokenHash,
+    3600,
+    2_592_000,
+  ]);
+  assert.match(db.calls[0].sql, /SET token_hash = \$2/);
+  assert.match(db.calls[0].sql, /LEAST\(/);
+  assert.match(db.calls[0].sql, /s.created_at \+ make_interval/);
+  assert.match(db.calls[0].sql, /s.revoked_at IS NULL/);
+  assert.match(db.calls[0].sql, /s.expires_at > now\(\)/);
+  assert.match(db.calls[0].sql, /p.status = 'active'/);
+});
+
+test("session rotation rejects invalid replacement hashes and lifetime settings", async () => {
+  const current = createSessionCredential();
+  const db = fakeDb();
+  const repo = createIdentitySessionRepository(db);
+
+  await assert.rejects(repo.rotateSessionToken({
+    currentToken: current.token,
+    newTokenHash: Buffer.from("short"),
+    sessionLifetimeSeconds: 3600,
+    absoluteSessionLifetimeSeconds: 2_592_000,
+  }), /32-byte replacement session token hash/);
+
+  await assert.rejects(repo.rotateSessionToken({
+    currentToken: current.token,
+    newTokenHash: createSessionCredential().tokenHash,
+    sessionLifetimeSeconds: 3600,
+    absoluteSessionLifetimeSeconds: 300,
+  }), /Invalid sliding or absolute session lifetime/);
+  assert.equal(db.calls.length, 0);
+});
+
+test("session rotation fails closed when the old token is no longer active", async () => {
+  const current = createSessionCredential();
+  const db = fakeDb([{ rows: [] }]);
+  const result = await createIdentitySessionRepository(db).rotateSessionToken({
+    currentToken: current.token,
+    newTokenHash: createSessionCredential().tokenHash,
+    sessionLifetimeSeconds: 3600,
+    absoluteSessionLifetimeSeconds: 2_592_000,
+  });
+  assert.equal(result, null);
 });
 
 test("single-session and all-session revocation use scoped parameterized queries", async () => {
