@@ -74,6 +74,26 @@ BEGIN
       NULL;
     END;
 
+    BEGIN
+      INSERT INTO app.tenant_records (tenant_id, record_id, parent_record_id, label)
+      VALUES (
+        v_tenant,
+        '40000000-0000-4000-8000-000000000002',
+        CASE WHEN v_tenant = '00000000-0000-4000-8000-000000000001'
+          THEN '20000000-0000-4000-8000-000000000001'::uuid
+          ELSE '10000000-0000-4000-8000-000000000001'::uuid END,
+        'forbidden cross-tenant parent reference'
+      );
+      RAISE EXCEPTION 'cross-tenant parent reference unexpectedly succeeded';
+    EXCEPTION WHEN foreign_key_violation THEN
+      NULL;
+    END;
+
+    UPDATE app.tenant_records SET label = 'same-tenant update'
+      WHERE tenant_id = v_tenant;
+    GET DIAGNOSTICS v_changed = ROW_COUNT;
+    IF v_changed <> v_rows THEN RAISE EXCEPTION 'same-tenant update changed % rows, expected %', v_changed, v_rows; END IF;
+
     UPDATE app.tenant_records SET label = 'cross-tenant tamper'
       WHERE tenant_id = v_other_tenant;
     GET DIAGNOSTICS v_changed = ROW_COUNT;
