@@ -59,3 +59,14 @@ The five membership repository unit tests passed locally in the review environme
 No real principals, tenants, memberships, permissions, or customer data were inserted into the development project. No paid resource was created. The development database is not a production environment.
 
 All 30 numbered product specifications remain Draft; DQ-001–DQ-015 remain Evidence pending. This implementation evidence does not close a DQ item, approve a specification, establish a legal opinion, appoint an operational owner, prove independent security review, or authorize production use.
+
+
+## Permission-gated tenant RLS fixture — direct main commits
+
+Commits `ad801bfc2263ed9047a913752756a7aca6e207b4` and `4ce1e44bd97122a876e3a1187ca55e8d611646c8` changed the isolated generic tenant-record fixture from a tenant-ID-only policy to explicit command-specific policies. SELECT requires a non-empty subject context and a server-selected `tenant.records.read` or `tenant.records.manage` permission. INSERT, UPDATE, and DELETE require `tenant.records.manage`. The fixture tests missing subject context, read-only mutation denial, cross-tenant access, same-tenant foreign keys, and transaction-local context reset. GitHub Actions run 63 (ID `51291644069`) passed all three jobs, including the expanded PostgreSQL RLS fixture. Run 62 was an intermediate revision in which the policy update landed before the matching fixture update; it failed, and the corrected combined revision passed in run 63.
+
+A critical limitation is now explicit in the harness documentation: PostgreSQL custom settings used for tenant/subject/permission context are not cryptographically authenticated. A database client able to execute arbitrary SQL as the runtime role can set those values itself. This pattern protects against missing context and ordinary query mistakes, not arbitrary SQL injection or a compromised runtime credential. A signed-context verification mechanism or database-side membership authorization boundary remains an open security design gate. No tenant-owned production data may be enabled on the strength of this fixture alone.
+
+## Browser CSRF origin guard — direct main commits
+
+Commits `fa53adc364354ad0674776fd6f2964224f2f49e6` and `506780da03ca7cdad75cb853238252f7d8a4fde4` add a framework-independent Origin-header guard for cookie-authenticated browser requests. It uses an explicit exact-origin allowlist, requires Origin for state-changing methods, and rejects missing/null/untrusted/non-canonical origins and sibling subdomains. Ten tests cover the guard. The package check script includes syntax validation for the helper and test. This guard is not yet wired into an HTTP server; no HTTP server exists in the current foundation. CI verification for these latest commits is pending at the time of this evidence update.
