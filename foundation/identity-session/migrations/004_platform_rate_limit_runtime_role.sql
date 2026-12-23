@@ -1,17 +1,27 @@
 BEGIN;
 
 DO $role$
+DECLARE
+  invalid_role boolean;
 BEGIN
-  CREATE ROLE pharmalink_control_runtime
-    NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT;
-EXCEPTION
-  WHEN duplicate_object THEN
-    NULL;
+  BEGIN
+    CREATE ROLE pharmalink_control_runtime
+      NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT;
+  EXCEPTION
+    WHEN duplicate_object THEN
+      NULL;
+  END;
+
+  SELECT rolsuper OR rolbypassrls OR rolcanlogin OR rolcreatedb OR rolcreaterole OR rolinherit
+    INTO invalid_role
+    FROM pg_roles
+   WHERE rolname = 'pharmalink_control_runtime';
+
+  IF invalid_role IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'pharmalink_control_runtime exists with unsafe role attributes';
+  END IF;
 END
 $role$;
-
-ALTER ROLE pharmalink_control_runtime
-  NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT;
 
 REVOKE ALL ON SCHEMA platform_private
   FROM PUBLIC, anon, authenticated, service_role;
