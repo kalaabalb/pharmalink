@@ -126,3 +126,10 @@ GitHub Actions run 142 (ID `51296199687`) passed all four jobs. The identity/ses
 Supabase migrations `platform_rate_limits` and `platform_rate_limit_runtime_role` were applied to the free `pharmalink-dev` project. Live inspection confirmed RLS and FORCE RLS, one policy for `pharmalink_control_runtime`, zero rows, no schema/table/function access for `anon`, `authenticated`, or `service_role`, and the intended grants for the dedicated runtime group. The recorded Supabase migration versions are `20261223091553` and `20261223091936`.
 
 No LOGIN role or password has been provisioned for the group because the application host and database connection deployment have not been selected. The adapter has not yet been exercised through a live application connection to Supabase. A scheduled cleanup job is also outstanding. Fixed-window boundary bursts and abuse thresholds require product/security policy review. This remains generic platform infrastructure, not production approval.
+
+
+## Scheduled expiry cleanup — Supabase development project
+
+Supabase Cron (`pg_cron` 1.6.4) was enabled in `pharmalink-dev`. Active job `pharmalink-rate-limit-cleanup` runs daily at `03:17 UTC` and executes the bounded command `SELECT platform_private.prune_expired_login_rate_limits(5000);`. The job is recorded as running under database role `postgres`; this is a fixed cleanup command with a bounded batch size, but a dedicated scheduler login should be considered before production. The database timezone is UTC. Live inspection confirmed the job is active and the rate-limit table remains empty. The cleanup function was exercised against a synthetic expired row inside a transaction and rolled back; no test row remained.
+
+Supabase records migration `rate_limit_cleanup_cron` at version `20261223092150`. This uses the existing free database and does not create a separate paid service.
