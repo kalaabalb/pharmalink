@@ -128,3 +128,14 @@ Tests verify the token is bound on the same connection, raw unsigned GUCs are no
 `createBrowserTenantRequestExecutor` composes the exact-Origin CSRF guard with `withSignedAuthorizedTenantRequest`. The framework adapter passes the actual HTTP method and Origin header; the guard runs before session/membership authorization or tenant DB checkout. Safe methods do not require Origin; state-changing cookie-authenticated browser requests require an exact configured origin. The executor then uses the signed tenant context transaction path.
 
 This is framework-neutral orchestration, not a deployed HTTP middleware or complete server. The eventual HTTP adapter must pass method and Origin from the actual request, select `requiredPermission` from server-owned route policy, and ensure no state-changing operation is exposed through GET/HEAD/OPTIONS. Cross-origin API clients require a separately designed authentication boundary; do not weaken the browser Origin guard to accommodate them.
+
+
+## Generic login/logout controller
+
+`createAuthenticationController` provides framework-neutral login and logout operations over the existing server-only repositories. Login requires an exact trusted Origin, consumes two HMAC-obfuscated rate-limit buckets (source address and normalized identifier), verifies passwords using the existing scrypt helper, performs a dummy scrypt verification for unknown identifiers, creates an opaque session, persists only its token hash, and returns the raw token only in the Secure/HttpOnly/SameSite cookie. Unknown identifiers and incorrect passwords share the same generic 401 response. Rate-limit infrastructure errors fail closed with 503.
+
+Logout requires a trusted Origin, revokes the presented session when well formed, and clears the cookie. The controller returns plain status/header/body objects; a future HTTP adapter must map them to actual responses and must not log request passwords, raw session tokens, cookie headers, or signing material.
+
+The rate-limiter adapter must provide an atomic, shared `consume(key, { limit, windowSeconds })` operation. The controller HMACs identifiers and source addresses before passing bucket keys to the adapter. In-memory per-process rate limiting is not sufficient for a multi-instance deployment. The adapter must use source addresses derived from trusted proxy configuration; never trust arbitrary client-supplied forwarding headers.
+
+The session lifetime, limits, window, dummy password hash, rate-limit key, and exact trusted origins are explicit deployment configuration. This controller does not implement registration, email/phone verification, password reset, MFA, lockout policy review, distributed rate-limiter storage, audit delivery, or an HTTP framework integration. It is not a complete production authentication service.
