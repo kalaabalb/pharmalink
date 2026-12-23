@@ -70,3 +70,10 @@ A critical limitation is now explicit in the harness documentation: PostgreSQL c
 ## Browser CSRF origin guard — direct main commits
 
 Commits `fa53adc364354ad0674776fd6f2964224f2f49e6` and `506780da03ca7cdad75cb853238252f7d8a4fde4` add a framework-independent Origin-header guard for cookie-authenticated browser requests. It uses an explicit exact-origin allowlist, requires Origin for state-changing methods, and rejects missing/null/untrusted/non-canonical origins and sibling subdomains. Ten tests cover the guard. The package check script includes syntax validation for the helper and test. This guard is not yet wired into an HTTP server; no HTTP server exists in the current foundation. GitHub Actions run 70 (ID `51291919338`) passed all three jobs on the documentation-updated main revision: postgres-rls, identity-session (including syntax checks, Node tests, and PostgreSQL migration fixture), and authorization-context. The new CSRF tests are included in the identity-session Node test suite.
+
+
+## Signed tenant-context token primitive — direct main commits
+
+Commits `86d54b06df925373da236eed283da33fafb1c038`, `69c71bc835515cda91324de8ec77fbd5f21d8e6d`, and `fd57fefe89e9131d309f7574d5757edf8751e101` add a framework-independent HMAC-SHA-256 tenant-context token prototype and unit tests. The payload is canonical, time-bounded to at most 60 seconds, binds tenant UUID, authenticated subject UUID, and route permission, includes a random nonce, and uses constant-time signature comparison in Node. GitHub Actions run 75 (ID `51292486840`) passed all three jobs on the code revision: postgres-rls, authorization-context, and identity-session.
+
+This does **not** close the database trust gap. The signer is not yet wired into the tenant transaction helper; no PostgreSQL verifier exists; the existing RLS fixture still uses unsigned custom GUC context. The signing key is not provisioned to the database, key rotation is not implemented, and no production secret is stored. No tenant-owned production data is authorized. The prototype is an incremental tested component only.
