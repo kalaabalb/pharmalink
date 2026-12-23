@@ -56,3 +56,15 @@ jobs:
         if: always()
         working-directory: foundation/identity-session
         run: docker compose -f compose.yaml down -v
+
+  signed-tenant-context:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run signed tenant-context PostgreSQL integration fixture
+        working-directory: foundation/signed-tenant-context
+        run: docker compose -f compose.yaml up --build --abort-on-container-exit --exit-code-from test
+      - name: Tear down signed tenant-context fixture
+        if: always()
+        working-directory: foundation/signed-tenant-context
+        run: docker compose -f compose.yaml down -v
