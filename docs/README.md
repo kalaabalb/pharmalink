@@ -159,3 +159,6 @@ Technical recommendations may be recorded as proposed initial defaults for the i
 
 This ownership clarification does not approve or enable any regulated or domain-operational capability. Capabilities outside the currently permitted generic platform-foundation scope remain excluded or deferred pending appropriate review and authorization.
 
+
+
+A signed tenant-context token prototype has been added to the generic identity/session foundation. It is HMAC-SHA-256 signed, binds tenant, authenticated subject, and server-selected permission, includes a nonce, and expires within 60 seconds. Its Node unit suite passed as part of Actions run `51292486840`. This is not yet integrated with PostgreSQL: the existing GUC-based RLS fixture remains the active test model, so the tenant-context trust gap remains open. See the generic foundation evidence file for the exact scope and limitations.
