@@ -94,6 +94,14 @@ BEGIN
     GET DIAGNOSTICS v_changed = ROW_COUNT;
     IF v_changed <> v_rows THEN RAISE EXCEPTION 'same-tenant update changed % rows, expected %', v_changed, v_rows; END IF;
 
+    DELETE FROM app.tenant_records
+      WHERE tenant_id = v_tenant
+        AND record_id = CASE WHEN v_tenant = '00000000-0000-4000-8000-000000000001'
+          THEN '30000000-0000-4000-8000-000000000001'::uuid
+          ELSE '30000000-0000-4000-8000-000000000002'::uuid END;
+    GET DIAGNOSTICS v_changed = ROW_COUNT;
+    IF v_changed <> 1 THEN RAISE EXCEPTION 'same-tenant delete removed % rows, expected 1', v_changed; END IF;
+
     UPDATE app.tenant_records SET label = 'cross-tenant tamper'
       WHERE tenant_id = v_other_tenant;
     GET DIAGNOSTICS v_changed = ROW_COUNT;
