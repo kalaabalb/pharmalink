@@ -19,7 +19,7 @@ PR #6 is open and ready for review, not merged. The request-authentication helpe
 
 ## Tenant membership and permission store
 
-The candidate implementation in the tenant-membership-store branch adds:
+Pull request [#7](https://github.com/kalaabalb/pharmalink/pull/7) adds:
 - generic platform tenant records;
 - unique principal-to-tenant membership records with active, suspended, and revoked states;
 - normalized permission-key grants stored separately from memberships;
@@ -46,7 +46,7 @@ The security advisor reports the expected informational “RLS enabled, no polic
 
 ## Verification limits and next gates
 
-The five membership repository unit tests passed locally in the review environment. The PostgreSQL migration fixture has been extended to apply both identity and membership migrations twice and to verify RLS, grants, uniqueness, permission-key constraints, active permission lookup, and suspended-tenant behavior. That expanded fixture still requires its GitHub Actions result before it is claimed as passing.
+The five membership repository unit tests passed locally in the review environment. GitHub Actions run 44 (run ID 51289640875) completed successfully across all three jobs. The identity-session job passed syntax checks, all Node.js tests, and the PostgreSQL 17 fixture, which applied both identity and membership migrations twice and verified RLS, grants, uniqueness, permission-key constraints, active permission lookup, and suspended-tenant behavior. The postgres-rls fixture and authorization-context suite also passed.
 
 No real principals, tenants, memberships, permissions, or customer data were inserted into the development project. No paid resource was created. The development database is not a production environment.
 
