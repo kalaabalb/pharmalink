@@ -50,7 +50,7 @@ After PR #8 merged, commit `7649aafee8ef3f042a2e7d74d35b2e20286a5df8` added `cre
 
 The route's required permission must be selected by server-side route policy, never by client input. The tenant selector may originate from the request but is checked against persisted active membership and grants. This implementation remains framework-independent and uses deterministic repository/database-client fakes in tests. It is not a live HTTP-to-Supabase integration.
 
-The merged PR #8 post-merge GitHub Actions run 50 (ID `51290617500`) passed all three jobs: identity-session, postgres-rls, and authorization-context. The new composed request-authorization commits are awaiting their own CI result at the time this evidence record was updated.
+The merged PR #8 post-merge GitHub Actions run 50 (ID `51290617500`) passed all three jobs: identity-session, postgres-rls, and authorization-context. The composed request-authorization tests passed in GitHub Actions run 53 (ID `51290869368`): all three jobs passed, including 35 identity/session tests (35 passed, 0 failed). A review then identified that the tenant transaction helper set `app.current_tenant_id` while the RLS fixture policy still read `app.tenant_id`. The policy, seed setup, and tests were aligned on `app.current_tenant_id`; the fixture now also checks the bound synthetic subject and permission settings. The final combined revision passed all three jobs in run 59 (ID `51291092539`), including the PostgreSQL RLS fixture and identity/session migration tests.
 
 ## Verification limits and next gates
 
