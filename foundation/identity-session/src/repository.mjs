@@ -48,23 +48,20 @@ export function createIdentitySessionRepository(client) {
     async findPrincipalForSession(rawToken) {
       const tokenHash = hashSessionToken(rawToken);
       const { rows } = await client.query(
-        `SELECT p.principal_id, p.login_identifier, p.status,
-                s.session_id, s.expires_at, s.last_seen_at
-           FROM public.platform_sessions s
-           JOIN public.platform_principals p ON p.principal_id = s.principal_id
-          WHERE s.token_hash = $1 AND s.revoked_at IS NULL
-            AND s.expires_at > now() AND p.status = 'active'
-          LIMIT 2`,
+        `UPDATE public.platform_sessions AS s
+            SET last_seen_at = now()
+           FROM public.platform_principals AS p
+          WHERE s.principal_id = p.principal_id
+            AND s.token_hash = $1
+            AND s.revoked_at IS NULL
+            AND s.expires_at > now()
+            AND p.status = 'active'
+          RETURNING p.principal_id, p.login_identifier, p.status,
+                    s.session_id, s.expires_at, s.last_seen_at`,
         [tokenHash],
       );
       if (rows.length > 1) throw new Error("Duplicate session records.");
-      if (!rows[0]) return null;
-      await client.query(
-        `UPDATE public.platform_sessions SET last_seen_at = now()
-          WHERE session_id = $1 AND revoked_at IS NULL AND expires_at > now()`,
-        [rows[0].session_id],
-      );
-      return rows[0];
+      return rows[0] ?? null;
     },
 
     async revokeSession(rawToken) {
