@@ -139,3 +139,16 @@ Logout requires a trusted Origin, revokes the presented session when well formed
 The rate-limiter adapter must provide an atomic, shared `consume(key, { limit, windowSeconds })` operation. The controller HMACs identifiers and source addresses before passing bucket keys to the adapter. In-memory per-process rate limiting is not sufficient for a multi-instance deployment. The adapter must use source addresses derived from trusted proxy configuration; never trust arbitrary client-supplied forwarding headers.
 
 The session lifetime, limits, window, dummy password hash, rate-limit key, and exact trusted origins are explicit deployment configuration. This controller does not implement registration, email/phone verification, password reset, MFA, lockout policy review, distributed rate-limiter storage, audit delivery, or an HTTP framework integration. It is not a complete production authentication service.
+
+
+## PostgreSQL-backed login rate limiting
+
+`createPostgresRateLimiter` implements the controller's shared atomic fixed-window rate-limiter contract using the private `platform_private` schema. It accepts only 64-character lowercase HMAC bucket keys, parameterizes every call, returns a bounded retry interval, and exposes bounded expiry cleanup. The SQL functions use `SECURITY INVOKER` with a fixed `search_path = pg_catalog`; they do not bypass RLS. The table stores keyed digests, window IDs, counters and expiry timestamps—not raw identifiers or IP addresses.
+
+Migrations `003_platform_rate_limits.sql` and `004_platform_rate_limit_runtime_role.sql` create the table and then restrict it to `pharmalink_control_runtime`. This group role is NOLOGIN, non-superuser, non-BYPASSRLS, not the table owner, and has only the rate-limit table/function grants under a dedicated RLS policy. The later hardening migration removes schema/table/function access from Supabase `service_role` as well as `anon` and `authenticated`. Do not use `service_role` for this adapter or for tenant-owned application data.
+
+The migration has been applied to the free `pharmalink-dev` Supabase project. Live inspection confirmed: RLS and FORCE RLS enabled; one policy for the dedicated runtime group; zero rows; no schema/table/function access for `anon`, `authenticated`, or `service_role`; and the runtime group has the intended privileges. The project records migrations `platform_rate_limits` and `platform_rate_limit_runtime_role`.
+
+The runtime group is intentionally NOLOGIN. No application login role or database password has been provisioned because the HTTP host/connection deployment has not yet been selected. Before connecting an application, create a dedicated LOGIN role that inherits this group and provision its credential through a secret manager; never put that password in source control or chat. The adapter has passed the disposable PostgreSQL integration suite, but has not yet been exercised through a live application connection to Supabase.
+
+`pruneExpired` is available for bounded cleanup, but no scheduled cleanup job is configured yet. The fixed-window design permits a burst across adjacent window boundaries; select limits and window lengths through a reviewed abuse policy before production.
