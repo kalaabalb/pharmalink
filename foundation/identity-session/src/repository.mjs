@@ -125,3 +125,67 @@ export async function withTenantTransaction(pool, context, work) {
     client.release();
   }
 }
+
+
+/**
+ * Preferred tenant-data transaction boundary. Only a short-lived HMAC-signed
+ * context token is bound to the restricted runtime connection; raw tenant,
+ * subject, and permission GUCs are never trusted by the signed RLS policies.
+ */
+export async function withSignedTenantTransaction(pool, context, tokenService, work) {
+  if (!pool || typeof pool.connect !== "function") {
+    throw new TypeError("A PostgreSQL runtime pool is required.");
+  }
+  if (
+    !context ||
+    !["tenantId", "subjectId", "permission"].every(
+      (key) => typeof context[key] === "string" && context[key].trim(),
+    )
+  ) {
+    throw new TypeError("A validated server-side authorization context is required.");
+  }
+  if (!tokenService || typeof tokenService.issue !== "function" || typeof tokenService.verify !== "function") {
+    throw new TypeError("A trusted tenant context token service is required.");
+  }
+  if (typeof work !== "function") throw new TypeError("A callback is required.");
+
+  const token = tokenService.issue({
+    tenantId: context.tenantId,
+    subjectId: context.subjectId,
+    permission: context.permission,
+  });
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) {
+    throw new TypeError("The context token service returned an invalid token.");
+  }
+
+  const verified = tokenService.verify(token);
+  if (
+    verified.tenantId !== context.tenantId ||
+    verified.subjectId !== context.subjectId ||
+    verified.permission !== context.permission
+  ) {
+    throw new Error("Signed tenant context does not match the authorized request.");
+  }
+
+  const client = await pool.connect();
+  let active = false;
+  try {
+    await client.query("BEGIN");
+    active = true;
+    await client.query(
+      "SELECT set_config('app.signed_tenant_context', $1, true)",
+      [token],
+    );
+    const value = await work(client);
+    await client.query("COMMIT");
+    active = false;
+    return value;
+  } catch (error) {
+    if (active) {
+      try { await client.query("ROLLBACK"); } catch { /* preserve original error */ }
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
