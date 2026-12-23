@@ -171,3 +171,6 @@ The generic login/logout controller and browser request executor have now been a
 
 
 The login rate limiter now has a PostgreSQL-backed atomic fixed-window adapter. Its private table and functions are deployed to the free `pharmalink-dev` Supabase project under `platform_private`. A dedicated NOLOGIN, non-superuser, non-BYPASSRLS control-runtime group has the narrowly scoped grants; client roles and Supabase `service_role` have no access. Live schema checks confirmed the intended RLS/grant state and zero rows. GitHub Actions run `51296199687` (run 142) passed all four jobs and 81 identity/session tests. A dedicated application LOGIN role, secure credential provisioning, live application connection, scheduled expiry cleanup, and reviewed abuse thresholds remain outstanding.
+
+
+A bounded daily cleanup job is now configured in the same free Supabase development database using `pg_cron` 1.6.4. It runs at 03:17 UTC and prunes expired login-rate-limit rows in batches of up to 5,000. The active job and UTC timezone were verified; the table remains empty. The scheduled job currently runs as the database `postgres` role and should be reviewed for a dedicated scheduler identity before production.
