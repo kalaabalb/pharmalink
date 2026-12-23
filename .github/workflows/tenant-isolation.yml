@@ -35,3 +35,24 @@ jobs:
       - name: Test generic tenant authorization policy
         working-directory: foundation/authorization-context
         run: npm test
+
+  identity-session:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check identity/session primitives
+        working-directory: foundation/identity-session
+        run: npm run check
+      - name: Test identity/session primitives
+        working-directory: foundation/identity-session
+        run: npm test
+      - name: Test PostgreSQL identity/session migration
+        working-directory: foundation/identity-session
+        run: docker compose -f compose.yaml up --build --abort-on-container-exit --exit-code-from migration-test
+      - name: Tear down identity/session database
+        if: always()
+        working-directory: foundation/identity-session
+        run: docker compose -f compose.yaml down -v
