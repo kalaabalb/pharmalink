@@ -550,6 +550,21 @@ This matrix links the 33 provisional lifecycle families to existing reconciliati
 
 **Closure rule:** do not change REFERENCES ONLY to verified based on document links. For each row, record exact test-case ID(s), test suite/version, requirement version, environment/build digest, execution ID, result, artifact/log reference and independent verifier as required by Specification 30 §5.0.1. Where a shared test is reused, document why its inputs and assertions cover the row's exact physical family and recovery boundary. Failed, blocked, stale or unrun evidence remains open.
 
+
+### 8.1.1 Current repository-bound acceptance-evidence snapshot (2026-12-23)
+
+**Repository/ref:** `kalaabalb/pharmalink`, `main` at `3d45cb15125399ae865123f7f542157b5d4c0c46` before this Phase 4 documentation update.  
+**Method:** GitHub recursive Git tree inspection. This confirms tracked paths at that ref only; it is not a local checkout, build, CI run, deployment inspection or runtime test.
+
+- The tree contained 33 tracked files: root `README.md` and 32 files under `docs/`.
+- No application source, schema/DDL, ORM model, migration, automated-test source/fixture/configuration, dependency/build manifest, container/deployment configuration or CI workflow was present in the inspected tree.
+- The 33 conceptual shared-platform lifecycle rows in this register therefore have no implementation-side physical objects to reconcile. Their mapping remains **UNMAPPED**.
+- The 33-row lifecycle-to-verification matrix in §8.1 remains **REFERENCES ONLY**. PRR-001–PRR-030 are reconciliation assertions and WFC-001–WFC-007 are normative workflow requirements; neither set is an executable test suite or execution result.
+- No test-case implementation, test-suite version, environment/build digest, execution ID, result artifact, CI record or independent verifier was available in the inspected tree. No row is verified and no schema-lock gate passes on this basis.
+- This is a bounded repository observation. It does not assert that no untracked local work, other branch, external workspace or private artifact exists.
+
+**Phase 4 disposition:** Physical mapping and executable acceptance evidence cannot be completed until implementation artifacts are added to the inspected repository/ref. When they exist, reconcile both directions (physical object to conceptual owner and conceptual family to all physical copies), then bind each applicable requirement to executable tests and exact-version evidence under Specification 30 §5.0.1. Do not invent table names, migrations, test IDs, passing results or verifier identities to fill the gap.
+
 ## 8.2 Schema-lock and migration-readiness matrix
 
 **Assessment date:** 2026-12-09  
@@ -2244,4 +2259,6 @@ The earlier 95% documentation-maturity and 15% overall-progress figures are with
 **Phase 3 / ODP-07/08 progress note (2026-12-23):** Specifications 03 D-013 and D-014 now provide the proposed generic SaaS accountability and operations baseline. D-013 maps the existing GOV-01–GOV-11 role vocabulary to bounded authority, compatible early-stage combinations, mandatory separation for high-impact controls, primary/backup appointment evidence, access alignment and revocation. The project owner is identified as product owner and initial technical decision-maker for planning only; formal appointment/delegation evidence is not present, and no additional person has been invented. D-014 defines the service ownership register, incident-command roles, severity and escalation records, verified customer communications, restricted support access, synthetic exercises and corrective-action follow-through. The existing Specification 28 remains the detailed operational runbook owner. DQ-013 and DQ-010 remain Evidence pending: no accepted named appointment set, backups, access review, provider/service inventory, staffed coverage, executed alert-routing or incident exercise, or independent review has been supplied or verified. Production support, on-call and SLA claims remain unapproved.
 
 **§8.20.7 clarification (2026-12-23):** The project owner has identified the product-owner and initial technical-decision functions for the independent Pharmalink product. This is recorded as project context only; the repository still lacks the formal delegation, written acceptance, competence/conflict record, named backup and access-review evidence required for an ACTIVE appointment. The GOV-01/GOV-02 formal appointment status therefore remains UNASSIGNED for governance approval and production authority. This clarification does not appoint anyone, infer a legal entity or grant privileged access.
+
+**Phase 4 / ODP-09 progress note (2026-12-23):** A fresh recursive Git tree inspection of `kalaabalb/pharmalink` `main` at pre-update head `3d45cb15125399ae865123f7f542157b5d4c0c46` returned 33 tracked files: root README plus 32 documentation files. No application source, schema/DDL, ORM models, migrations, test suite/fixtures/configuration, build/dependency manifests, container/deployment files or CI workflows were present in that inspected tree. Accordingly, the 33 conceptual control-plane lifecycle rows remain UNMAPPED; the 33-row PRR/WFC crosswalk remains REFERENCES ONLY; no test execution or schema-lock PASS is evidenced. This is a repository-bounded finding, not a claim about untracked files or other branches. DQ-011 and DQ-015 remain Evidence pending. Physical reconciliation and executable acceptance verification are blocked until actual implementation artifacts and exact-version test evidence exist; no physical objects, test IDs, pass results or verifier identities are fabricated.
 
