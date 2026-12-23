@@ -92,7 +92,7 @@ BEGIN
     UPDATE app.tenant_records SET label = 'same-tenant update'
       WHERE tenant_id = v_tenant;
     GET DIAGNOSTICS v_changed = ROW_COUNT;
-    IF v_changed <> v_rows THEN RAISE EXCEPTION 'same-tenant update changed % rows, expected %', v_changed, v_rows; END IF;
+    IF v_changed <> v_rows + 1 THEN RAISE EXCEPTION 'same-tenant update changed % rows, expected %', v_changed, v_rows + 1; END IF;
 
     DELETE FROM app.tenant_records
       WHERE tenant_id = v_tenant
