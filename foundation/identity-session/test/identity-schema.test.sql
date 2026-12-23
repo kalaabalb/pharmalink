@@ -16,7 +16,7 @@ VALUES ('synthetic-user@example.invalid', 'scrypt$test-only')
 RETURNING principal_id AS test_principal_id \gset
 
 INSERT INTO platform_sessions (principal_id, token_hash, expires_at)
-VALUES (:'test_principal_id', decode(repeat('ab', 32), 'hex'), now() + interval '1 hour');
+SELECT principal_id, decode(repeat('ab', 32), 'hex'), now() + interval '1 hour'\nFROM platform_principals\nWHERE login_identifier = 'synthetic-user@example.invalid';
 
 DO $$
 DECLARE n integer;
@@ -61,7 +61,7 @@ DO $$
 BEGIN
   BEGIN
     INSERT INTO platform_sessions (principal_id, token_hash, expires_at)
-    VALUES (:'test_principal_id', decode('abcd', 'hex'), now() + interval '1 hour');
+    SELECT principal_id, decode('abcd', 'hex'), now() + interval '1 hour'\n    FROM platform_principals\n    WHERE login_identifier = 'synthetic-user@example.invalid';
     RAISE EXCEPTION 'short token hash unexpectedly accepted';
   EXCEPTION WHEN check_violation THEN
     NULL;
