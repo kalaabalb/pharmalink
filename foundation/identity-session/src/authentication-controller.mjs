@@ -52,6 +52,7 @@ export function createAuthenticationController({
   dummyPasswordHash,
   rateLimitKey,
   sessionLifetimeSeconds,
+  absoluteSessionLifetimeSeconds = 2_592_000,
   ipLimit = 20,
   identifierLimit = 8,
   rateWindowSeconds = 900,
@@ -61,6 +62,7 @@ export function createAuthenticationController({
     !identityRepository ||
     typeof identityRepository.findActivePrincipalByLogin !== "function" ||
     typeof identityRepository.createSession !== "function" ||
+    typeof identityRepository.rotateSessionToken !== "function" ||
     typeof identityRepository.revokeSession !== "function"
   ) {
     throw new TypeError("A trusted identity/session repository is required.");
@@ -80,6 +82,13 @@ export function createAuthenticationController({
     sessionLifetimeSeconds > 31_536_000
   ) {
     throw new RangeError("Session lifetime must be between 5 minutes and 365 days.");
+  }
+  if (
+    !Number.isSafeInteger(absoluteSessionLifetimeSeconds) ||
+    absoluteSessionLifetimeSeconds < sessionLifetimeSeconds ||
+    absoluteSessionLifetimeSeconds > 31_536_000
+  ) {
+    throw new RangeError("Absolute session lifetime must be at least the sliding lifetime and no more than 365 days.");
   }
   if (!validLimit(ipLimit) || !validLimit(identifierLimit) || !validLimit(rateWindowSeconds)) {
     throw new RangeError("Invalid login rate-limit configuration.");
@@ -198,6 +207,62 @@ export function createAuthenticationController({
     }
   }
 
+  async function refresh({ origin, cookieHeader, clientAddress } = {}) {
+    try {
+      csrfOriginGuard.assertRequest({ method: "POST", origin });
+    } catch (error) {
+      if (error instanceof CsrfOriginError) {
+        return response(403, {}, { error: "Request origin is not allowed." });
+      }
+      throw error;
+    }
+
+    let ipResult;
+    try {
+      ipResult = await consume("refresh-ip", typeof clientAddress === "string" ? clientAddress : "unknown", ipLimit);
+    } catch {
+      return response(503, {}, { error: "Session refresh is temporarily unavailable." });
+    }
+    if (!ipResult.allowed) {
+      const retry = Number.isSafeInteger(ipResult.retryAfterSeconds) && ipResult.retryAfterSeconds > 0
+        ? ipResult.retryAfterSeconds
+        : rateWindowSeconds;
+      return response(429, { "Retry-After": String(retry) }, { error: "Too many attempts. Try again later." });
+    }
+
+    const currentToken = readSessionToken(cookieHeader);
+    if (!currentToken) {
+      return response(401, { "Set-Cookie": clearSessionCookie() }, { error: "Session is not valid." });
+    }
+
+    try {
+      const now = clock();
+      if (!Number.isSafeInteger(now) || now < 0) throw new Error("Invalid clock.");
+      const credential = createSessionCredential();
+      const rotated = await identityRepository.rotateSessionToken({
+        currentToken,
+        newTokenHash: credential.tokenHash,
+        sessionLifetimeSeconds,
+        absoluteSessionLifetimeSeconds,
+      });
+      if (!rotated) {
+        return response(401, { "Set-Cookie": clearSessionCookie() }, { error: "Session is not valid." });
+      }
+
+      const expiresAt = new Date(rotated.expires_at);
+      const maxAgeSeconds = Math.floor((expiresAt.getTime() - now) / 1000);
+      if (!Number.isFinite(expiresAt.getTime()) || maxAgeSeconds < 1) {
+        return response(401, { "Set-Cookie": clearSessionCookie() }, { error: "Session is not valid." });
+      }
+
+      return response(204, {
+        "Set-Cookie": serializeSessionCookie(credential.token, { maxAgeSeconds }),
+      });
+    } catch {
+      return response(503, {}, { error: "Session refresh is temporarily unavailable." });
+    }
+  }
+
   async function logout({ origin, cookieHeader } = {}) {
     try {
       csrfOriginGuard.assertRequest({ method: "POST", origin });
@@ -224,5 +289,5 @@ export function createAuthenticationController({
     });
   }
 
-  return Object.freeze({ login, logout });
+  return Object.freeze({ login, refresh, logout });
 }
