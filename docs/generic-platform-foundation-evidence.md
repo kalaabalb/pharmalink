@@ -133,3 +133,12 @@ No LOGIN role or password has been provisioned for the group because the applica
 Supabase Cron (`pg_cron` 1.6.4) was enabled in `pharmalink-dev`. Active job `pharmalink-rate-limit-cleanup` runs daily at `03:17 UTC` and executes the bounded command `SELECT platform_private.prune_expired_login_rate_limits(5000);`. The job is recorded as running under database role `postgres`; this is a fixed cleanup command with a bounded batch size, but a dedicated scheduler login should be considered before production. The database timezone is UTC. Live inspection confirmed the job is active and the rate-limit table remains empty. The cleanup function was exercised against a synthetic expired row inside a transaction and rolled back; no test row remained.
 
 Supabase records migration `rate_limit_cleanup_cron` at version `20261223092150`. This uses the existing free database and does not create a separate paid service.
+
+
+## Atomic session refresh/token rotation
+
+The server-side identity repository now includes `rotateSessionToken`. It hashes the presented token, atomically replaces the stored token hash only when the old session is active, unexpired and belongs to an active principal, updates last-seen time, and caps the sliding expiry at the original session creation time plus the configured absolute lifetime. The authentication controller exposes a POST refresh operation guarded by exact-Origin CSRF validation and a source-address rate-limit bucket. It returns the replacement token only in the Secure/HttpOnly/SameSite cookie.
+
+GitHub Actions run 155 (ID `51297298311`) passed all four jobs. The identity/session suite reports 87 passed, 0 failed, 0 skipped; the PostgreSQL identity/session fixture includes a token replacement and absolute-expiry assertion.
+
+Known limitation: if the database commit succeeds but the HTTP response carrying the replacement cookie is lost, the browser retains the now-invalid old token and must authenticate again. No rotation grace window or recoverable token-family protocol exists. Concurrent refresh behavior, absolute lifetime policy, reauthentication policy, and this response-loss case need review before production.
