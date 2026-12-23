@@ -7,6 +7,7 @@ CREATE ROLE pharmalink_runtime LOGIN PASSWORD 'local-runtime-only'
   NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT;
 
 CREATE SCHEMA app AUTHORIZATION pharmalink_migrator;
+GRANT USAGE ON SCHEMA app TO pharmalink_runtime;
 CREATE SCHEMA private AUTHORIZATION pharmalink_context_owner;
 REVOKE ALL ON SCHEMA private FROM PUBLIC;
 GRANT USAGE ON SCHEMA private TO pharmalink_runtime, pharmalink_migrator;
