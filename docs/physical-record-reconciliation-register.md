@@ -1771,6 +1771,8 @@ This review is limited to generic platform foundations and traceability. It does
 **ODP-03 progress note (2026-12-22):** Specification 03 D-009 records the proposed generic platform event contract: transactionally committed PostgreSQL outbox, immutable event identity, aggregate-version ordering, durable consumer deduplication, bounded retries and explicit poison handling, scoped replay cursors, snapshot watermark handoff, and authorization revalidation. DQ-005 moves from Deferred to Evidence pending because a candidate durable contract is now recorded. Client transport and dedicated broker remain unselected pending representative measurements. No implementation, delivery test pass, independent approval or production event path is claimed.
 
 **ODP-04 progress note (2026-12-22):** Specification 03 D-010 now records a provider-neutral generic SaaS hosting/data-location baseline. It defines the service-by-service location and custody register, complete copy/access-flow inventory, fail-closed treatment of unknown destinations, provider/contract review criteria, portability and exit evidence, and the validation needed before a provider decision. The external discovery snapshot records AWS Africa (Cape Town, `af-south-1`) and Google Cloud Africa (Johannesburg, `africa-south1`) from their official public region inventories; these are not provider selections and do not prove service-specific storage, backup, support or subprocessor locations. DQ-003 remains Evidence pending. No provider account, service configuration, contract, DPA, subprocessor list, data flow or legal/privacy review was independently verified. No personal-data path, production deployment, cross-border copy, telemetry export, support access or recovery destination is authorized.
+
+**Phase 1 / ODP-05 progress note (2026-12-23):** Specification 03 D-011 now records a proposed generic SaaS control-plane privacy, retention and copy-governance framework. It covers purpose/minimization, source-to-copy lineage, retention authority without invented durations, rights-request workflow, scoped holds, provider-held copies, audit minimization and post-restore governance overlays. DQ-007 and DQ-012 remain Evidence pending. No schedule, lawful basis, named privacy appointment, provider deletion capability, legal review or runtime deletion/restore behavior is approved or verified. The §8.19.4 review sequence is reorganized into five execution phases covering ODP-05; ODP-06; ODP-07/08; ODP-09; and final consolidation/release-gate review. This is sequencing only, not a new parent workstream or approval.
 ### 8.19.3 Decision packet submission template
 
 Use one record per decision. Do not combine unrelated decisions merely to obtain one approval.
@@ -1792,16 +1794,17 @@ Use one record per decision. Do not combine unrelated decisions merely to obtain
 | Effective version and review trigger | Start date/version, expiry or reconsideration trigger, and change owner |
 | Approval record | Approver identity, approval date, linked record and any dissent or conditions |
 
-### 8.19.4 Recommended review sequence
+### 8.19.4 Five-phase execution plan
 
-This is a dependency-aware agenda, not a claim that any decision is ready or approved.
+This five-phase execution plan groups the remaining existing ODP packets; it does not create new parent workstreams or imply approvals. Each phase is limited to generic SaaS control-plane foundations. Domain-operational capabilities remain excluded from this work.
 
-1. Confirm named governance and specialist decision authorities for the generic platform; preserve independence for security, privacy, recovery and verification.
-2. Assemble the evidence required for ODP-01 through ODP-03. Architecture and tenant isolation must be evaluated together, but their decisions remain separate.
-3. Assemble ODP-04 and ODP-05 evidence before enabling any personal-data location, provider or retention-dependent path.
-4. Define ODP-06 and ODP-08 objectives and ownership before production operational commitments.
-5. Prepare ODP-09 physical mapping and test execution only when a bounded, approved non-production implementation exists; do not substitute templates for execution evidence.
-6. Reconcile each resulting decision with its source specification, dependent requirements, risk register, test plan and release gate. Preserve the old version and record the effective version.
+1. **Phase 1 — Data governance:** ODP-05 (DQ-007/DQ-012): purpose/minimization, record and copy lineage, provider-held copies, retention authority, rights-request handling, holds, deletion and restore overlays.
+2. **Phase 2 — Service and recovery:** ODP-06 (DQ-006/DQ-014): measurable service indicators, workload assumptions, recovery objectives, backup manifests, isolated restore and post-restore reconciliation.
+3. **Phase 3 — People and operations:** ODP-07 (DQ-013) and ODP-08 (DQ-010): role appointments, separation of duties, primary/backup coverage, incident ownership, escalation and operational exercises. No names or appointments are fabricated.
+4. **Phase 4 — Physical evidence:** ODP-09 (DQ-011/DQ-015): map conceptual record families to actual generic platform stores and copies when implementation artifacts exist; bind requirements to executable tests and independently reviewable results.
+5. **Phase 5 — Consolidation and release-gate review:** reconcile all five phases with the existing decision register, architecture, risks, evidence references and release gates; identify what is document-complete versus externally blocked. Do not mark any item approved without its actual authority and evidence.
+
+A phase is complete only to the extent its scoped documentation and evidence work has actually been performed. Provider contracts, legal opinions, named external appointments, implementation artifacts, runtime tests, restore drills and independent reviews cannot be manufactured by documentation work; those remain explicit evidence dependencies.
 
 ### 8.19.5 Decision status at preparation
 
