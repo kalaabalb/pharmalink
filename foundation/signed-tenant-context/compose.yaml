@@ -24,7 +24,7 @@ services:
       PGDATABASE: pharmalink_signed_context
       PGUSER: postgres
       PGPASSWORD: local-postgres-only
-      PHARMALINK_CONTEXT_SECRET: local-only-integration-secret-32-bytes-minimum
+      PHARMALINK_CONTEXT_SECRET_HEX: abababababababababababababababababababababababababababababababab
     volumes:
       - ./tests:/tests:ro
       - ../identity-session/src:/identity-session-src:ro
