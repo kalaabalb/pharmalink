@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pharmalink_signed_context
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-postgres-only
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pharmalink_signed_context"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  test:
+    image: node:24-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: pharmalink_signed_context
+      PGUSER: postgres
+      PGPASSWORD: local-postgres-only
+      PHARMALINK_CONTEXT_SECRET: local-only-integration-secret-32-bytes-minimum
+    volumes:
+      - ./tests:/tests:ro
+      - ../identity-session/src:/identity-session-src:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["apk add --no-cache postgresql-client >/dev/null && node /tests/run.mjs"]
