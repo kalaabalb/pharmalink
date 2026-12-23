@@ -139,6 +139,6 @@ Supabase records migration `rate_limit_cleanup_cron` at version `20261223092150`
 
 The server-side identity repository now includes `rotateSessionToken`. It hashes the presented token, atomically replaces the stored token hash only when the old session is active, unexpired and belongs to an active principal, updates last-seen time, and caps the sliding expiry at the original session creation time plus the configured absolute lifetime. The authentication controller exposes a POST refresh operation guarded by exact-Origin CSRF validation and a source-address rate-limit bucket. It returns the replacement token only in the Secure/HttpOnly/SameSite cookie.
 
-GitHub Actions run 155 (ID `51297298311`) passed all four jobs. The identity/session suite reports 87 passed, 0 failed, 0 skipped; the PostgreSQL identity/session fixture includes a token replacement and absolute-expiry assertion.
+GitHub Actions run 160 (ID `51297673464`) passed all four jobs. The identity/session suite reports 87 passed, 0 failed, 0 skipped; the PostgreSQL identity/session fixture includes a token replacement and absolute-expiry assertion.
 
 Known limitation: if the database commit succeeds but the HTTP response carrying the replacement cookie is lost, the browser retains the now-invalid old token and must authenticate again. No rotation grace window or recoverable token-family protocol exists. Concurrent refresh behavior, absolute lifetime policy, reauthentication policy, and this response-loss case need review before production.
