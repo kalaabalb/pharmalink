@@ -21,3 +21,17 @@ jobs:
         if: always()
         working-directory: foundation/tenant-isolation
         run: docker compose -f compose.yaml down -v
+
+  authorization-context:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check generic tenant authorization policy
+        working-directory: foundation/authorization-context
+        run: npm run check
+      - name: Test generic tenant authorization policy
+        working-directory: foundation/authorization-context
+        run: npm test
