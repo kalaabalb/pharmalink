@@ -18,6 +18,7 @@ test("reads one well-formed session cookie among unrelated cookies", () => {
 test("rejects missing, malformed, and duplicate session cookies", () => {
   const { token } = createSessionCredential();
   assert.equal(readSessionToken(undefined), null);
+  assert.equal(readSessionToken("x".repeat(16_385)), null);
   assert.equal(readSessionToken("theme=dark"), null);
   assert.equal(readSessionToken(SESSION_COOKIE_NAME + "=not-a-token"), null);
   assert.equal(
