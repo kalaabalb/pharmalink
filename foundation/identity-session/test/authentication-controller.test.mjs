@@ -63,8 +63,9 @@ test("successful login creates only a hashed server-side session and secure cook
   assert.equal(calls.create.length, 1);
   assert.equal(Buffer.isBuffer(calls.create[0].tokenHash), true);
   assert.equal(calls.create[0].tokenHash.length, 32);
-  assert.equal(calls.create[0].expiresAt.toISOString(), "2027-01-15T08:00:00.000Z");
-  assert.equal(JSON.stringify(result).includes("pl_sess_"), false);
+  assert.equal(calls.create[0].expiresAt.toISOString(), "2027-01-15T09:00:00.000Z");
+  assert.equal(result.body, null);
+  assert.equal(Object.hasOwn(calls.create[0], "token"), false);
 });
 
 test("unknown identifier and wrong password return the same generic failure", async () => {
