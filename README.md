@@ -2,8 +2,8 @@
 
 **Working name:** Pharmalink  
 **Initial market:** Ethiopia  
-**Phase:** Product discovery and specification  
-**Implementation:** Not started
+**Phase:** Generic foundation implementation (non-production)  
+**Implementation:** Isolated PostgreSQL tenant-isolation test fixture only; product application not started
 
 Pharmalink is a proposed integrated pharmacy-operations and medicine-discovery platform for Ethiopia. Its intended product has three connected surfaces:
 
@@ -15,7 +15,7 @@ These surfaces share authoritative domain data and security controls but have di
 
 ## Current objective
 
-Complete and challenge the product, operational, regulatory, UX and technical specifications before implementation begins. Documents are drafts until explicitly reviewed and approved.
+The five-phase documentation review is complete. Current implementation work is limited to generic SaaS foundations in isolated non-production scope. Product-domain workflows remain outside this implementation scope. Documents remain drafts unless explicitly reviewed and approved.
 
 ## Non-negotiable principles
 
