@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import {
   createTenantContextTokenService,
   TenantContextTokenError,
@@ -87,7 +88,6 @@ test("rejects secrets shorter than 32 bytes and invalid TTL configuration", () =
 test("does not accept a noncanonical signed JSON payload", () => {
   const service = createTenantContextTokenService({ secret, clock: () => 1000 });
   const payload = Buffer.from('[1, "00000000-0000-4000-8000-000000000001","00000000-0000-4000-8000-000000000002","tenant.records.read",1000,1060,"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]').toString("base64url");
-  const { createHmac } = await import("node:crypto");
   const sig = createHmac("sha256", secret).update(Buffer.from(Buffer.from(payload, "base64url"))).digest("base64url");
   assert.throws(() => service.verify(`v1.${payload}.${sig}`), errorCode("CONTEXT_CLAIMS_NONCANONICAL"));
 });
