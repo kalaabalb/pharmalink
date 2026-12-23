@@ -58,13 +58,22 @@ BEGIN
   END IF;
 END $rate_limit$;
 
-SET ROLE pharmalink_control_runtime;
+SET ROLE pharmalink_control_test;
 
 DO $rate_limit$
 DECLARE
   result record;
   deleted_count integer;
+  is_super boolean;
+  bypass boolean;
 BEGIN
+  SELECT rolsuper, rolbypassrls INTO is_super, bypass
+    FROM pg_roles WHERE rolname = current_user;
+  IF is_super OR bypass
+     OR NOT pg_has_role(current_user, 'pharmalink_control_runtime', 'MEMBER') THEN
+    RAISE EXCEPTION 'login role does not inherit the restricted control runtime role';
+  END IF;
+
   SELECT * INTO result
     FROM platform_private.consume_login_rate_limit(repeat('a', 64), 2, 60);
   IF result.hit_count <> 1 OR result.allowed IS NOT TRUE THEN
