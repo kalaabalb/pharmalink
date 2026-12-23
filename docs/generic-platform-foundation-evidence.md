@@ -19,7 +19,7 @@ PR #6 is open and ready for review, not merged. The request-authentication helpe
 
 ## Tenant membership and permission store
 
-Pull request [#7](https://github.com/kalaabalb/pharmalink/pull/7) adds:
+Replacement pull request [#8](https://github.com/kalaabalb/pharmalink/pull/8) adds:
 - generic platform tenant records;
 - unique principal-to-tenant membership records with active, suspended, and revoked states;
 - normalized permission-key grants stored separately from memberships;
