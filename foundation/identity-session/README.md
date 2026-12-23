@@ -121,3 +121,10 @@ The signing secret must contain at least 32 bytes and must be provisioned indepe
 The older `withTenantTransaction` and `withAuthorizedTenantRequest` helpers bind unsigned `app.current_*` settings and exist for the original test fixture. They are **not suitable for the signed-context RLS policies or a production tenant-data path**. Do not mix the unsigned and signed policy models. The signed PostgreSQL fixture under `foundation/signed-tenant-context` is the integration contract for the new path.
 
 Tests verify the token is bound on the same connection, raw unsigned GUCs are not set by the signed helper, transaction rollback/release behavior, and rejection of unauthenticated signed requests.
+
+
+## Browser request security orchestration
+
+`createBrowserTenantRequestExecutor` composes the exact-Origin CSRF guard with `withSignedAuthorizedTenantRequest`. The framework adapter passes the actual HTTP method and Origin header; the guard runs before session/membership authorization or tenant DB checkout. Safe methods do not require Origin; state-changing cookie-authenticated browser requests require an exact configured origin. The executor then uses the signed tenant context transaction path.
+
+This is framework-neutral orchestration, not a deployed HTTP middleware or complete server. The eventual HTTP adapter must pass method and Origin from the actual request, select `requiredPermission` from server-owned route policy, and ensure no state-changing operation is exposed through GET/HEAD/OPTIONS. Cross-origin API clients require a separately designed authentication boundary; do not weaken the browser Origin guard to accommodate them.
