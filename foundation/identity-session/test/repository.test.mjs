@@ -23,17 +23,19 @@ test("principal lookup is parameterized and fails on duplicate identifiers", asy
   await assert.rejects(duplicate.findActivePrincipalByLogin("x"), /Duplicate principals/);
 });
 
-test("session lookup hashes token and rejects revoked, expired or disabled records in SQL", async () => {
+test("session validation and last-seen update are atomic and fail closed", async () => {
   const credential = createSessionCredential();
-  const db = fakeDb([{ rows: [{ session_id: "s1", principal_id: "p1" }] }, { rows: [] }]);
+  const db = fakeDb([{ rows: [{ session_id: "s1", principal_id: "p1" }] }]);
   const repo = createIdentitySessionRepository(db);
   assert.equal((await repo.findPrincipalForSession(credential.token)).principal_id, "p1");
   assert.ok(Buffer.isBuffer(db.calls[0].values[0]));
   assert.equal(db.calls[0].values[0].length, 32);
+  assert.match(db.calls[0].sql, /^UPDATE public.platform_sessions/);
   assert.match(db.calls[0].sql, /revoked_at IS NULL/);
   assert.match(db.calls[0].sql, /expires_at > now\(\)/);
   assert.match(db.calls[0].sql, /p.status = 'active'/);
-  assert.match(db.calls[1].sql, /last_seen_at = now\(\)/);
+  assert.match(db.calls[0].sql, /SET last_seen_at = now\(\)/);
+  assert.equal(db.calls.length, 1);
 });
 
 test("unknown sessions return null without updating activity", async () => {
