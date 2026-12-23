@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: identity_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-identity-only
+    ports:
+      - "127.0.0.1:55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d identity_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migration-test:
+    image: postgres:17-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: identity_test
+      PGUSER: postgres
+      PGPASSWORD: local-identity-only
+    volumes:
+      - ./migrations:/migrations:ro
+      - ./test:/tests:ro
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        psql -X -v ON_ERROR_STOP=1 -f /migrations/001_identity_sessions.sql
+        psql -X -v ON_ERROR_STOP=1 -f /migrations/001_identity_sessions.sql
+        psql -X -v ON_ERROR_STOP=1 -f /tests/identity-schema.test.sql
