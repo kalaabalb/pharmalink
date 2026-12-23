@@ -53,3 +53,16 @@ No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middle
 ## CI coverage
 
 The repository workflow runs the Node.js unit tests and applies the PostgreSQL migration twice to a disposable PostgreSQL 17 instance before checking schema constraints and session revocation behavior. This is a repeatability and schema-contract test only; it is not a production migration approval.
+
+
+## Server-side repository and tenant transaction boundary
+
+`src/repository.mjs` provides parameterized persistence operations for active principal lookup, session creation, session validation, activity timestamps, and session revocation. It fails closed on duplicate lookup results and refuses expired session creation.
+
+The repository's SQL client must exist only on a trusted server. The Supabase identity/session tables have RLS enabled with no client-facing policies. The server-side credential used for these control-plane tables is privileged and must never be placed in browser/mobile code, public environment variables, source control, or logs. The server must enforce authentication and authorization independently because privileged credentials bypass RLS.
+
+`withTenantTransaction` binds tenant, subject, and permission context using transaction-local `set_config(..., true)`, runs protected work on the same connection, and commits or rolls back before releasing it. The context must come from the trusted authorization policy after current membership and permission checks; never accept tenant or permission claims directly from request input.
+
+This helper does not create tenant RLS policies. Tenant-owned schemas and policies remain a separate reviewed task.
+
+The repository tests use a deterministic fake query client. They check parameter binding, active-session predicates, fail-closed duplicate handling, revocation scope, and transaction lifecycle. They are contract tests, not a live PostgreSQL integration test or production approval.
