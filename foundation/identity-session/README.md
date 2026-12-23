@@ -92,3 +92,12 @@ The second migration adds generic platform tenant containers, principal membersh
 All three membership tables have RLS enabled and forced, no client-facing policies, and all privileges revoked from PUBLIC, anon, and authenticated. They are server-only control-plane records. The repository loads current membership and permission rows by authenticated principal ID and returns the shape expected by the authorization-context policy. It does not accept tenant or permission lists from request input.
 
 The migration fixture applies both migrations twice and verifies RLS flags, absence of policies, client-role privilege revocation, uniqueness, permission-key constraints, active permission lookup, and suspended-tenant behavior. It uses synthetic records only.
+
+
+## Cookie-authenticated browser request CSRF boundary
+
+src/csrf-protection.mjs provides a strict Origin-header guard for state-changing cookie-authenticated browser requests. Configure a non-empty exact allowlist of canonical HTTP(S) origins at server startup. Safe methods (GET, HEAD, OPTIONS) do not require Origin; other methods require an exact trusted origin. Wildcards, sibling subdomains, malformed origins, null origins, and origins containing paths, queries, credentials, or non-canonical serialization are rejected.
+
+The allowlist must be fixed server configuration. Never derive it from Host, forwarded headers, tenant settings, or request input. The HTTP adapter must invoke this guard before processing state-changing cookie-authenticated routes. This is not CORS configuration and does not replace authorization, secure cookie attributes, or review of state-changing GET routes. Non-browser/API clients should use a separately designed authentication boundary rather than weakening this browser-origin check.
+
+Tests cover safe/unsafe methods, missing and null Origin, untrusted and sibling origins, malformed serialization, duplicate configuration, and invalid methods. The helper is framework-independent and is not yet wired into an HTTP server because no HTTP server exists in this foundation.
