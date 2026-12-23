@@ -29,12 +29,18 @@ END $$;
 
 -- Tenant A can see only its own rows.
 BEGIN;
-SELECT set_config('app.tenant_id', '00000000-0000-4000-8000-000000000001', true);
+SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000001', true),
+       set_config('app.current_subject_id', 'synthetic-principal-a', true),
+       set_config('app.current_permission', 'tenant.manage', true);
 DO $$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM app.tenant_records;
   IF n <> 2 THEN RAISE EXCEPTION 'tenant A expected 2 rows, got %', n; END IF;
+  IF current_setting('app.current_subject_id', true) <> 'synthetic-principal-a'
+     OR current_setting('app.current_permission', true) <> 'tenant.manage' THEN
+    RAISE EXCEPTION 'tenant subject/permission context was not bound';
+  END IF;
   IF EXISTS (SELECT 1 FROM app.tenant_records WHERE label = 'B root') THEN
     RAISE EXCEPTION 'tenant A can see tenant B data';
   END IF;
@@ -106,7 +112,9 @@ END $$;
 
 -- Tenant B remains intact and can read only its own row.
 BEGIN;
-SELECT set_config('app.tenant_id', '00000000-0000-4000-8000-000000000002', true);
+SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000002', true),
+       set_config('app.current_subject_id', 'synthetic-principal-b', true),
+       set_config('app.current_permission', 'tenant.manage', true);
 DO $$
 DECLARE n integer;
 BEGIN
