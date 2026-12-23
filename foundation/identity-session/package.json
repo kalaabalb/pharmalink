@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/credentials.mjs && node --check src/session-cookie.mjs && node --check src/request-authentication.mjs && node --check test/credentials.test.mjs && node --check test/session-cookie.test.mjs && node --check test/repository.test.mjs && node --check test/request-authentication.test.mjs && node --check src/repository.mjs && node --check src/membership-repository.mjs && node --check test/membership-repository.test.mjs",
+    "check": "node --check src/credentials.mjs && node --check src/session-cookie.mjs && node --check src/request-authentication.mjs && node --check test/credentials.test.mjs && node --check test/session-cookie.test.mjs && node --check test/repository.test.mjs && node --check test/request-authentication.test.mjs && node --check src/repository.mjs && node --check src/membership-repository.mjs && node --check test/membership-repository.test.mjs && node --check src/tenant-request-authorization.mjs && node --check test/tenant-request-authorization.test.mjs",
     "test": "node --test"
   }
 }
