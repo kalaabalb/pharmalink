@@ -64,6 +64,55 @@ export function createIdentitySessionRepository(client) {
       return rows[0] ?? null;
     },
 
+    async rotateSessionToken({
+      currentToken,
+      newTokenHash,
+      sessionLifetimeSeconds,
+      absoluteSessionLifetimeSeconds,
+    } = {}) {
+      const currentTokenHash = hashSessionToken(currentToken);
+      if (!Buffer.isBuffer(newTokenHash) || newTokenHash.length !== 32) {
+        throw new TypeError("A 32-byte replacement session token hash is required.");
+      }
+      if (
+        !Number.isSafeInteger(sessionLifetimeSeconds) ||
+        sessionLifetimeSeconds < 300 ||
+        sessionLifetimeSeconds > 31_536_000 ||
+        !Number.isSafeInteger(absoluteSessionLifetimeSeconds) ||
+        absoluteSessionLifetimeSeconds < sessionLifetimeSeconds ||
+        absoluteSessionLifetimeSeconds > 31_536_000
+      ) {
+        throw new RangeError("Invalid sliding or absolute session lifetime.");
+      }
+
+      const { rows } = await client.query(
+        `UPDATE public.platform_sessions AS s
+            SET token_hash = $2,
+                expires_at = LEAST(
+                  now() + make_interval(secs => $3),
+                  s.created_at + make_interval(secs => $4)
+                ),
+                last_seen_at = now()
+           FROM public.platform_principals AS p
+          WHERE s.principal_id = p.principal_id
+            AND s.token_hash = $1
+            AND s.revoked_at IS NULL
+            AND s.expires_at > now()
+            AND s.created_at + make_interval(secs => $4) > now()
+            AND p.status = 'active'
+          RETURNING s.session_id, s.principal_id, s.created_at,
+                    s.expires_at, s.last_seen_at`,
+        [
+          currentTokenHash,
+          newTokenHash,
+          sessionLifetimeSeconds,
+          absoluteSessionLifetimeSeconds,
+        ],
+      );
+      if (rows.length > 1) throw new Error("Duplicate session records.");
+      return rows[0] ?? null;
+    },
+
     async revokeSession(rawToken) {
       const tokenHash = hashSessionToken(rawToken);
       const { rows } = await client.query(
