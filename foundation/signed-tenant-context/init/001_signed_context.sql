@@ -137,8 +137,153 @@ BEGIN
     RETURN false;
   END IF;
 
-  IF v_subject_id IS NULL OR v_nonce !~ '^[0-9a-f]{32}$'
-     OR v_permission !~ '^[a-z][a-z0-9._-]*$' THEN
+  IF v_tenant_id IS NULL OR v_subject_id IS NULL OR v_nonce IS NULL
+     OR v_permission IS NULL OR v_nonce !~ '^[0-9a-f]{32}
+    RETURN false;
+  END IF;
+
+  v_now := floor(extract(epoch FROM clock_timestamp()))::bigint;
+  IF v_issued_at > v_now + 5 OR v_expires_at <= v_now
+     OR v_expires_at <= v_issued_at OR v_expires_at - v_issued_at > 60 THEN
+    RETURN false;
+  END IF;
+
+  RETURN v_tenant_id = p_tenant_id AND v_permission = p_permission;
+EXCEPTION
+  WHEN OTHERS THEN
+    -- Invalid token material and parse failures must fail closed.
+    RETURN false;
+END;
+$function$;
+
+REVOKE ALL ON TABLE private.context_signing_keys FROM PUBLIC, pharmalink_runtime;
+REVOKE ALL ON FUNCTION private.has_valid_tenant_context(uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION private.has_valid_tenant_context(uuid, text) TO pharmalink_runtime;
+
+RESET ROLE;
+
+SET ROLE pharmalink_migrator;
+CREATE TABLE app.tenant_records (
+  tenant_id uuid NOT NULL,
+  record_id uuid NOT NULL,
+  parent_record_id uuid,
+  label text NOT NULL,
+  PRIMARY KEY (tenant_id, record_id),
+  CONSTRAINT tenant_records_parent_same_tenant_fk
+    FOREIGN KEY (tenant_id, parent_record_id)
+    REFERENCES app.tenant_records (tenant_id, record_id)
+);
+ALTER TABLE app.tenant_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.tenant_records FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_records_select
+  ON app.tenant_records FOR SELECT
+  USING (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.read'))
+    OR
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+CREATE POLICY tenant_records_insert
+  ON app.tenant_records FOR INSERT
+  WITH CHECK (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+CREATE POLICY tenant_records_update
+  ON app.tenant_records FOR UPDATE
+  USING (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  )
+  WITH CHECK (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+CREATE POLICY tenant_records_delete
+  ON app.tenant_records FOR DELETE
+  USING (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+RESET ROLE;
+
+INSERT INTO app.tenant_records (tenant_id, record_id, label) VALUES
+  ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'A root'),
+  ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'A child'),
+  ('00000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', 'B root');
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON app.tenant_records TO pharmalink_runtime;
+REVOKE ALL ON app.tenant_records FROM PUBLIC;
+
+     OR v_permission !~ '^[a-z][a-z0-9._-]*
+    RETURN false;
+  END IF;
+
+  v_now := floor(extract(epoch FROM clock_timestamp()))::bigint;
+  IF v_issued_at > v_now + 5 OR v_expires_at <= v_now
+     OR v_expires_at <= v_issued_at OR v_expires_at - v_issued_at > 60 THEN
+    RETURN false;
+  END IF;
+
+  RETURN v_tenant_id = p_tenant_id AND v_permission = p_permission;
+EXCEPTION
+  WHEN OTHERS THEN
+    -- Invalid token material and parse failures must fail closed.
+    RETURN false;
+END;
+$function$;
+
+REVOKE ALL ON TABLE private.context_signing_keys FROM PUBLIC, pharmalink_runtime;
+REVOKE ALL ON FUNCTION private.has_valid_tenant_context(uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION private.has_valid_tenant_context(uuid, text) TO pharmalink_runtime;
+
+RESET ROLE;
+
+SET ROLE pharmalink_migrator;
+CREATE TABLE app.tenant_records (
+  tenant_id uuid NOT NULL,
+  record_id uuid NOT NULL,
+  parent_record_id uuid,
+  label text NOT NULL,
+  PRIMARY KEY (tenant_id, record_id),
+  CONSTRAINT tenant_records_parent_same_tenant_fk
+    FOREIGN KEY (tenant_id, parent_record_id)
+    REFERENCES app.tenant_records (tenant_id, record_id)
+);
+ALTER TABLE app.tenant_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.tenant_records FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_records_select
+  ON app.tenant_records FOR SELECT
+  USING (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.read'))
+    OR
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+CREATE POLICY tenant_records_insert
+  ON app.tenant_records FOR INSERT
+  WITH CHECK (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+CREATE POLICY tenant_records_update
+  ON app.tenant_records FOR UPDATE
+  USING (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  )
+  WITH CHECK (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+CREATE POLICY tenant_records_delete
+  ON app.tenant_records FOR DELETE
+  USING (
+    (SELECT private.has_valid_tenant_context(tenant_id, 'tenant.records.manage'))
+  );
+RESET ROLE;
+
+INSERT INTO app.tenant_records (tenant_id, record_id, label) VALUES
+  ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'A root'),
+  ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'A child'),
+  ('00000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', 'B root');
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON app.tenant_records TO pharmalink_runtime;
+REVOKE ALL ON app.tenant_records FROM PUBLIC;
+ THEN
     RETURN false;
   END IF;
 
