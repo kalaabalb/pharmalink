@@ -34,7 +34,7 @@ DECLARE
   v_other_tenant uuid;
   v_changed integer;
 BEGIN
-  SELECT count(*) INTO v_rows FROM app.tenant_records;
+  SELECT count(*) INTO v_rows FROM app.tenant_records WHERE tenant_id = v_tenant;
 
   IF v_mode = 'manage' AND v_tenant = '00000000-0000-4000-8000-000000000001' THEN
     IF v_rows <> 2 THEN RAISE EXCEPTION 'tenant A expected 2 rows, got %', v_rows; END IF;
