@@ -71,8 +71,9 @@ BEGIN
   v_version := split_part(v_token, '.', 1);
   v_payload_part := split_part(v_token, '.', 2);
   v_signature_part := split_part(v_token, '.', 3);
-  IF v_version <> 'v1' OR v_payload_part !~ '^[A-Za-z0-9_-]+$'
-     OR v_signature_part !~ '^[A-Za-z0-9_-]+$' THEN
+  IF v_version <> 'v1' OR v_payload_part = '' OR v_signature_part = ''
+     OR v_payload_part ~ '[^A-Za-z0-9_-]'
+     OR v_signature_part ~ '[^A-Za-z0-9_-]' THEN
     RETURN false;
   END IF;
 
@@ -137,8 +138,12 @@ BEGIN
     RETURN false;
   END IF;
 
-  IF v_tenant_id IS NULL OR v_subject_id IS NULL OR v_nonce IS NULL
-     OR v_permission IS NULL OR v_nonce !~ '^[0-9a-f]{32}
+  IF v_tenant_id IS NULL OR v_subject_id IS NULL
+     OR v_nonce IS NULL OR length(v_nonce) <> 32
+     OR v_nonce ~ '[^0-9a-f]'
+     OR v_permission IS NULL OR length(v_permission) = 0
+     OR left(v_permission, 1) !~ '[a-z]'
+     OR v_permission ~ '[^a-z0-9._-]' THEN
     RETURN false;
   END IF;
 
