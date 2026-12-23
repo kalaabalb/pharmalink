@@ -1,0 +1,9 @@
+{
+  "name": "@pharmalink/authorization-context",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/resolve-tenant-context.mjs && node --check test/resolve-tenant-context.test.mjs",
+    "test": "node --test"
+  }
+}
