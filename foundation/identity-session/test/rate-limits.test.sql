@@ -21,9 +21,18 @@ BEGIN
   SELECT count(*) INTO n
   FROM pg_policies
   WHERE schemaname = 'platform_private'
-    AND tablename = 'platform_rate_limits';
-  IF n <> 0 THEN
-    RAISE EXCEPTION 'rate-limit table must not have client-facing policies';
+    AND tablename = 'platform_rate_limits'
+    AND 'pharmalink_control_runtime' = ANY(roles);
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'expected one restricted control-runtime RLS policy, got %', n;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname = 'pharmalink_control_runtime'
+      AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcanlogin
+  ) THEN
+    RAISE EXCEPTION 'control runtime role must be non-login and unable to bypass RLS';
   END IF;
 
   IF has_table_privilege('anon', 'platform_private.platform_rate_limits', 'SELECT')
@@ -33,15 +42,23 @@ BEGIN
     RAISE EXCEPTION 'client roles unexpectedly have rate-limit table privileges';
   END IF;
 
-  IF NOT has_table_privilege('service_role', 'platform_private.platform_rate_limits', 'SELECT')
-     OR NOT has_table_privilege('service_role', 'platform_private.platform_rate_limits', 'INSERT')
-     OR NOT has_table_privilege('service_role', 'platform_private.platform_rate_limits', 'UPDATE')
-     OR NOT has_table_privilege('service_role', 'platform_private.platform_rate_limits', 'DELETE') THEN
-    RAISE EXCEPTION 'service_role is missing required server-side rate-limit table privileges';
+  IF has_schema_privilege('service_role', 'platform_private', 'USAGE')
+     OR has_table_privilege('service_role', 'platform_private.platform_rate_limits', 'SELECT')
+     OR has_function_privilege('service_role', 'platform_private.consume_login_rate_limit(text,integer,integer)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Supabase service_role must not access the dedicated rate-limit schema';
+  END IF;
+
+  IF NOT has_schema_privilege('pharmalink_control_runtime', 'platform_private', 'USAGE')
+     OR NOT has_table_privilege('pharmalink_control_runtime', 'platform_private.platform_rate_limits', 'SELECT')
+     OR NOT has_table_privilege('pharmalink_control_runtime', 'platform_private.platform_rate_limits', 'INSERT')
+     OR NOT has_table_privilege('pharmalink_control_runtime', 'platform_private.platform_rate_limits', 'UPDATE')
+     OR NOT has_table_privilege('pharmalink_control_runtime', 'platform_private.platform_rate_limits', 'DELETE')
+     OR NOT has_function_privilege('pharmalink_control_runtime', 'platform_private.consume_login_rate_limit(text,integer,integer)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'dedicated control runtime role is missing required rate-limit privileges';
   END IF;
 END $rate_limit$;
 
-SET ROLE service_role;
+SET ROLE pharmalink_control_runtime;
 
 DO $rate_limit$
 DECLARE
