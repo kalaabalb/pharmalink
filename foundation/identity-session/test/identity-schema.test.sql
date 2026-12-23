@@ -71,4 +71,134 @@ BEGIN
   END;
 END $$;
 
-SELECT 'PASS: generic identity/session schema migration' AS result;
+
+-- Membership tables must be isolated from client roles and have no policies.
+DO $
+DECLARE
+  n integer;
+BEGIN
+  SELECT count(*) INTO n
+  FROM pg_class c
+  JOIN pg_namespace s ON s.oid = c.relnamespace
+  WHERE s.nspname = 'public'
+    AND c.relname IN (
+      'platform_tenants',
+      'platform_memberships',
+      'platform_membership_permissions'
+    )
+    AND c.relrowsecurity
+    AND c.relforcerowsecurity;
+  IF n <> 3 THEN
+    RAISE EXCEPTION 'expected RLS and FORCE RLS on all membership tables, got %', n;
+  END IF;
+
+  SELECT count(*) INTO n
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND tablename IN (
+      'platform_tenants',
+      'platform_memberships',
+      'platform_membership_permissions'
+    );
+  IF n <> 0 THEN
+    RAISE EXCEPTION 'membership tables must not expose client-facing policies';
+  END IF;
+
+  IF has_table_privilege('anon', 'public.platform_tenants', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.platform_tenants', 'SELECT')
+     OR has_table_privilege('anon', 'public.platform_memberships', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.platform_membership_permissions', 'INSERT') THEN
+    RAISE EXCEPTION 'client roles unexpectedly have membership table privileges';
+  END IF;
+END $;
+
+-- Seed synthetic control-plane records and verify persisted permission lookup.
+WITH tenant AS (
+  INSERT INTO public.platform_tenants (display_name)
+  VALUES ('Synthetic tenant A')
+  RETURNING tenant_id
+), membership AS (
+  INSERT INTO public.platform_memberships (tenant_id, principal_id)
+  SELECT tenant_id, principal_id
+  FROM tenant
+  CROSS JOIN public.platform_principals
+  WHERE login_identifier = 'synthetic-user@example.invalid'
+  RETURNING membership_id
+)
+INSERT INTO public.platform_membership_permissions (membership_id, permission_key)
+SELECT membership_id, 'tenant.read' FROM membership;
+
+DO $
+DECLARE
+  n integer;
+  resolved_status text;
+  permission_list text[];
+BEGIN
+  SELECT count(*), min(m.status), array_agg(p.permission_key)
+    INTO n, resolved_status, permission_list
+  FROM public.platform_memberships m
+  JOIN public.platform_tenants t ON t.tenant_id = m.tenant_id
+  LEFT JOIN public.platform_membership_permissions p
+    ON p.membership_id = m.membership_id
+  JOIN public.platform_principals principal
+    ON principal.principal_id = m.principal_id
+  WHERE principal.login_identifier = 'synthetic-user@example.invalid'
+    AND m.status = 'active'
+    AND t.status = 'active';
+  IF n <> 1 OR resolved_status <> 'active'
+     OR permission_list <> ARRAY['tenant.read']::text[] THEN
+    RAISE EXCEPTION 'active membership and permission lookup failed';
+  END IF;
+END $;
+
+-- A principal can have only one membership row per tenant.
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO public.platform_memberships (tenant_id, principal_id)
+    SELECT tenant_id, principal_id
+    FROM public.platform_tenants
+    CROSS JOIN public.platform_principals
+    WHERE display_name = 'Synthetic tenant A'
+      AND login_identifier = 'synthetic-user@example.invalid';
+    RAISE EXCEPTION 'duplicate tenant membership unexpectedly accepted';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+END $;
+
+-- Permission keys must be namespaced, lowercase identifiers.
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO public.platform_membership_permissions (membership_id, permission_key)
+    SELECT membership_id, 'Tenant Read'
+    FROM public.platform_memberships;
+    RAISE EXCEPTION 'malformed permission key unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+END $;
+
+-- Suspended tenants cannot produce an active authorization membership.
+UPDATE public.platform_tenants
+SET status = 'suspended'
+WHERE display_name = 'Synthetic tenant A';
+
+DO $
+DECLARE resolved_status text;
+BEGIN
+  SELECT CASE
+    WHEN m.status = 'revoked' THEN 'revoked'
+    WHEN m.status = 'active' AND t.status = 'active' THEN 'active'
+    ELSE 'suspended'
+  END INTO resolved_status
+  FROM public.platform_memberships m
+  JOIN public.platform_tenants t ON t.tenant_id = m.tenant_id
+  WHERE t.display_name = 'Synthetic tenant A';
+  IF resolved_status <> 'suspended' THEN
+    RAISE EXCEPTION 'suspended tenant remained active';
+  END IF;
+END $;
+
+SELECT 'PASS: generic identity/session and tenant membership schema migrations' AS result;
