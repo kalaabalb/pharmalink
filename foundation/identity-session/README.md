@@ -57,6 +57,22 @@ src/request-authentication.mjs extracts exactly one well-formed __Host-pharmalin
 
 An HTTP adapter may pass the raw Cookie request header as cookieHeader. It must use the repository created with a trusted server-side database connection. It must not construct identity context from request body, query parameters, arbitrary headers, or decoded JWT/user metadata. This helper is not yet a Fastify/Express middleware and does not itself implement CSRF protection, login/logout routes, rate limiting, or membership loading.
 
+## Composed tenant request authorization
+
+src/tenant-request-authorization.mjs composes the existing boundaries:
+
+1. Read and validate the opaque session cookie using the server-side identity repository.
+2. Load current memberships and persisted permission keys using the authenticated principal ID.
+3. Resolve exactly one eligible tenant with the generic authorization-context policy. Suspended/revoked memberships, missing grants, duplicate membership rows, and ambiguous tenant selection fail closed.
+4. Bind tenant ID, authenticated subject ID, and the server-selected permission to PostgreSQL transaction-local settings.
+5. Execute protected work on that same checked-out connection; commit on success, roll back on error, and always release the connection.
+
+Use createTenantRequestAuthorizer with trusted server-side identity and membership repositories. Use withAuthorizedTenantRequest as the request boundary for protected database work.
+
+The requiredPermission argument is route policy and must be a server-owned constant selected by the handler. Never derive it from request parameters, headers, body fields, or client-controlled metadata. requestedTenantId may be supplied as a tenant selector, but it is not trusted: the resolver checks it against the authenticated principal's persisted active memberships and permission grants.
+
+The current tests use deterministic repository and PostgreSQL-client fakes to verify ordering, denied access, tenant ambiguity, context binding, commit, rollback, and connection release. They are not a live HTTP-to-Supabase integration test. No HTTP framework adapter or complete application server is implemented.
+
 ## Security gaps not implemented
 
 No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
