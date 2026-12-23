@@ -69,7 +69,7 @@ BEGIN
   v_window_id := floor(v_now_epoch::numeric / p_window_seconds)::bigint;
   v_window_end_epoch := (v_window_id + 1) * p_window_seconds;
 
-  INSERT INTO platform_private.platform_rate_limits (
+  INSERT INTO platform_private.platform_rate_limits AS current_limits (
     bucket_key, window_seconds, window_id, hit_count, expires_at, created_at, updated_at
   )
   VALUES (
@@ -83,10 +83,10 @@ BEGIN
   )
   ON CONFLICT (bucket_key, window_seconds, window_id)
   DO UPDATE SET
-    hit_count = platform_private.platform_rate_limits.hit_count + 1,
+    hit_count = current_limits.hit_count + 1,
     updated_at = EXCLUDED.updated_at,
-    expires_at = GREATEST(platform_private.platform_rate_limits.expires_at, EXCLUDED.expires_at)
-  RETURNING platform_private.platform_rate_limits.hit_count INTO v_hit_count;
+    expires_at = GREATEST(current_limits.expires_at, EXCLUDED.expires_at)
+  RETURNING hit_count INTO v_hit_count;
 
   v_retry_after := GREATEST(
     1,
