@@ -3,10 +3,11 @@ import {
   createTenantContextTokenService,
 } from "/identity-session-src/tenant-context-token.mjs";
 
-const secret = process.env.PHARMALINK_CONTEXT_SECRET;
-if (!secret || Buffer.byteLength(secret) < 32) {
-  throw new Error("Test-only signing secret is missing or too short.");
+const secretHex = process.env.PHARMALINK_CONTEXT_SECRET_HEX;
+if (!secretHex || !/^(?:[0-9a-f]{2}){32,}$/i.test(secretHex)) {
+  throw new Error("Test-only signing secret must be supplied as at least 32 bytes of hex.");
 }
+const secret = Buffer.from(secretHex, "hex");
 
 const tenantA = "00000000-0000-4000-8000-000000000001";
 const tenantB = "00000000-0000-4000-8000-000000000002";
@@ -84,6 +85,7 @@ const wrongSecret = createTenantContextTokenService({
 
 runScenario("valid tenant A manage token permits only tenant A and manage operations", manageA, tenantA, "manage");
 runScenario("valid tenant B token permits only tenant B", manageB, tenantB, "manage");
+runScenario("tenant A token cannot be replayed as tenant B", manageA, tenantB, "invalid");
 runScenario("valid tenant A read token permits reads but denies mutations", readA, tenantA, "read");
 runScenario("expired token fails closed", expired, tenantA, "invalid");
 runScenario("future-issued token fails closed", future, tenantA, "invalid");
