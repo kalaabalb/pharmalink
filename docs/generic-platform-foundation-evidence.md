@@ -110,3 +110,19 @@ A generic login/logout controller now:
 GitHub Actions run 117 (ID `51294740038`) passed all four jobs on the hardened controller revision. The identity/session Node suite now reports 74 passed, 0 failed, 0 skipped; the PostgreSQL identity/membership migration fixture, generic RLS fixture, and signed tenant-context PostgreSQL integration fixture also passed.
 
 Remaining limits: this controller is framework-neutral and not yet wired into an actual HTTP server. Registration, identifier verification, password reset, MFA, distributed rate-limiter implementation, audit delivery, session rotation/refresh, live HTTP-to-Supabase integration, and independent security review remain outstanding. The test rate limiter is a fake; do not deploy without a shared atomic rate-limiter implementation and trusted proxy/IP handling.
+
+
+## PostgreSQL-backed login rate limiting — CI and Supabase dev evidence
+
+The generic login controller's rate-limiter contract now has a PostgreSQL adapter and atomic fixed-window SQL implementation:
+- `createPostgresRateLimiter` accepts only keyed HMAC digests, calls a parameterized SQL function, validates the database decision/retry interval, and exposes bounded expiry cleanup.
+- `platform_private.platform_rate_limits` stores only HMAC bucket keys, window IDs, counters, and expiry metadata.
+- The SQL functions are SECURITY INVOKER with a fixed `search_path = pg_catalog`; table RLS is enabled and forced.
+- The dedicated `pharmalink_control_runtime` group role is NOLOGIN, non-superuser, non-BYPASSRLS, not the table owner, and has only the rate-limit table/functions grants under one explicit RLS policy.
+- Supabase `service_role` access was explicitly revoked from the dedicated schema, table and functions; `anon` and `authenticated` have no access either.
+
+GitHub Actions run 142 (ID `51296199687`) passed all four jobs. The identity/session suite reported 81 passed, 0 failed, 0 skipped. The PostgreSQL migration fixture applies the rate-limit migrations twice and verifies role attributes, RLS, client-role denial, service-role denial, login-role inheritance, threshold behavior, bucket isolation, window separation, invalid key rejection, and bounded cleanup.
+
+Supabase migrations `platform_rate_limits` and `platform_rate_limit_runtime_role` were applied to the free `pharmalink-dev` project. Live inspection confirmed RLS and FORCE RLS, one policy for `pharmalink_control_runtime`, zero rows, no schema/table/function access for `anon`, `authenticated`, or `service_role`, and the intended grants for the dedicated runtime group. The recorded Supabase migration versions are `20261223091553` and `20261223091936`.
+
+No LOGIN role or password has been provisioned for the group because the application host and database connection deployment have not been selected. The adapter has not yet been exercised through a live application connection to Supabase. A scheduled cleanup job is also outstanding. Fixed-window boundary bursts and abuse thresholds require product/security policy review. This remains generic platform infrastructure, not production approval.
