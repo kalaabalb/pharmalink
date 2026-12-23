@@ -86,7 +86,7 @@ BEGIN
     hit_count = current_limits.hit_count + 1,
     updated_at = EXCLUDED.updated_at,
     expires_at = GREATEST(current_limits.expires_at, EXCLUDED.expires_at)
-  RETURNING hit_count INTO v_hit_count;
+  RETURNING current_limits.hit_count INTO v_hit_count;
 
   v_retry_after := GREATEST(
     1,
