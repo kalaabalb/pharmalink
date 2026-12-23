@@ -31,9 +31,12 @@ services:
       - sh
       - -ec
       - |
-        psql -X -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;'
+        psql -X -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;'
         psql -X -v ON_ERROR_STOP=1 -f /migrations/001_identity_sessions.sql
         psql -X -v ON_ERROR_STOP=1 -f /migrations/001_identity_sessions.sql
         psql -X -v ON_ERROR_STOP=1 -f /migrations/002_platform_tenant_memberships.sql
         psql -X -v ON_ERROR_STOP=1 -f /migrations/002_platform_tenant_memberships.sql
+        psql -X -v ON_ERROR_STOP=1 -f /migrations/003_platform_rate_limits.sql
+        psql -X -v ON_ERROR_STOP=1 -f /migrations/003_platform_rate_limits.sql
         psql -X -v ON_ERROR_STOP=1 -f /tests/identity-schema.test.sql
+        psql -X -v ON_ERROR_STOP=1 -f /tests/rate-limits.test.sql
