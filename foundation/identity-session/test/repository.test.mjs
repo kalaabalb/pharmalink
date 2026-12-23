@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSessionCredential } from "../src/credentials.mjs";
-import { createIdentitySessionRepository, withTenantTransaction } from "./repository.mjs";
+import { createIdentitySessionRepository, withTenantTransaction } from "../src/repository.mjs";
 
 function fakeDb(responses = []) {
   const calls = [];
