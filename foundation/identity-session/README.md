@@ -49,3 +49,7 @@ Recommended server-side operations:
 ## Security gaps not implemented
 
 No login/register/reset HTTP handlers, identifier verification, MFA, CSRF middleware, rate limiting, abuse detection, session refresh/rotation, database repository adapter, connection-pool integration, membership persistence, audit event delivery, or independent security review. Do not deploy this module as a complete authentication system or process real personal data on its basis.
+
+## CI coverage
+
+The repository workflow runs the Node.js unit tests and applies the PostgreSQL migration twice to a disposable PostgreSQL 17 instance before checking schema constraints and session revocation behavior. This is a repeatability and schema-contract test only; it is not a production migration approval.
