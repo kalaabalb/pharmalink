@@ -26,22 +26,26 @@ ALTER TABLE app.tenant_records FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_records_isolation
   ON app.tenant_records
   USING (
-    tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+    tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid
   )
   WITH CHECK (
-    tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
+    tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')::uuid
   );
 
 -- Seed each synthetic tenant under its own transaction-local RLS context.
 BEGIN;
-SELECT set_config('app.tenant_id', '00000000-0000-4000-8000-000000000001', true);
+SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000001', true),
+       set_config('app.current_subject_id', 'synthetic-principal-a', true),
+       set_config('app.current_permission', 'tenant.manage', true);
 INSERT INTO app.tenant_records (tenant_id, record_id, parent_record_id, label) VALUES
   ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', NULL, 'A root'),
   ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'A child');
 COMMIT;
 
 BEGIN;
-SELECT set_config('app.tenant_id', '00000000-0000-4000-8000-000000000002', true);
+SELECT set_config('app.current_tenant_id', '00000000-0000-4000-8000-000000000002', true),
+       set_config('app.current_subject_id', 'synthetic-principal-b', true),
+       set_config('app.current_permission', 'tenant.manage', true);
 INSERT INTO app.tenant_records (tenant_id, record_id, parent_record_id, label) VALUES
   ('00000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', NULL, 'B root');
 COMMIT;
